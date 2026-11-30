@@ -1203,3 +1203,34 @@ input,select,textarea{border-radius:10px}.table-wrap{border-radius:13px}.toast{b
 /* Tanggal kegiatan PHBI */
 .field-hint { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; color: #6b7280; }
 .event-date-tag { display: block; margin-top: 2px; font-size: 12px; color: #0f766e; }
+
+/* ===== Perbaikan DESKTOP kartu ringkasan UPZ (hanya layar > 900px, HP tidak berubah) ===== */
+/* Strip rincian sumber dana: disembunyikan di HP (di HP rincian tetap di dalam kartu Total Uang) */
+.upz-src-strip { display: none; }
+@media (min-width: 901px) {
+  /* Perhimpunan & Pendistribusian: 4 kartu sama besar dan sama tinggi */
+  .upz-page .upz-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; }
+  .upz-page .upz-stat { align-content: center; row-gap: 3px; min-height: 92px; }
+  .upz-page .upz-stat > span { align-self: end; }
+  .upz-page .upz-stat > b { align-self: start; font-size: 22px; }
+  /* Rincian sumber dana pindah dari dalam kartu ke strip di bawah kartu */
+  .upz-page .upz-stat > .upz-src-bar,
+  .upz-page .upz-stat > .upz-src { display: none !important; }
+  .upz-page .upz-src-strip:not([hidden]) {
+    display: block; margin: -6px 0 18px; padding: 14px 18px 16px; border-radius: 14px; color: #fff;
+    background: linear-gradient(135deg, #155a42, #1d7554); box-shadow: var(--shadow);
+  }
+  .upz-src-strip .upz-src-title { margin: 0; font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,.8); }
+  .upz-src-strip .upz-src-bar { margin-top: 10px; }
+  .upz-src-strip .upz-src { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 12px; }
+  .upz-src-strip .upz-src li { grid-template-columns: 10px auto auto auto; gap: 8px; }
+  .upz-src-strip .upz-src .v { min-width: 0; white-space: nowrap; }
+  /* Laporan tetap 3 kolom (aturan lama dipertahankan) */
+  #upz-laporan .upz-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* Desktop sempit (901-1180px) */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .upz-page .upz-stats { gap: 10px; }
+  .upz-page .upz-stat { padding: 12px; column-gap: 10px; }
+  .upz-page .upz-stat > b { font-size: 19px; }
+}

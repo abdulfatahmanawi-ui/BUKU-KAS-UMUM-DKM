@@ -191,10 +191,14 @@
       if (!bar || !box) return;
       const items = [["Zakat Fitrah (uang)", all.fitrah, "#e4cf9a"], ["BIS Ramadhan", all.bis, "#8fd6ae"], ["Zakat Mal", all.mal, "#ffffff"], ["Infak Umum", all.infak, "#c9a65b"], ["Fidyah", all.fidyah, "#5fb38a"]];
       const sum = items.reduce((t, x) => t + num(x[1]), 0);
+      const strip = el(sfx + "SrcStrip");
       bar.hidden = box.hidden = !sum;
-      if (!sum) { bar.innerHTML = box.innerHTML = ""; return; }
+      if (strip) strip.hidden = !sum;
+      if (!sum) { bar.innerHTML = box.innerHTML = ""; if (strip) strip.innerHTML = ""; return; }
       bar.innerHTML = items.map((x) => num(x[1]) ? `<em style="width:${num(x[1]) / sum * 100}%;background:${x[2]}"></em>` : "").join("");
       box.innerHTML = items.filter((x) => num(x[1])).map((x) => `<li><em class="d" style="background:${x[2]}"></em><strong>${x[0]}</strong><small>${(num(x[1]) / sum * 100).toFixed(1).replace(".", ",")}%</small><em class="v">${rp(x[1])}</em></li>`).join("");
+      // Desktop: rincian yang sama ditampilkan di bawah kartu agar ukuran kartu sama dengan Pendistribusian
+      if (strip) strip.innerHTML = `<p class="upz-src-title">Rincian sumber dana</p><div class="upz-src-bar">${bar.innerHTML}</div><ul class="upz-src">${box.innerHTML}</ul>`;
     }
 
     function renderPublic(d) {
