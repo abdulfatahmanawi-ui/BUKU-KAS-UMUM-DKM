@@ -1,15 +1,12 @@
-PEMBEDA TAMPILAN LAPTOP vs DESKTOP
-File yang berubah: style.css (hanya menambah aturan di bagian paling bawah)
+PAKET PERBAIKAN FORM A, B, C (UPZ)
+Hanya 2 file yang berubah. Timpa file lama dengan file ini, file lain jangan diubah.
 
-Pemasangan:
-1. Ganti style.css lama dengan style.css di paket ini.
-2. File lain (index.html, app.js, config.js, kop.jpeg, dll.) TIDAK diubah.
-3. Tidak perlu migrasi SQL Supabase.
-4. Unggah ke Netlify/hosting yang sama, lalu refresh keras (Ctrl+F5).
+1. upz.js
+   - Titimangsa (nama desa + tanggal) tetap di atas "Ketua UPZ".
+   - Kolom "Mengetahui, Ketua RW 004" dan "Ketua UPZ" simetris terhadap tengah tabel (Form A, B, C).
+   - Form A dan B: baris "Kabupaten : SUBANG" diberi garis bawah.
+2. index.html
+   - Hanya mengganti versi pemanggilan upz.js (?v=upz-20261130d) agar browser tidak memakai file lama dari cache.
 
-Pembagian:
-- HP/tablet (<=900px)        : tidak berubah
-- Laptop (901-1439px)        : sidebar 208px, padding lebih kecil
-- Laptop pendek (tinggi<=800): header/menu lebih padat
-- Desktop (>=1440px)         : sidebar 256px, ruang lebih lega
-Untuk menyesuaikan, ubah angka di blok "Pembeda tampilan LAPTOP dan DESKTOP" di akhir style.css.
+Tanpa SQL baru, config.js dan kop.jpeg tidak berubah.
+Setelah unggah: refresh keras (Ctrl+F5), lalu cetak ulang Form A, B, C.

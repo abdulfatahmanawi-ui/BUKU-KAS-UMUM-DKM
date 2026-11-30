@@ -374,7 +374,7 @@
       field("Nama DKM/RW", blank ? "" : s.nama_dkm, M, 48, 128, 56);
       field("Desa/Kelurahan", blank ? "" : s.desa, M, 48, 128, 62);
       field("Kecamatan", blank ? "" : s.kecamatan, M, 48, 128, 68);
-      field("Kabupaten", "SUBANG", M, 48, 128, 74, false);
+      field("Kabupaten", "SUBANG", M, 48, 128, 74);
       field("Nama Ketua UPZ", blank ? "" : s.ketua_upz, 165, 203, W - M, 56);
       field("Nomor Hp.", blank ? "" : s.no_hp, 165, 203, W - M, 62);
 
@@ -447,8 +447,12 @@
       const pageH = doc.internal.pageSize.getHeight();
       let y = (doc.lastAutoTable?.finalY || 80) + 10;
       if (y + 40 > pageH - 8) { doc.addPage(); y = 20; }
-      const sx = W - M - 60;
-      const lx = M + 20;
+      // Dua kolom tanda tangan simetris terhadap tengah tabel; titimangsa tetap di atas Ketua UPZ.
+      const tbl = doc.lastAutoTable;
+      const tblW = (tbl && tbl.columns ? Object.values(tbl.columns).reduce((a, col) => a + (col.width || 0), 0) : 0) || (W - 2 * M);
+      const tblL = (tbl && tbl.settings && tbl.settings.margin && Number.isFinite(tbl.settings.margin.left)) ? tbl.settings.margin.left : M;
+      const lx = tblL + tblW * 0.22 - 30;
+      const sx = tblL + tblW * 0.78 - 30;
       doc.setFont("helvetica", "normal"); doc.setFontSize(10);
       doc.text(`${s.desa || "........."}, ${longDate(el("TglLaporan").value)}`, sx + 30, y, { align: "center" });
       doc.text("Mengetahui,", lx + 30, y, { align: "center" });
@@ -725,7 +729,12 @@
       const pageH = doc.internal.pageSize.getHeight();
       let y = (doc.lastAutoTable?.finalY || 80) + 8;
       if (y + 40 > pageH - 8) { doc.addPage(); y = 20; }
-      const sx = W - M - 60, lx = M + 20;
+      // Dua kolom tanda tangan simetris terhadap tengah tabel; titimangsa tetap di atas Ketua UPZ.
+      const tbl = doc.lastAutoTable;
+      const tblW = (tbl && tbl.columns ? Object.values(tbl.columns).reduce((a, col) => a + (col.width || 0), 0) : 0) || (W - 2 * M);
+      const tblL = (tbl && tbl.settings && tbl.settings.margin && Number.isFinite(tbl.settings.margin.left)) ? tbl.settings.margin.left : M;
+      const lx = tblL + tblW * 0.22 - 30;
+      const sx = tblL + tblW * 0.78 - 30;
       doc.setFont("helvetica", "normal"); doc.setFontSize(10);
       doc.text(`${s.desa || "........."}, ${longDate($("lapTglLaporan").value)}`, sx + 30, y, { align: "center" });
       doc.text("Mengetahui,", lx + 30, y, { align: "center" });
