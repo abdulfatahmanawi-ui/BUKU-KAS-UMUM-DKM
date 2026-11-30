@@ -801,6 +801,7 @@
         <td class="action-col">
           <div class="row-actions">
             <button class="mini-btn receipt" type="button" data-receipt="${escapeHtml(item.id)}">Kwitansi</button>
+            <button class="mini-btn receipt" type="button" data-receipt-print="${escapeHtml(item.id)}">Cetak</button>
             <button class="mini-btn" type="button" data-edit="${escapeHtml(item.id)}">Edit</button>
             <button class="mini-btn delete" type="button" data-delete="${escapeHtml(item.id)}">Hapus</button>
           </div>
@@ -1048,7 +1049,57 @@
   }
 
   
-  async function printReceipt(id) {
+  // ===== Unduh / Cetak PDF =====
+  // Mode "print": PDF dibuka di tab baru dan dialog cetak muncul otomatis.
+  // Tab dibuka saat tombol diklik (sebelum PDF selesai dibuat) agar tidak diblokir browser.
+  function startPdfJob(mode) {
+    const job = { mode: mode === "print" ? "print" : "save", win: null, sent: false };
+    if (job.mode === "print") {
+      try {
+        job.win = window.open("", "_blank");
+        if (job.win) job.win.document.write('<!doctype html><meta charset="utf-8"><title>Menyiapkan cetak</title><p style="font:16px sans-serif;padding:24px">Menyiapkan dokumen untuk dicetak...</p>');
+      } catch (err) { job.win = null; }
+    }
+    return job;
+  }
+  function endPdfJob(job) {
+    if (job && job.win && !job.sent) { try { job.win.close(); } catch (err) { /* abaikan */ } }
+  }
+  function deliverPdf(doc, filename, job) {
+    if (!job || job.mode !== "print") { doc.save(filename); return; }
+    job.sent = true;
+    try { doc.setProperties({ title: filename.replace(/\.pdf$/i, "") }); } catch (err) { /* abaikan */ }
+    const keepMs = 5 * 60 * 1000;
+    if (job.win && !job.win.closed) {
+      doc.autoPrint();
+      const url = URL.createObjectURL(doc.output("blob"));
+      job.win.location.href = url;
+      setTimeout(() => URL.revokeObjectURL(url), keepMs);
+      return;
+    }
+    // Tab baru diblokir browser: cetak lewat frame tersembunyi.
+    const url = URL.createObjectURL(doc.output("blob"));
+    const frame = document.createElement("iframe");
+    frame.style.cssText = "position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0";
+    frame.onload = () => {
+      try { frame.contentWindow.focus(); frame.contentWindow.print(); }
+      catch (err) { window.open(url, "_blank"); }
+    };
+    frame.src = url;
+    document.body.appendChild(frame);
+    setTimeout(() => { frame.remove(); URL.revokeObjectURL(url); }, keepMs);
+  }
+
+  async function printReceipt(id, mode) {
+    const job = startPdfJob(mode);
+    try { await printReceiptCore(id, job); } finally { endPdfJob(job); }
+  }
+  async function exportPdf(mode) {
+    const job = startPdfJob(mode);
+    try { await exportPdfCore(job); } finally { endPdfJob(job); }
+  }
+
+  async function printReceiptCore(id, job) {
       if (!isAdmin) return;
       const item = transactions.find((row) => row.id === id);
       if (!item) {
@@ -1265,7 +1316,7 @@
       doc.text("* Kwitansi ini merupakan bukti pencatatan resmi sistem kas DKM Al-Ikhlas", 12, 153.6);
 
       const safeName = String(mosqueProfile.name || "Masjid").replace(/[^a-z0-9-]/gi, "_");
-      doc.save(`Kwitansi_${incoming ? "Pemasukan" : "Pengeluaran"}_${safeName}_${receiptDate}.pdf`);
+      deliverPdf(doc, `Kwitansi_${incoming ? "Pemasukan" : "Pengeluaran"}_${safeName}_${receiptDate}.pdf`, job);
     }
   function updatePhbiControls() {
     const onPhbi = $("fundFilter").value === "PHBI" && /^kas-phbi/.test(window.location.hash.slice(1));
@@ -1297,7 +1348,7 @@
     await loadTransactions();
   }
 
-  async function exportPdf() {
+  async function exportPdfCore(job) {
     const fund = $("fundFilter").value;
     if (!Object.hasOwn(fundNames, fund)) {
       showToast("Pilih Kas DKM, Kas Pembangunan, atau Kas PHBI pada filter Kas.");
@@ -1718,7 +1769,7 @@
     const safePeriod = period.replace(/[^a-z0-9-]/gi, "_");
     const safeName = String(mosqueProfile.name || "Masjid").replace(/[^a-z0-9-]/gi, "_");
     const eventFileName = fund === "PHBI" ? "_" + phbiEventNames[activePhbiEvent].replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") : "";
-    doc.save(`Laporan_${fundName.replaceAll(" ", "_")}${eventFileName}_${safeName}_${safePeriod}.pdf`);
+    deliverPdf(doc, `Laporan_${fundName.replaceAll(" ", "_")}${eventFileName}_${safeName}_${safePeriod}.pdf`, job);
   }
 
   async function login(event) {
@@ -2162,15 +2213,18 @@
     $("monthFilter").addEventListener("change", renderTable);
     $("typeFilter").addEventListener("change", renderTable);
     $("searchInput").addEventListener("input", renderTable);
-    $("exportPdfBtn").addEventListener("click", exportPdf);
+    $("exportPdfBtn").addEventListener("click", () => exportPdf("save"));
+    $("exportPrintBtn").addEventListener("click", () => exportPdf("print"));
 
     $("transactionTableBody").addEventListener("click", (event) => {
       const editButton = event.target.closest("[data-edit]");
       const deleteButton = event.target.closest("[data-delete]");
       const receiptButton = event.target.closest("[data-receipt]");
+      const receiptPrintButton = event.target.closest("[data-receipt-print]");
       if (editButton) beginEdit(editButton.dataset.edit);
       if (deleteButton) deleteTransaction(deleteButton.dataset.delete);
-      if (receiptButton) printReceipt(receiptButton.dataset.receipt);
+      if (receiptButton) printReceipt(receiptButton.dataset.receipt, "save");
+      if (receiptPrintButton) printReceipt(receiptPrintButton.dataset.receiptPrint, "print");
     });
   }
 
@@ -2179,7 +2233,7 @@
     get client() { return client; },
     get isAdmin() { return isAdmin; },
     get profile() { return mosqueProfile; },
-    showToast, rupiah, loadImageAsPngDataUrl
+    showToast, rupiah, loadImageAsPngDataUrl, startPdfJob, endPdfJob, deliverPdf
   };
 
   async function init() {

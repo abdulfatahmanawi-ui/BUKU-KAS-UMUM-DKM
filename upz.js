@@ -340,7 +340,7 @@
     }
 
     /* ---------- Cetak PDF ---------- */
-    async function printForm(blank) {
+    async function printFormCore(blank, job) {
       const c = ctx();
       if (!window.jspdf?.jsPDF) { c.showToast?.("Komponen PDF belum termuat. Muat ulang aplikasi."); return; }
       if (!settings) return;
@@ -463,15 +463,24 @@
       if (rwName) { doc.setLineWidth(0.3); doc.line(lx + 30 - doc.getTextWidth(rwName) / 2, ny + 1, lx + 30 + doc.getTextWidth(rwName) / 2, ny + 1); }
       if (upzName) { doc.setLineWidth(0.3); doc.line(sx + 30 - doc.getTextWidth(upzName) / 2, ny + 1, sx + 30 + doc.getTextWidth(upzName) / 2, ny + 1); }
 
-      doc.save(`${cfg.fileName}-${blank ? "Kosong-" : ""}${s.tahun_hijriah}H.pdf`);
+      const fileName = `${cfg.fileName}-${blank ? "Kosong-" : ""}${s.tahun_hijriah}H.pdf`;
+      if (c.deliverPdf) c.deliverPdf(doc, fileName, job); else doc.save(fileName);
+    }
+
+    async function printForm(blank, mode) {
+      const c = ctx();
+      const job = c.startPdfJob ? c.startPdfJob(mode) : null;
+      try { await printFormCore(blank, job); } finally { if (c.endPdfJob) c.endPdfJob(job); }
     }
 
     function bind() {
       el("Form").addEventListener("submit", save);
       el("CancelBtn").addEventListener("click", resetForm);
       el("Search").addEventListener("input", render);
-      el("PrintBtn").addEventListener("click", () => printForm(false));
-      el("PrintBlankBtn").addEventListener("click", () => printForm(true));
+      el("PrintBtn").addEventListener("click", () => printForm(false, "save"));
+      el("PrintBlankBtn").addEventListener("click", () => printForm(true, "save"));
+      el("CetakBtn").addEventListener("click", () => printForm(false, "print"));
+      el("CetakBlankBtn").addEventListener("click", () => printForm(true, "print"));
       moneyIds.forEach((i) => $(i).addEventListener("input", updateJumlah));
       el("List").addEventListener("click", (e) => {
         const ed = e.target.closest("[data-edit]");
@@ -624,7 +633,7 @@
       }
     }
 
-    async function printForm(blank) {
+    async function printFormCore(blank, job) {
       const c = ctx();
       if (!window.jspdf?.jsPDF) { c.showToast?.("Komponen PDF belum termuat. Muat ulang aplikasi."); return; }
       if (!settings) return;
@@ -730,12 +739,21 @@
       doc.text(upzName || "(                                   )", sx + 30, ny, { align: "center" });
       if (rwName) { doc.setLineWidth(0.3); doc.line(lx + 30 - doc.getTextWidth(rwName) / 2, ny + 1, lx + 30 + doc.getTextWidth(rwName) / 2, ny + 1); }
       if (upzName) { doc.setLineWidth(0.3); doc.line(sx + 30 - doc.getTextWidth(upzName) / 2, ny + 1, sx + 30 + doc.getTextWidth(upzName) / 2, ny + 1); }
-      doc.save(`Form-C-UPZ-${blank ? "Kosong-" : ""}${s.tahun_hijriah}H.pdf`);
+      const fileName = `Form-C-UPZ-${blank ? "Kosong-" : ""}${s.tahun_hijriah}H.pdf`;
+      if (c.deliverPdf) c.deliverPdf(doc, fileName, job); else doc.save(fileName);
+    }
+
+    async function printForm(blank, mode) {
+      const c = ctx();
+      const job = c.startPdfJob ? c.startPdfJob(mode) : null;
+      try { await printFormCore(blank, job); } finally { if (c.endPdfJob) c.endPdfJob(job); }
     }
 
     function bind() {
-      $("lapPrintBtn").addEventListener("click", () => printForm(false));
-      $("lapPrintBlankBtn").addEventListener("click", () => printForm(true));
+      $("lapPrintBtn").addEventListener("click", () => printForm(false, "save"));
+      $("lapPrintBlankBtn").addEventListener("click", () => printForm(true, "save"));
+      $("lapCetakBtn").addEventListener("click", () => printForm(false, "print"));
+      $("lapCetakBlankBtn").addEventListener("click", () => printForm(true, "print"));
       $("lapTglLaporan").value = todayJakarta();
       document.addEventListener("kas:auth", () => { report = null; load(); });
       document.addEventListener("kas:page", () => load());
