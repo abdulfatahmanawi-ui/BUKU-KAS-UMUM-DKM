@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="style.css?v=upz-20261130c">
-  <link rel="stylesheet" href="tampilan-baru.css?v=ui-20261201e">
+  <link rel="stylesheet" href="tampilan-baru.css?v=ui-20261201f">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -599,6 +599,26 @@
   <script src="upz.js?v=upz-20261130d"></script>
   <script src="tampilan-baru.js?v=ui-20261201b"></script>
   <script>
+    /* Alamat header: 2 baris (dusun + RW + desa / kecamatan + kabupaten) */
+    (function () {
+      var el = document.getElementById("brandSubtitle");
+      if (!el) return;
+      function fmt() {
+        if (el.firstElementChild && el.firstElementChild.classList.contains("addr-l1")) return;
+        var parts = (el.textContent || "").split(" · ").map(function (s) { return s.trim(); }).filter(Boolean);
+        if (parts.length < 2) return;
+        var mid = Math.ceil(parts.length / 2);
+        el.textContent = "";
+        [parts.slice(0, mid), parts.slice(mid)].forEach(function (p, i) {
+          var s = document.createElement("span");
+          s.className = i ? "addr-l2" : "addr-l1";
+          s.textContent = p.join(" · ");
+          el.appendChild(s);
+        });
+      }
+      fmt();
+      new MutationObserver(fmt).observe(el, { childList: true });
+    })();
     /* Simpan tinggi header sebagai --header-h (dipakai sidebar sticky & scroll-margin) */
     (function () {
       var h = document.querySelector(".site-header");
