@@ -136,3 +136,29 @@
   .upz-page .upz-stat:not(.money):nth-child(5n+5) { --sc:#b5534a; }
   .upz-page .upz-stat:not(.money) i { color:var(--sc); background:color-mix(in srgb, var(--sc) 14%, transparent); }
 }
+
+/* ===== Header tetap di atas saat scroll (desktop, laptop, HP) ===== */
+:root { --header-h: 96px; }
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  /* aman untuk HP dengan notch / status bar */
+  padding-top: calc(var(--hdr-pad, 21px) + env(safe-area-inset-top, 0px));
+}
+/* Sidebar menu ikut turun di bawah header agar tidak tertimpa */
+@media (min-width: 761px) {
+  .section-nav {
+    top: calc(var(--header-h) + 16px);
+    max-height: calc(100vh - var(--header-h) - 32px);
+    overflow-y: auto;
+  }
+}
+/* Tablet/HP: menu berada di atas konten (static), jadi tidak perlu offset */
+/* Target anchor tidak tertutup header saat dilompati */
+[id] { scroll-margin-top: calc(var(--header-h) + 12px); }
+/* Header lebih ringkas di HP agar tidak memakan layar */
+@media (max-width: 760px) {
+  .site-header { --hdr-pad: 10px; padding-bottom: 11px; }
+  .site-header .subtitle { display: none; }
+}
