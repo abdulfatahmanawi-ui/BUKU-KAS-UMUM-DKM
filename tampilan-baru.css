@@ -156,22 +156,43 @@
 /* Target anchor tidak tertutup header */
 [id] { scroll-margin-top: calc(var(--header-h) + 12px); }
 
-/* ===== Mode HP: header ringkas supaya layar tidak habis ===== */
+/* ===== Mode HP ===== */
 @media (max-width: 760px) {
-  .site-header { --hdr-pad: 8px; padding-bottom: 8px; border-bottom-width: 2px; }
+  /* Header ringkas, identitas masjid (nama + alamat) tetap tampil */
+  .site-header { --hdr-pad: 9px; padding-bottom: 9px; border-bottom-width: 2px; }
   .site-header::after { display: none; }
   .site-header .header-inner { gap: 8px; align-items: center; }
-  .site-header .brand { gap: 9px; min-width: 0; flex: 1 1 auto; }
-  .site-header .brand-mark { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 11px; }
-  .site-header .brand-mark img { border-radius: 9px; }
-  .site-header .eyebrow,
-  .site-header .subtitle { display: none; }
+  .site-header .brand { gap: 9px; min-width: 0; flex: 1 1 auto; align-items: center; }
+  .site-header .brand > div:last-child { min-width: 0; }
+  .site-header .brand-mark { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 12px; }
+  .site-header .brand-mark img { border-radius: 10px; }
+  .site-header .eyebrow { display: block; margin: 0 0 1px; font-size: 7px; letter-spacing: .9px; line-height: 1.2; }
   .site-header .brand h1 {
-    margin: 0; font-size: 15px; line-height: 1.2;
+    margin: 0 0 2px; font-size: 15px; line-height: 1.2;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .site-header .subtitle {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    max-width: none; margin: 0; font-size: 8.5px; line-height: 1.35;
   }
   .site-header .header-actions { max-width: none; gap: 4px; flex: 0 0 auto; }
   .site-header .status-pill { padding: 3px 8px; font-size: 8px; line-height: 1.3; }
   .site-header .header-actions .btn { min-height: 28px; padding: 5px 10px; font-size: 9px; }
   [id] { scroll-margin-top: calc(var(--header-h) + 8px); }
+
+  /* Kartu ringkasan Kas DKM / Kas Pembangunan: Masuk & Keluar berdampingan, Selisih lebar penuh */
+  #transaksi .panel { border-top: 4px solid var(--kc, #287650); }
+  #transaksi { --kc: #287650; }
+  #transaksi[data-fund="PEMBANGUNAN"] { --kc: #b8913f; }
+  #transaksi[data-fund="PHBI"] { --kc: #2f7f8c; }
+  .ui-kas-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+  .ui-kas-sum > div {
+    min-width: 0; padding: 10px 12px; border: 1px solid #e5ebe5; border-left: 4px solid var(--kc, #287650);
+    border-radius: 13px; background: #fff; box-shadow: 0 5px 15px rgba(16,59,43,.05);
+  }
+  .ui-kas-sum > div:last-child { grid-column: 1 / -1; }
+  .ui-kas-sum span { display: block; color: #738078; font-size: 9.5px; font-weight: 600; line-height: 1.3; }
+  .ui-kas-sum b { display: block; margin-top: 2px; font-size: 15px; letter-spacing: -.2px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .ui-kas-sum .k-in { color: #1f8a5b; }
+  .ui-kas-sum .k-out { color: #b5534a; }
 }
