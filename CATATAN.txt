@@ -1,21 +1,25 @@
-PAKET TAMPILAN BARU (DASHBOARD & TABEL)
+PAKET TAMPILAN BARU - SEMUA MENU (menggantikan paket Dashboard sebelumnya)
 Upload ke GitHub, di folder yang sama dengan style.css dan app.js:
 
-1. tampilan-baru.css  (FILE BARU)
-2. tampilan-baru.js   (FILE BARU)
-3. index.html         (timpa file lama; hanya menambah 1 baris link CSS dan 1 baris script)
+1. tampilan-baru.css  (timpa; sudah memuat Dashboard + menu lain)
+2. tampilan-baru.js   (timpa)
+3. index.html         (timpa; hanya mengubah nomor versi agar cache browser diperbarui)
 
 File lain (style.css, app.js, upz.js, config.js, SQL, gambar) TIDAK diubah.
 Tanpa SQL baru. Setelah unggah: refresh keras (Ctrl+F5).
 
-Isi perubahan (layar >= 761px saja; tampilan HP dan halaman UPZ tetap):
-- Header bermotif geometris halus
-- Kartu "Total saldo seluruh kas" di atas tiga kartu kas
-- Tiga kartu kas berwarna berbeda (DKM hijau, Pembangunan emas, PHBI teal),
-  angka saldo lebih besar, pemasukan hijau / pengeluaran merah dengan panah
-- Grafik arus kas: garis grid, batang bergradien, tooltip saat disorot
-- Transaksi terbaru: huruf lebih besar, hover
-- Tabel transaksi: baris selang-seling dan hover
+Yang berubah (layar >= 761px saja; tampilan HP tetap seperti sekarang):
+- Dashboard: sama seperti paket sebelumnya
+- Profil: kartu identitas hijau, pengurus jadi kartu, tab bergaris emas
+- Jadwal Sholat: kartu "waktu berikutnya" jadi hero dengan jam besar,
+  waktu yang sudah lewat dipudarkan, judul ganda "WAKTU IBADAH" dihilangkan
+- Kas DKM / Pembangunan / PHBI: garis atas mengikuti warna kas,
+  ringkasan total masuk, keluar, dan selisih sesuai filter di atas tabel
+- UPZ: kartu statistik diberi aksen warna per kartu
+
+Tidak ikut (butuh perubahan di app.js / upz.js, bisa dibuat terpisah):
+badge status di daftar UPZ, menu "Cetak & Unduh" yang dilipat,
+kartu ringkasan besar di UPZ Laporan, mode gelap.
 
 Cara membatalkan: hapus 2 baris tampilan-baru di index.html
-(atau kembalikan index.html lama) dan hapus 2 file baru.
+(atau kembalikan index.html lama) dan hapus 2 file tampilan-baru.

@@ -104,6 +104,70 @@
     window.addEventListener("scroll", hide, { passive: true });
   }
 
-  function init() { watch(); chartTip(); }
+  /* Kas: warna halaman mengikuti kas + ringkasan sesuai filter */
+  var FUND_ROUTE = { "kas-dkm": "DKM", "kas-pembangunan": "PEMBANGUNAN", "kas-phbi": "PHBI", "kas-phbi-maulid": "PHBI", "kas-phbi-isro": "PHBI" };
+  function kasFund() {
+    var t = el("transaksi"), f = FUND_ROUTE[location.hash.slice(1)];
+    if (t && f) t.dataset.fund = f;
+  }
+  function kasSummary() {
+    var tb = el("transactionTableBody"), page = el("transaksi");
+    if (!tb || !page) return;
+    var box = el("uiKasSum");
+    if (!box) {
+      var anchor = page.querySelector(".filters");
+      if (!anchor) return;
+      box = document.createElement("div");
+      box.id = "uiKasSum";
+      box.className = "ui-kas-sum";
+      box.innerHTML = '<div><span>Total pemasukan</span><b class="k-in" id="uiKasIn">Rp 0</b></div>' +
+        '<div><span>Total pengeluaran</span><b class="k-out" id="uiKasOut">Rp 0</b></div>' +
+        '<div><span>Selisih (sesuai filter)</span><b id="uiKasNet">Rp 0</b></div>';
+      anchor.parentNode.insertBefore(box, anchor);
+    }
+    var inc = 0, out = 0;
+    tb.querySelectorAll("tr").forEach(function (tr) {
+      var a = tr.querySelector("td.amount-in, td.amount-out");
+      if (!a) return;
+      var v = parseInt((a.textContent || "").replace(/[^0-9]/g, ""), 10) || 0;
+      if (a.classList.contains("amount-in")) inc += v; else out += v;
+    });
+    el("uiKasIn").textContent = rp(inc);
+    el("uiKasOut").textContent = rp(out);
+    el("uiKasNet").textContent = (inc - out < 0 ? "− " : "") + rp(Math.abs(inc - out));
+    var phbi = el("phbiSummary");
+    box.style.display = (phbi && !phbi.classList.contains("hidden")) ? "none" : "";
+  }
+  function watchKas() {
+    var tb = el("transactionTableBody"), timer;
+    kasFund();
+    window.addEventListener("hashchange", kasFund);
+    if (!tb) return;
+    new MutationObserver(function () { clearTimeout(timer); timer = setTimeout(kasSummary, 60); })
+      .observe(tb, { childList: true });
+    kasSummary();
+  }
+
+  /* Jadwal Sholat: redupkan waktu yang sudah lewat (waktu Jakarta) */
+  function markPrayer() {
+    var grid = el("prayerTimesGrid");
+    if (!grid) return;
+    var now = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
+    var nowMin = now.getHours() * 60 + now.getMinutes();
+    grid.querySelectorAll(".prayer-time-card").forEach(function (c) {
+      var v = c.querySelector(".prayer-time-value"), m = v && /(\d{1,2})[:.](\d{2})/.exec(v.textContent || "");
+      if (!m) return;
+      c.classList.toggle("is-past", parseInt(m[1], 10) * 60 + parseInt(m[2], 10) <= nowMin);
+    });
+  }
+  function watchPrayer() {
+    var grid = el("prayerTimesGrid");
+    if (!grid) return;
+    new MutationObserver(markPrayer).observe(grid, { childList: true });
+    markPrayer();
+    setInterval(markPrayer, 60000);
+  }
+
+  function init() { watch(); chartTip(); watchKas(); watchPrayer(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

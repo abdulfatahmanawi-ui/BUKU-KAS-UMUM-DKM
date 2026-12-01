@@ -78,3 +78,61 @@
 }
 @media (max-width: 760px) { .hero-total, .ui-tip { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { #dashboard .chart-bar { animation: none !important; } }
+
+/* ===== Tahap 2: Profil, Jadwal Sholat, Kas, UPZ (layar >= 761px) ===== */
+@media (min-width: 761px) {
+  /* Profil: hero identitas, kartu pengurus, tab bergaris emas */
+  #profil .profile-overview { color:#fff; border:0; border-radius:20px; padding:26px 28px;
+    background: radial-gradient(circle at 92% 0, rgba(218,194,135,.25), transparent 18rem), linear-gradient(125deg,#123528,#1d6042); }
+  #profil .profile-overview h2 { color:#fff; }
+  #profil .profile-overview .eyebrow { color:#e5d3a2; }
+  #profil .profile-overview .profile-details { grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:6px 24px; }
+  #profil .profile-overview .profile-details > div { border:0; padding:6px 0; }
+  #profil .profile-overview dt { color:rgba(255,255,255,.72); }
+  #profil .profile-overview dd { color:#fff; font-size:14px; font-weight:600; }
+  #profil .profile-overview a { color:#e5d3a2; }
+  #profil .officer-list { border:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(230px,1fr)); gap:12px; }
+  #profil .officer-list > div { display:block; padding:14px 16px; border:1px solid var(--line); border-left:4px solid var(--gold); border-radius:14px; background:#f6f9f6; }
+  #profil .officer-list dt { font-size:12px; }
+  #profil .officer-list dd { margin-top:2px; font-size:15px; }
+  #profil .officer-group h3 { font-size:16px; }
+  #profil .profile-subnav { gap:4px; padding:0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
+  #profil .profile-tab { border-radius:0; border:0; border-bottom:3px solid transparent; background:transparent; color:#6b7a71; margin-bottom:-1px; }
+  #profil .profile-tab:hover { background:#f0f5f1; }
+  #profil .profile-tab.is-active { color:var(--green-800); background:transparent; border-bottom-color:var(--gold); }
+
+  /* Jadwal Sholat: kartu waktu berikutnya jadi hero */
+  #jadwal-sholat .prayer-widget-heading .eyebrow { display:none; }
+  #jadwal-sholat .prayer-next-card { padding:26px 28px; border:0; border-radius:20px; color:#fff;
+    background: radial-gradient(circle at 90% 0, rgba(218,194,135,.28), transparent 18rem), linear-gradient(125deg,#123528,#1d6042); }
+  #jadwal-sholat .prayer-next-label { color:rgba(255,255,255,.75); font-size:12px; letter-spacing:.04em; }
+  #jadwal-sholat #prayerNextName { color:#fff; font:700 26px "Playfair Display", Georgia, serif; }
+  #jadwal-sholat .prayer-next-date { color:rgba(255,255,255,.72); font-size:12px; }
+  #jadwal-sholat .prayer-next-time { color:#fff; font-size:clamp(44px,6vw,64px); letter-spacing:-2px; }
+  #jadwal-sholat .prayer-countdown { color:#fff; background:rgba(255,255,255,.15); padding:7px 14px; border-radius:99px; font-size:13px; }
+  #jadwal-sholat .prayer-time-card { text-align:center; padding:18px 12px; border-radius:16px; transition:opacity .2s; }
+  #jadwal-sholat .prayer-time-name { font-size:13px; }
+  #jadwal-sholat .prayer-time-value { font-size:22px; }
+  #jadwal-sholat .prayer-time-card.is-past { opacity:.5; }
+  #jadwal-sholat .prayer-time-card.is-next { border:2px solid #c6a45a; box-shadow:0 8px 22px rgba(200,170,104,.25); }
+
+  /* Kas DKM / Pembangunan / PHBI: warna halaman mengikuti kas + ringkasan */
+  #transaksi { --kc:#287650; }
+  #transaksi[data-fund="PEMBANGUNAN"] { --kc:#b8913f; }
+  #transaksi[data-fund="PHBI"] { --kc:#2f7f8c; }
+  #transaksi .panel { border-top:4px solid var(--kc); }
+  #transaksi .type-tag { font-size:11px; padding:4px 10px; }
+  .ui-kas-sum { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:0 0 16px; }
+  .ui-kas-sum > div { padding:14px 18px; border:1px solid var(--line); border-left:4px solid var(--kc,#287650); border-radius:14px; background:#fff; }
+  .ui-kas-sum span { display:block; color:var(--muted); font-size:12px; font-weight:600; }
+  .ui-kas-sum b { display:block; margin-top:2px; font-size:20px; letter-spacing:-.4px; font-variant-numeric:tabular-nums; }
+  .ui-kas-sum .k-in { color:var(--ui-in); } .ui-kas-sum .k-out { color:var(--ui-out); }
+
+  /* UPZ: kartu statistik berwarna per jenis (hanya aksen warna) */
+  .upz-page .upz-stat:not(.money) { --sc:#287650; border-left:4px solid var(--sc); }
+  .upz-page .upz-stat:not(.money):nth-child(5n+2) { --sc:#b8913f; }
+  .upz-page .upz-stat:not(.money):nth-child(5n+3) { --sc:#2f7f8c; }
+  .upz-page .upz-stat:not(.money):nth-child(5n+4) { --sc:#7a5aa6; }
+  .upz-page .upz-stat:not(.money):nth-child(5n+5) { --sc:#b5534a; }
+  .upz-page .upz-stat:not(.money) i { color:var(--sc); background:color-mix(in srgb, var(--sc) 14%, transparent); }
+}
