@@ -1,12 +1,21 @@
-PAKET PERBAIKAN FORM A, B, C (UPZ)
-Hanya 2 file yang berubah. Timpa file lama dengan file ini, file lain jangan diubah.
+PAKET TAMPILAN BARU (DASHBOARD & TABEL)
+Upload ke GitHub, di folder yang sama dengan style.css dan app.js:
 
-1. upz.js
-   - Titimangsa (nama desa + tanggal) tetap di atas "Ketua UPZ".
-   - Kolom "Mengetahui, Ketua RW 004" dan "Ketua UPZ" simetris terhadap tengah tabel (Form A, B, C).
-   - Form A dan B: baris "Kabupaten : SUBANG" diberi garis bawah.
-2. index.html
-   - Hanya mengganti versi pemanggilan upz.js (?v=upz-20261130d) agar browser tidak memakai file lama dari cache.
+1. tampilan-baru.css  (FILE BARU)
+2. tampilan-baru.js   (FILE BARU)
+3. index.html         (timpa file lama; hanya menambah 1 baris link CSS dan 1 baris script)
 
-Tanpa SQL baru, config.js dan kop.jpeg tidak berubah.
-Setelah unggah: refresh keras (Ctrl+F5), lalu cetak ulang Form A, B, C.
+File lain (style.css, app.js, upz.js, config.js, SQL, gambar) TIDAK diubah.
+Tanpa SQL baru. Setelah unggah: refresh keras (Ctrl+F5).
+
+Isi perubahan (layar >= 761px saja; tampilan HP dan halaman UPZ tetap):
+- Header bermotif geometris halus
+- Kartu "Total saldo seluruh kas" di atas tiga kartu kas
+- Tiga kartu kas berwarna berbeda (DKM hijau, Pembangunan emas, PHBI teal),
+  angka saldo lebih besar, pemasukan hijau / pengeluaran merah dengan panah
+- Grafik arus kas: garis grid, batang bergradien, tooltip saat disorot
+- Transaksi terbaru: huruf lebih besar, hover
+- Tabel transaksi: baris selang-seling dan hover
+
+Cara membatalkan: hapus 2 baris tampilan-baru di index.html
+(atau kembalikan index.html lama) dan hapus 2 file baru.
