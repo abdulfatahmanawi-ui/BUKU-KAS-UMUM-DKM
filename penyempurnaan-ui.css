@@ -279,3 +279,121 @@ label {font-size:12px;color:#40584a;}
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important;}
 }
+
+
+
+/* =========================================================
+   MOBILE FIX v2 — perbaikan khusus layar ponsel
+   Prioritas: nominal saldo tidak terpotong, navigasi mudah
+   disentuh, header ringkas, dan kartu kas proporsional.
+   ========================================================= */
+@media screen and (max-width: 760px) {
+  html, body { max-width:100%; overflow-x:hidden; }
+  .site-header { padding:13px 0 15px !important; }
+  .header-inner {
+    width:calc(100% - 24px) !important;
+    align-items:center !important;
+    flex-direction:row !important;
+    justify-content:space-between !important;
+    gap:10px !important;
+  }
+  .brand { min-width:0; flex:1 1 auto; gap:9px !important; }
+  .brand-mark,.brand-mark.has-logo {
+    width:43px !important;height:43px !important;flex:0 0 43px !important;
+  }
+  .brand h1 {font-size:clamp(15px,4.1vw,19px) !important;line-height:1.15;}
+  .brand .eyebrow {font-size:7px !important;letter-spacing:.8px !important;}
+  .subtitle {font-size:9px !important;line-height:1.3 !important;max-width:190px !important;}
+  .header-actions {
+    flex:0 0 auto; width:auto !important; max-width:none !important;
+    display:flex; flex-direction:column; align-items:flex-end; gap:5px !important;
+  }
+  .header-actions .btn {min-height:31px !important;padding:6px 10px !important;font-size:9px !important;}
+  .status-pill {font-size:8px !important;padding:5px 7px !important;}
+
+  /* Navigasi menjadi grid 4 kolom agar semua menu terbaca dan mudah disentuh */
+  .section-nav {
+    position:static !important; display:grid !important;
+    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    gap:5px !important; padding:8px !important; margin:0 0 17px !important;
+    width:100% !important; border-radius:15px !important;
+    overflow:visible !important;
+  }
+  .section-nav a {
+    min-width:0 !important; min-height:53px !important;
+    display:flex !important; flex-direction:column !important;
+    justify-content:center !important; align-items:center !important;
+    gap:4px !important; padding:6px 2px !important;
+    text-align:center !important; white-space:normal !important;
+  }
+  .section-nav a i {width:18px !important;height:18px !important;flex:0 0 18px !important;}
+  .section-nav a span {
+    display:block !important; max-width:100% !important;
+    font-size:9px !important;line-height:1.15 !important;
+    overflow-wrap:normal !important;word-break:normal !important;
+  }
+
+  .container {width:calc(100% - 22px) !important;padding-top:15px !important;}
+  .intro-row {gap:7px !important;margin-bottom:13px !important;}
+  .intro-row h2 {font-size:22px !important;line-height:1.18 !important;}
+  .intro-row .muted {font-size:11px !important;}
+  .mode-badges .jamaah-badge,.mode-badges .admin-badge {font-size:9px !important;padding:5px 9px !important;}
+
+  /* Kartu kas: tiga angka tetap sejajar, nominal tidak boleh pecah baris */
+  .summary-grid.fund-details {
+    display:grid !important;grid-template-columns:minmax(0,1fr) !important;
+    gap:10px !important;margin-bottom:15px !important;
+  }
+  .summary-card.fund-detail {
+    min-width:0 !important;display:grid !important;
+    grid-template-columns:28px minmax(0,1fr) auto !important;
+    align-items:center !important;column-gap:9px !important;row-gap:10px !important;
+    padding:14px !important;border-radius:16px !important;
+  }
+  .fund-detail .fund-card-top {display:contents !important;}
+  .fund-detail .fund-icon {grid-column:1 !important;grid-row:1 !important;width:28px !important;height:28px !important;}
+  .fund-detail h3 {grid-column:2 !important;grid-row:1 !important;margin:0 !important;font-size:15px !important;}
+  .fund-detail > .btn {grid-column:3 !important;grid-row:1 !important;width:auto !important;white-space:nowrap !important;font-size:9px !important;padding:7px 9px !important;}
+  .fund-detail dl {
+    grid-column:1/-1 !important;grid-row:2 !important;
+    display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:7px !important;width:100% !important;margin:0 !important;
+  }
+  .fund-detail dl > div {
+    display:flex !important;flex-direction:column !important;
+    align-items:flex-start !important;justify-content:flex-start !important;
+    min-width:0 !important;padding:0 !important;margin:0 !important;
+    border:0 !important;text-align:left !important;gap:3px !important;
+  }
+  .fund-detail dl > div.fund-balance {
+    padding:0 0 0 8px !important;border:0 !important;
+    border-left:1px solid #e5ece6 !important;margin:0 !important;
+  }
+  .fund-detail dt {font-size:10px !important;line-height:1.2 !important;white-space:nowrap !important;}
+  .fund-detail dd {
+    min-width:0 !important;margin:0 !important;text-align:left !important;
+    font-size:clamp(10px,2.9vw,12px) !important;line-height:1.25 !important;
+    white-space:nowrap !important;overflow:visible !important;
+    overflow-wrap:normal !important;word-break:normal !important;
+    font-variant-numeric:tabular-nums !important;letter-spacing:-.2px !important;
+  }
+  .fund-detail .fund-balance dd {
+    font-size:clamp(12px,3.5vw,16px) !important;
+    font-weight:850 !important;letter-spacing:-.45px !important;
+    white-space:nowrap !important;
+  }
+  .fund-detail .fund-balance dt {font-size:10px !important;}
+  .panel {padding:15px !important;border-radius:16px !important;}
+  .dashboard-insights-grid {grid-template-columns:minmax(0,1fr) !important;}
+  .table-wrap {max-width:100% !important;overflow-x:auto !important;}
+}
+
+@media screen and (max-width: 390px) {
+  .brand h1 {font-size:14px !important;}
+  .subtitle {max-width:150px !important;font-size:8px !important;}
+  .header-actions .btn {font-size:8px !important;padding:5px 8px !important;}
+  .section-nav a span {font-size:8px !important;}
+  .fund-detail dd {font-size:10px !important;}
+  .fund-detail .fund-balance dd {font-size:12px !important;}
+  .fund-detail > .btn {font-size:8px !important;padding:6px 7px !important;}
+}
