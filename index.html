@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="style.css?v=upz-20261130c">
   <link rel="stylesheet" href="tampilan-baru.css?v=ui-20261201h">
+  <link rel="stylesheet" href="sapaan-dashboard.css?v=sapaan-20261204a">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -65,11 +66,11 @@
       <a href="#upz-laporan">Laporan</a>
     </nav>
     <div id="dashboard" data-page>
-    <section class="intro-row">
-      <div>
-        <p class="eyebrow green">TRANSPARANSI DAN AMANAH</p>
-        <h2>Dashboard Keuangan Masjid</h2>
-        <p class="muted">Transparansi, amanah, dan akuntabilitas keuangan masjid.</p>
+    <section class="intro-row greeting-banner" id="greetingBanner" aria-label="Sapaan">
+      <div class="greeting-text">
+        <p class="eyebrow green" id="greetingTime">ASSALAMU'ALAIKUM</p>
+        <h2 id="greetingTitle">Assalamu'alaikum Warahmatullahi Wabarakatuh</h2>
+        <p class="greeting-sub" id="greetingSub">Selamat datang di Dashboard Keuangan Masjid. Transparansi, amanah, dan akuntabilitas keuangan masjid.</p>
       </div>
       <div class="mode-badges"><div id="adminBadge" class="admin-badge hidden">Mode Pengurus Aktif</div><div id="jamaahBadge" class="jamaah-badge">Mode Jamaah</div></div>
     </section>
@@ -212,6 +213,7 @@
 
       <form id="profileForm">
         <div class="profile-editor-grid">
+          <div class="profile-photo-column">
           <div class="profile-photo-card">
             <div class="profile-preview-frame">
               <img id="profileLogoPreview" class="profile-logo-preview hidden" alt="Pratinjau logo masjid">
@@ -226,6 +228,23 @@
               Hapus foto/logo saat disimpan
             </label>
             <p class="help-text">Format PNG, JPG, atau WebP. Ukuran maksimal 2 MB. Foto akan tampil pada header aplikasi dan kop laporan PDF.</p>
+          </div>
+
+          <div class="profile-photo-card profile-banner-card">
+            <div class="profile-banner-frame">
+              <img id="profileBannerPreview" class="hidden" alt="Pratinjau foto masjid untuk banner Dashboard">
+              <div id="profileBannerPlaceholder" class="profile-logo-placeholder">Belum ada foto</div>
+            </div>
+            <label class="file-label">
+              Foto masjid untuk banner Dashboard
+              <input id="profileBannerFile" type="file" accept="image/png,image/jpeg,image/webp">
+            </label>
+            <label class="checkbox-label">
+              <input id="removeProfileBanner" type="checkbox">
+              Hapus foto banner saat disimpan
+            </label>
+            <p class="help-text">Foto mendatar (landscape) paling bagus. Format PNG, JPG, atau WebP, maksimal 2 MB. Tampil sebagai latar sapaan di Dashboard.</p>
+          </div>
           </div>
 
           <div class="profile-fields">
@@ -595,7 +614,7 @@
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=upz-20261130c"></script>
+  <script src="app.js?v=sapaan-20261204a"></script>
   <script src="upz.js?v=upz-20261130d"></script>
   <script src="tampilan-baru.js?v=ui-20261201b"></script>
   <script>

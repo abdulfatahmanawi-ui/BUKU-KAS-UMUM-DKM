@@ -1,19 +1,22 @@
-PAKET PENYEMPURNAAN UI — BUKU KAS UMUM DKM
+PAKET SAPAAN DASHBOARD + FOTO MASJID
 
-ISI
-1. index.html — index dari ZIP sumber dengan tambahan pemanggilan stylesheet.
-2. penyempurnaan-ui.css — tambahan tampilan untuk navigasi, panel, tombol, form,
-   tabel, aksesibilitas fokus, dan keterbacaan di perangkat mobile.
+ISI (4 file)
+1. index.html                     (timpa)
+2. app.js                         (timpa)
+3. sapaan-dashboard.css           (file baru)
+4. supabase-migration-banner.sql  (dijalankan di Supabase, bukan diunggah ke GitHub)
 
-CARA MEMASANG
+CARA PASANG
 1. Cadangkan website aktif terlebih dahulu.
-2. Ganti index.html pada folder publik website dengan index.html dari paket ini.
-3. Upload penyempurnaan-ui.css ke folder yang sama dengan index.html.
-4. Biarkan style.css, tampilan-baru.css, seluruh JavaScript, config.js, gambar,
-   serta file lain yang sudah ada tetap berada di folder website.
-5. Buka website dan lakukan hard refresh (Ctrl+F5).
+2. Supabase > SQL Editor > New Query > tempel isi supabase-migration-banner.sql > Run (cukup sekali).
+   Hanya menambah 2 kolom kosong; transaksi dan akun admin tidak berubah.
+3. Unggah index.html, app.js, dan sapaan-dashboard.css ke folder yang sama dengan style.css.
+   File lain tidak perlu diubah.
+4. Buka website, refresh keras (Ctrl+F5).
+5. Login sebagai pengurus > Profil > Pengaturan Profil Masjid > kartu
+   "Foto masjid untuk banner Dashboard" > pilih foto > Simpan Profil Masjid.
 
-AMAN UNTUK DATA
-Paket ini tidak menyertakan atau mengubah database, konfigurasi Supabase, SQL,
-autentikasi, JavaScript aplikasi, fungsi simpan/edit/hapus, transaksi, laporan,
-PDF, atau UPZ. Perubahan hanya pada lapisan visual.
+CATATAN
+- Foto mendatar (landscape), PNG/JPG/WebP, maksimal 2 MB.
+- Tanpa foto, banner tampil dengan latar hijau bermotif.
+- Membatalkan: kembalikan index.html dan app.js lama, hapus sapaan-dashboard.css.

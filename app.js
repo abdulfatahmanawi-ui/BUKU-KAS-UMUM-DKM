@@ -67,9 +67,12 @@
     email: "",
     description: "Informasi ini disediakan untuk membantu jamaah memantau pengelolaan kas masjid. Data transaksi dikelola oleh pengurus yang berwenang.",
     logo_url: null,
-    logo_path: null
+    logo_path: null,
+    banner_url: null,
+    banner_path: null
   };
   const PROFILE_BUCKET = "mosque-assets";
+  let bannerColumnsReady = true;
   const officerDefaults = [
     { id: "pelindung", role: "Pelindung", group: "Pengurus Inti", sort: 1 },
     { id: "penasehat", role: "Penasehat", group: "Pengurus Inti", sort: 2 },
@@ -237,7 +240,33 @@
       mark.textContent = "DKM";
       mark.classList.remove("has-logo");
     }
+    renderGreeting();
     populateProfileForm();
+  }
+
+  function greetingByHour(date = new Date()) {
+    const hour = date.getHours();
+    if (hour >= 4 && hour < 11) return "Selamat pagi";
+    if (hour >= 11 && hour < 15) return "Selamat siang";
+    if (hour >= 15 && hour < 18) return "Selamat sore";
+    return "Selamat malam";
+  }
+
+  function renderGreeting() {
+    const banner = $("greetingBanner");
+    if (!banner) return;
+    const name = mosqueProfile.name || "Masjid";
+    const today = new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
+    $("greetingTime").textContent = `${greetingByHour()} · ${today}`;
+    $("greetingTitle").textContent = "Assalamu'alaikum Warahmatullahi Wabarakatuh";
+    $("greetingSub").textContent = `Selamat datang di Dashboard Keuangan ${name}. Transparansi, amanah, dan akuntabilitas keuangan masjid.`;
+    if (mosqueProfile.banner_url) {
+      banner.style.setProperty("--banner-image", `url("${String(mosqueProfile.banner_url).replace(/"/g, "%22")}")`);
+      banner.classList.add("has-photo");
+    } else {
+      banner.style.removeProperty("--banner-image");
+      banner.classList.remove("has-photo");
+    }
   }
 
   function populateProfileForm() {
@@ -253,6 +282,25 @@
     $("profileLogoFile").value = "";
     $("removeProfileLogo").checked = false;
     renderProfileLogoPreview(mosqueProfile.logo_url);
+    if ($("profileBannerFile")) {
+      $("profileBannerFile").value = "";
+      $("removeProfileBanner").checked = false;
+      renderProfileBannerPreview(mosqueProfile.banner_url);
+    }
+  }
+
+  function renderProfileBannerPreview(url) {
+    const image = $("profileBannerPreview");
+    const placeholder = $("profileBannerPlaceholder");
+    if (url) {
+      image.src = url;
+      image.classList.remove("hidden");
+      placeholder.classList.add("hidden");
+    } else {
+      image.removeAttribute("src");
+      image.classList.add("hidden");
+      placeholder.classList.remove("hidden");
+    }
   }
 
   function renderProfileLogoPreview(url) {
@@ -271,11 +319,21 @@
 
   async function loadMosqueProfile() {
     if (!client) return;
-    const { data, error } = await client
+    const baseColumns = "id, name, address, village, district, regency, phone, email, description, logo_url, logo_path";
+    let { data, error } = await client
       .from("mosque_profile")
-      .select("id, name, address, village, district, regency, phone, email, description, logo_url, logo_path")
+      .select(`${baseColumns}, banner_url, banner_path`)
       .eq("id", 1)
       .maybeSingle();
+    if (error) {
+      // Kolom banner belum ada (SQL banner belum dijalankan): muat profil tanpa banner.
+      bannerColumnsReady = false;
+      ({ data, error } = await client
+        .from("mosque_profile")
+        .select(baseColumns)
+        .eq("id", 1)
+        .maybeSingle());
+    }
 
     if (error) {
       console.error("Memuat profil masjid:", error);
@@ -378,6 +436,23 @@
       }
     }
 
+    const bannerFile = ($("profileBannerFile") && $("profileBannerFile").files[0]) || null;
+    const removeBanner = Boolean($("removeProfileBanner") && $("removeProfileBanner").checked);
+    if (bannerFile) {
+      if (!["image/png", "image/jpeg", "image/webp"].includes(bannerFile.type)) {
+        setProfileMessage("Foto banner: gunakan file PNG, JPG, atau WebP.");
+        return;
+      }
+      if (bannerFile.size > 2 * 1024 * 1024) {
+        setProfileMessage("Foto banner maksimal 2 MB.");
+        return;
+      }
+      if (!bannerColumnsReady) {
+        setProfileMessage("Fitur banner belum aktif: jalankan supabase-migration-banner.sql di Supabase terlebih dahulu.");
+        return;
+      }
+    }
+
     const name = $("profileName").value.trim();
     if (!name) {
       setProfileMessage("Nama masjid wajib diisi.");
@@ -393,8 +468,25 @@
     let nextLogoPath = mosqueProfile.logo_path;
     let nextLogoUrl = mosqueProfile.logo_url;
     let uploadedPath = null;
+    const previousBannerPath = mosqueProfile.banner_path;
+    let nextBannerPath = mosqueProfile.banner_path;
+    let nextBannerUrl = mosqueProfile.banner_url;
+    let uploadedBannerPath = null;
 
     try {
+      if (bannerFile) {
+        uploadedBannerPath = `banner/${Date.now()}-${safeFileName(bannerFile.name)}`;
+        const { error: bannerUploadError } = await client.storage
+          .from(PROFILE_BUCKET)
+          .upload(uploadedBannerPath, bannerFile, { cacheControl: "3600", contentType: bannerFile.type, upsert: false });
+        if (bannerUploadError) throw bannerUploadError;
+        nextBannerPath = uploadedBannerPath;
+        nextBannerUrl = client.storage.from(PROFILE_BUCKET).getPublicUrl(uploadedBannerPath).data.publicUrl;
+      } else if (removeBanner) {
+        nextBannerPath = null;
+        nextBannerUrl = null;
+      }
+
       if (file) {
         const uniqueName = `${Date.now()}-${safeFileName(file.name)}`;
         uploadedPath = `logo/${uniqueName}`;
@@ -427,6 +519,10 @@
         logo_path: nextLogoPath,
         updated_by: currentUser.id
       };
+      if (bannerColumnsReady) {
+        payload.banner_url = nextBannerUrl;
+        payload.banner_path = nextBannerPath;
+      }
 
       const { error: saveError } = await client
         .from("mosque_profile")
@@ -439,6 +535,12 @@
           .remove([previousLogoPath]);
         if (removeError) console.warn("Logo lama tidak terhapus:", removeError);
       }
+      if (bannerColumnsReady && previousBannerPath && previousBannerPath !== nextBannerPath) {
+        const { error: removeBannerError } = await client.storage
+          .from(PROFILE_BUCKET)
+          .remove([previousBannerPath]);
+        if (removeBannerError) console.warn("Foto banner lama tidak terhapus:", removeBannerError);
+      }
 
       mosqueProfile = { ...mosqueProfile, ...payload };
       renderMosqueProfile();
@@ -447,6 +549,7 @@
     } catch (error) {
       console.error("Menyimpan profil masjid:", error);
       if (uploadedPath) await client.storage.from(PROFILE_BUCKET).remove([uploadedPath]);
+      if (uploadedBannerPath) await client.storage.from(PROFILE_BUCKET).remove([uploadedBannerPath]);
       setProfileMessage(`Gagal menyimpan profil: ${error.message || "Periksa koneksi dan izin Supabase."}`);
     } finally {
       saveButton.disabled = false;
