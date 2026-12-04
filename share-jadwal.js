@@ -84,13 +84,18 @@
     c.fillStyle = GOLD; c.save(); c.translate(cx, 28 + HEAD_H); c.rotate(Math.PI / 4); c.fillRect(-8, -8, 16, 16); c.restore();
 
     const hy = 28 + HEAD_H / 2, lr = 82, lx = 66 + lr;
-    c.fillStyle = "#fff"; c.beginPath(); c.arc(lx, hy, lr, 0, 7); c.fill();
-    c.strokeStyle = GOLD; c.lineWidth = 4; c.stroke();
+    // Logo bulat: dipotong mengikuti lingkaran agar tidak ada sudut putih persegi di belakangnya.
+    c.save();
+    c.beginPath(); c.arc(lx, hy, lr, 0, Math.PI * 2); c.clip();
+    c.fillStyle = "#fff"; c.fillRect(lx - lr, hy - lr, lr * 2, lr * 2);
     if (d.logo) {
-      const s = Math.min((lr * 2 - 22) / d.logo.naturalWidth, (lr * 2 - 22) / d.logo.naturalHeight);
+      const s = Math.max((lr * 2) / d.logo.naturalWidth, (lr * 2) / d.logo.naturalHeight); // cover
       const w = d.logo.naturalWidth * s, h = d.logo.naturalHeight * s;
       c.drawImage(d.logo, lx - w / 2, hy - h / 2, w, h);
     }
+    c.restore();
+    c.strokeStyle = GOLD; c.lineWidth = 4;
+    c.beginPath(); c.arc(lx, hy, lr, 0, Math.PI * 2); c.stroke();
 
     const tx = lx + lr + 38, tw = W - 66 - tx; // area teks identitas
     c.textAlign = "left";
@@ -205,7 +210,7 @@
       parts = parts || deps.getParts(new Date());
       input.value = iso(parts);
       const times = deps.calc(parts), label = deps.dateLabel(parts);
-      const logo = (await loadImg(p.logo_url)) || (await loadImg("logo-masjid.png"));
+      const logo = (await loadImg("logo-masjid.png")) || (await loadImg(p.logo_url));
       // Foto yang sama dengan kolom sapaan Dashboard: foto unggahan pengurus, atau bawaan banner-masjid.jpg
       const photo = (await loadImg(p.banner_url)) || (await loadImg("banner-masjid.jpg"));
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
