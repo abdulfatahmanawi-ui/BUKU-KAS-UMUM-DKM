@@ -107,10 +107,16 @@
       im.onload = () => res(im); im.onerror = () => res(null); im.src = src;
     });
   }
+  const BULAN_H = ["Muharram", "Safar", "Rabiulawal", "Rabiulakhir", "Jumadilawal", "Jumadilakhir", "Rajab", "Syaban", "Ramadan", "Syawal", "Zulkaidah", "Zulhijah"];
   function hijriOf(p) {
+    // Angka saja dari Intl; nama bulan ditulis sendiri karena sebagian browser HP tidak punya nama bulan Hijriyah berbahasa Indonesia.
     const dt = new Date(Date.UTC(p.year, p.month - 1, p.day, 12));
     for (const cal of ["islamic-umalqura", "islamic"]) {
-      try { return new Intl.DateTimeFormat("id-ID-u-ca-" + cal, { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).format(dt).replace(/\s*H$/, "") + " H"; } catch (e) {}
+      try {
+        const v = Object.fromEntries(new Intl.DateTimeFormat("en-u-ca-" + cal + "-nu-latn", { day: "numeric", month: "numeric", year: "numeric", timeZone: "Asia/Jakarta" }).formatToParts(dt).map((x) => [x.type, x.value]));
+        const m = parseInt(v.month, 10), y = parseInt(v.year, 10);
+        if (m >= 1 && m <= 12 && y > 1000) return `${parseInt(v.day, 10)} ${BULAN_H[m - 1]} ${y} H`;
+      } catch (e) {}
     }
     return "";
   }
