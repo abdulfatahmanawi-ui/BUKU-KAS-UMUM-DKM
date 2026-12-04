@@ -2349,6 +2349,16 @@
     renderPage();
     renderMosqueProfile();
     initLocalPrayerWidget();
+    if (window.ShareJadwal) {
+      window.ShareJadwal.init({
+        getProfile: () => mosqueProfile,
+        getParts: getPrayerDateParts,
+        calc: calculateLocalPrayerTimes,
+        fmt: formatPrayerMinutes,
+        dateLabel: formatPrayerDate,
+        toast: showToast
+      });
+    }
 
     if (!configured) {
       setConnection("Konfigurasi diperlukan", "error");
