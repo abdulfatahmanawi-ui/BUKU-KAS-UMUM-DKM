@@ -654,14 +654,19 @@
       if (window.lucide) window.lucide.createIcons();
       const hijri = document.getElementById("prayerHijriDate");
       if (hijri) {
-        try {
-          hijri.textContent = new Intl.DateTimeFormat("id-ID-u-ca-islamic-umalqura", {
-            day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta"
-          }).format(new Date()) + " H";
-        } catch (_) {
-          try { hijri.textContent = new Intl.DateTimeFormat("id-ID-u-ca-islamic", {day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Jakarta"}).format(new Date()) + " H"; }
-          catch (__) { hijri.textContent = "Tanggal Hijriyah"; }
+        // Angka dari Intl, nama bulan ditulis sendiri (nama bulan & era "SM" dari browser HP tidak konsisten).
+        const BULAN_H = ["Muharram", "Safar", "Rabiulawal", "Rabiulakhir", "Jumadilawal", "Jumadilakhir", "Rajab", "Syaban", "Ramadan", "Syawal", "Zulkaidah", "Zulhijah"];
+        let teks = "";
+        for (const cal of ["islamic-umalqura", "islamic"]) {
+          try {
+            const v = Object.fromEntries(new Intl.DateTimeFormat("en-u-ca-" + cal + "-nu-latn", {
+              day: "numeric", month: "numeric", year: "numeric", timeZone: "Asia/Jakarta"
+            }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+            const d = parseInt(v.day, 10), m = parseInt(v.month, 10), y = parseInt(v.year, 10);
+            if (m >= 1 && m <= 12 && y > 1000) { teks = d + " " + BULAN_H[m - 1] + " " + y + " H"; break; }
+          } catch (_) {}
         }
+        hijri.textContent = teks || "Tanggal Hijriyah";
       }
     });
   </script>
