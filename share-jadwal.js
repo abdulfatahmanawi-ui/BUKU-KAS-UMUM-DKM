@@ -27,76 +27,123 @@
     return lines.slice(0, maxLines);
   }
 
+  const HEAD_H = 262; // tinggi header (logo + identitas masjid)
+
+  // Foto banner (sama dengan kolom sapaan) sebagai latar transparan di bawah header.
+  function drawPhoto(c, img) {
+    if (!img) return;
+    const x = 28, y = HEAD_H + 28, w = W - 56, h = H - 28 - y;
+    const off = document.createElement("canvas"); off.width = w; off.height = h;
+    const o = off.getContext("2d");
+    const s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    const iw = img.naturalWidth * s, ih = img.naturalHeight * s;
+    o.drawImage(img, (w - iw) / 2, h - ih, iw, ih); // rata bawah, seperti banner sapaan
+    // pudarkan bagian atas supaya menyatu dengan header
+    o.globalCompositeOperation = "destination-in";
+    const m = o.createLinearGradient(0, 0, 0, h);
+    m.addColorStop(0, "rgba(0,0,0,0)"); m.addColorStop(0.28, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,1)");
+    o.fillStyle = m; o.fillRect(0, 0, w, h);
+    c.save();
+    rrect(c, x, y - 1, w, h + 1, 0); c.clip();
+    c.globalAlpha = 0.32; c.drawImage(off, x, y);
+    c.restore();
+    // lapisan hijau tipis agar angka tetap terbaca di atas foto
+    c.save(); rrect(c, x, y, w, h, 0); c.clip();
+    const v = c.createLinearGradient(0, y, 0, y + h);
+    v.addColorStop(0, "rgba(9,45,35,.55)"); v.addColorStop(1, "rgba(9,45,35,.12)");
+    c.fillStyle = v; c.fillRect(x, y, w, h); c.restore();
+  }
+
   function draw(canvas, d) {
     canvas.width = W; canvas.height = H;
     const c = canvas.getContext("2d"), p = d.profile || {}, cx = W / 2;
     c.textAlign = "center"; c.textBaseline = "alphabetic";
 
+    // Latar dasar
     const bg = c.createLinearGradient(0, 0, W * 0.4, H);
     bg.addColorStop(0, "#092d23"); bg.addColorStop(0.55, "#104936"); bg.addColorStop(1, "#176044");
     c.fillStyle = bg; c.fillRect(0, 0, W, H);
     c.strokeStyle = "rgba(227,199,125,.10)"; c.lineWidth = 2;
     [[W - 40, 120, 230], [W - 40, 120, 290], [60, H - 90, 200]].forEach(([x, y, r]) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); });
+
+    // Foto masjid transparan di bawah header
+    drawPhoto(c, d.photo);
+
+    // Bingkai
     c.strokeStyle = "rgba(227,199,125,.65)"; c.lineWidth = 3;
     rrect(c, 28, 28, W - 56, H - 56, 34); c.stroke();
 
-    // Logo
-    const ly = 168, lr = 86;
-    c.fillStyle = "#fff"; c.beginPath(); c.arc(cx, ly, lr, 0, 7); c.fill();
+    // ===== HEADER: logo kiri, identitas masjid kanan =====
+    c.save(); rrect(c, 28, 28, W - 56, HEAD_H, 34); c.clip();
+    const hg = c.createLinearGradient(0, 28, 0, 28 + HEAD_H);
+    hg.addColorStop(0, "rgba(5,26,20,.62)"); hg.addColorStop(1, "rgba(5,26,20,.38)");
+    c.fillStyle = hg; c.fillRect(28, 28, W - 56, HEAD_H);
+    c.restore();
+    c.strokeStyle = "rgba(227,199,125,.55)"; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(60, 28 + HEAD_H); c.lineTo(cx - 24, 28 + HEAD_H); c.moveTo(cx + 24, 28 + HEAD_H); c.lineTo(W - 60, 28 + HEAD_H); c.stroke();
+    c.fillStyle = GOLD; c.save(); c.translate(cx, 28 + HEAD_H); c.rotate(Math.PI / 4); c.fillRect(-8, -8, 16, 16); c.restore();
+
+    const hy = 28 + HEAD_H / 2, lr = 82, lx = 66 + lr;
+    c.fillStyle = "#fff"; c.beginPath(); c.arc(lx, hy, lr, 0, 7); c.fill();
     c.strokeStyle = GOLD; c.lineWidth = 4; c.stroke();
     if (d.logo) {
       const s = Math.min((lr * 2 - 22) / d.logo.naturalWidth, (lr * 2 - 22) / d.logo.naturalHeight);
       const w = d.logo.naturalWidth * s, h = d.logo.naturalHeight * s;
-      c.drawImage(d.logo, cx - w / 2, ly - h / 2, w, h);
+      c.drawImage(d.logo, lx - w / 2, hy - h / 2, w, h);
     }
 
-    // Identitas masjid (dari profil)
-    c.fillStyle = "#fff";
-    font(c, fit(c, p.name || "Masjid", 900, 58, 800), 800);
-    c.fillText(p.name || "Masjid", cx, 328);
-    font(c, 28, 400); c.fillStyle = "rgba(255,255,255,.82)";
+    const tx = lx + lr + 38, tw = W - 66 - tx; // area teks identitas
+    c.textAlign = "left";
+    const name = p.name || "Masjid";
+    font(c, 46, 800);
+    const nSize = fit(c, name, tw, 46, 800); font(c, nSize, 800);
+    let nameLines = wrap(c, name, tw, 2);
+    if (nameLines.length > 1) { font(c, 40, 800); nameLines = wrap(c, name, tw, 2); }
+    const nLH = nameLines.length > 1 ? 46 : 54;
+    font(c, 24, 400);
     const addr = [p.address, p.village, p.district, p.regency].map((v) => String(v || "").trim()).filter(Boolean).join(", ");
-    let y = 376;
-    wrap(c, addr, 880, 2).forEach((l) => { c.fillText(l, cx, y); y += 38; });
+    const addrLines = wrap(c, addr, tw, 2);
     const contact = [p.phone && "Telp. " + p.phone, p.email].filter(Boolean).join("  ·  ");
-    if (contact) { y += 4; c.fillStyle = GOLD; font(c, fit(c, contact, 880, 26, 500), 500); c.fillText(contact, cx, y); y += 30; }
+    const blockH = nameLines.length * nLH + (addrLines.length ? 8 + addrLines.length * 32 : 0) + (contact ? 14 + 28 : 0);
+    let y = hy - blockH / 2 + (nameLines.length > 1 ? 36 : 42);
+    c.fillStyle = "#fff"; font(c, nameLines.length > 1 ? 40 : nSize, 800);
+    nameLines.forEach((l) => { c.fillText(l, tx, y); y += nLH; });
+    y += addrLines.length ? 2 : 0;
+    c.fillStyle = "rgba(255,255,255,.85)"; font(c, 24, 400);
+    addrLines.forEach((l) => { c.fillText(l, tx, y); y += 32; });
+    if (contact) { y += 6; c.fillStyle = GOLD; font(c, fit(c, contact, tw, 23, 500), 500); c.fillText(contact, tx, y); }
+    c.textAlign = "center";
 
-    // Pemisah
-    y = Math.max(y + 18, 478);
-    c.strokeStyle = "rgba(227,199,125,.55)"; c.lineWidth = 2;
-    c.beginPath(); c.moveTo(150, y); c.lineTo(cx - 24, y); c.moveTo(cx + 24, y); c.lineTo(W - 150, y); c.stroke();
-    c.fillStyle = GOLD; c.save(); c.translate(cx, y); c.rotate(Math.PI / 4); c.fillRect(-8, -8, 16, 16); c.restore();
-
-    // Judul + tanggal
-    y += 62; c.fillStyle = GOLD; font(c, 26, 700);
+    // ===== Judul + tanggal =====
+    y = 28 + HEAD_H + 64; c.fillStyle = GOLD; font(c, 26, 700);
     if ("letterSpacing" in c) c.letterSpacing = "5px";
     c.fillText("JADWAL SHOLAT HARIAN", cx, y);
     if ("letterSpacing" in c) c.letterSpacing = "0px";
     y += 58; c.fillStyle = "#fff"; font(c, fit(c, d.dateLabel, 900, 46, 800), 800); c.fillText(d.dateLabel, cx, y);
-    if (d.hijri) { y += 42; c.fillStyle = "rgba(255,255,255,.75)"; font(c, 28, 400); c.fillText(d.hijri, cx, y); }
+    if (d.hijri) { y += 42; c.fillStyle = "rgba(255,255,255,.8)"; font(c, 28, 400); c.fillText(d.hijri, cx, y); }
 
-    // Lima waktu utama
-    y += 38; const ch = 84, gap = 12;
+    // ===== Lima waktu utama =====
+    y += 36; const ch = 96, gap = 14;
     MAIN.forEach(([label, key], i) => {
       const top = y + i * (ch + gap);
-      c.fillStyle = "rgba(255,255,255,.09)"; rrect(c, 90, top, W - 180, ch, 22); c.fill();
-      c.strokeStyle = "rgba(227,199,125,.35)"; c.lineWidth = 2; c.stroke();
-      c.fillStyle = GOLD; rrect(c, 90, top + 18, 6, ch - 36, 3); c.fill();
-      c.textAlign = "left"; c.fillStyle = "#fff"; font(c, 38, 700); c.fillText(label, 124, top + 56);
-      c.textAlign = "right"; font(c, 50, 800); c.fillText(d.fmt(d.times[key]), W - 124, top + 59);
+      c.fillStyle = "rgba(6,34,26,.52)"; rrect(c, 90, top, W - 180, ch, 22); c.fill();
+      c.strokeStyle = "rgba(227,199,125,.42)"; c.lineWidth = 2; c.stroke();
+      c.fillStyle = GOLD; rrect(c, 90, top + 20, 6, ch - 40, 3); c.fill();
+      c.textAlign = "left"; c.fillStyle = "#fff"; font(c, 40, 700); c.fillText(label, 124, top + 62);
+      c.textAlign = "right"; font(c, 54, 800); c.fillText(d.fmt(d.times[key]), W - 124, top + 65);
     });
     c.textAlign = "center";
 
-    // Waktu tambahan
-    const ey = y + 5 * (ch + gap) + 6, bw = (W - 180 - 32) / 3;
+    // ===== Waktu tambahan =====
+    const ey = y + 5 * (ch + gap) + 4, bw = (W - 180 - 32) / 3;
     EXTRA.forEach(([label, key], i) => {
       const x = 90 + i * (bw + 16);
-      c.fillStyle = "rgba(0,0,0,.18)"; rrect(c, x, ey, bw, 70, 18); c.fill();
-      c.fillStyle = "rgba(255,255,255,.7)"; font(c, 22, 500); c.fillText(label, x + bw / 2, ey + 27);
-      c.fillStyle = GOLD; font(c, 30, 700); c.fillText(d.fmt(d.times[key]), x + bw / 2, ey + 58);
+      c.fillStyle = "rgba(6,34,26,.52)"; rrect(c, x, ey, bw, 74, 18); c.fill();
+      c.fillStyle = "rgba(255,255,255,.75)"; font(c, 22, 500); c.fillText(label, x + bw / 2, ey + 28);
+      c.fillStyle = GOLD; font(c, 31, 700); c.fillText(d.fmt(d.times[key]), x + bw / 2, ey + 61);
     });
 
-    c.fillStyle = "rgba(255,255,255,.6)"; font(c, 21, 400);
+    c.fillStyle = "rgba(255,255,255,.78)"; font(c, 21, 400);
     c.fillText("Waktu Indonesia Barat (WIB) · dihitung dari koordinat masjid", cx, H - 62);
   }
 
@@ -159,8 +206,10 @@
       input.value = iso(parts);
       const times = deps.calc(parts), label = deps.dateLabel(parts);
       const logo = (await loadImg(p.logo_url)) || (await loadImg("logo-masjid.png"));
+      // Foto yang sama dengan kolom sapaan Dashboard: foto unggahan pengurus, atau bawaan banner-masjid.jpg
+      const photo = (await loadImg(p.banner_url)) || (await loadImg("banner-masjid.jpg"));
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
-      draw(canvas, { profile: p, times, dateLabel: label, hijri: hijriOf(parts), logo, fmt: deps.fmt });
+      draw(canvas, { profile: p, times, dateLabel: label, hijri: hijriOf(parts), logo, photo, fmt: deps.fmt });
       caption = `Jadwal Sholat ${p.name || "Masjid"}\n${label}\n` +
         MAIN.map(([n, k]) => `${n} ${deps.fmt(times[k])}`).join("\n") + "\nWIB";
     }
