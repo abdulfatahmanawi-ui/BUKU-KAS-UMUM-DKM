@@ -1,9 +1,9 @@
 /* Banner sapaan Dashboard dengan latar foto masjid.
-   Dimuat SETELAH style.css dan tampilan-baru.css. Tanpa foto, tampil latar hijau bermotif. */
+   Dimuat SETELAH style.css dan tampilan-baru.css. Bawaan: foto banner-masjid.jpg; diganti foto unggahan pengurus bila ada. */
 .intro-row.greeting-banner {
   position: relative; isolation: isolate; overflow: hidden;
   display: flex; align-items: flex-end; justify-content: space-between; gap: 20px;
-  min-height: 210px; margin: 2px 0 22px; padding: 30px 32px;
+  min-height: 270px; margin: 2px 0 22px; padding: 30px 32px;
   border-radius: 20px; color: #fff;
   background:
     radial-gradient(circle at 88% 0, rgba(218,194,135,.22), transparent 18rem),
@@ -12,18 +12,14 @@
 }
 .greeting-banner::before { /* foto masjid */
   content: ""; position: absolute; inset: 0; z-index: -2;
-  background: var(--banner-image) center / cover no-repeat;
-  opacity: 0; transition: opacity .5s ease;
+  background: var(--banner-image, url("banner-masjid.jpg")) center 24% / cover no-repeat;
 }
-.greeting-banner.has-photo::before { opacity: 1; }
 .greeting-banner::after { /* lapisan gelap agar teks terbaca di foto apa pun */
   content: ""; position: absolute; inset: 0; z-index: -1;
-  background: linear-gradient(90deg, rgba(8,32,23,.82) 0%, rgba(8,32,23,.55) 55%, rgba(8,32,23,.25) 100%),
-              linear-gradient(0deg, rgba(8,32,23,.55) 0%, transparent 60%);
-  opacity: 0;
+  background: linear-gradient(90deg, rgba(8,32,23,.8) 0%, rgba(8,32,23,.5) 50%, rgba(8,32,23,.12) 100%),
+              linear-gradient(0deg, rgba(8,32,23,.6) 0%, rgba(8,32,23,.15) 55%, transparent 80%);
 }
-.greeting-banner.has-photo::after { opacity: 1; }
-.greeting-text { max-width: 640px; min-width: 0; }
+.greeting-text { max-width: 760px; min-width: 0; }
 .greeting-banner .eyebrow { margin: 0 0 8px; color: #e6cf93; font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; }
 .greeting-banner h2 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 32px); line-height: 1.2; letter-spacing: -.5px; color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,.35); }
 .greeting-banner .greeting-sub { margin: 0; color: rgba(255,255,255,.88); font-size: 14px; line-height: 1.6; text-shadow: 0 1px 8px rgba(0,0,0,.35); }
@@ -36,7 +32,33 @@
 .profile-banner-frame img { width: 100%; height: 100%; object-fit: cover; }
 
 @media (max-width: 760px) {
-  .intro-row.greeting-banner { flex-direction: column; align-items: flex-start; justify-content: flex-end; min-height: 190px; padding: 22px 20px; border-radius: 16px; gap: 14px; }
+  /* HP: teks di atas, foto masjid utuh di bawah dengan tepi atas memudar */
+  .intro-row.greeting-banner { flex-direction: column; align-items: flex-start; justify-content: flex-start; min-height: 0; padding: 22px 20px 0; border-radius: 16px; gap: 14px; }
   .greeting-banner .greeting-sub { font-size: 12.5px; }
+  .greeting-banner::before {
+    position: relative; inset: auto; z-index: auto; order: 3; flex: none;
+    width: calc(100% + 40px); margin: -4px -20px 0; aspect-ratio: 4 / 3;
+    background-position: center bottom; background-size: cover;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 28%);
+            mask-image: linear-gradient(180deg, transparent 0, #000 28%);
+  }
+  .greeting-banner::after { display: none; }
+  .greeting-banner .mode-badges { order: 2; }
 }
-@media (prefers-reduced-motion: reduce) { .greeting-banner::before { transition: none; } }
+
+/* Desktop & laptop: seluruh bangunan masjid terlihat di sisi kanan, teks di kiri */
+@media (min-width: 761px) {
+  .intro-row.greeting-banner {
+    flex-direction: column; align-items: flex-start; justify-content: center; gap: 16px;
+    min-height: 320px; padding: 34px 36px;
+  }
+  .greeting-banner::before {
+    left: auto; right: 0; width: min(54%, 460px);
+    background-size: cover; background-position: center bottom;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 30%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 30%);
+  }
+  .greeting-banner::after { display: none; }
+  .greeting-text { max-width: calc(100% - min(54%, 460px) - 8px); }
+  .greeting-banner h2 { font-size: clamp(22px, 2.4vw, 30px); }
+}
