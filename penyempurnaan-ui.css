@@ -1,0 +1,58 @@
+/* Penyempurnaan UI — lapisan visual tambahan, tanpa perubahan backend. */
+:root {
+  --premium-green-950:#103b2b; --premium-green-800:#1b5a3e;
+  --premium-green-600:#287650; --premium-gold:#c9a85f;
+  --premium-ink:#20332a; --premium-muted:#718078; --premium-line:#e5ece6;
+}
+html{scroll-behavior:smooth}
+body{color:var(--premium-ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select,textarea{font:inherit}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid rgba(201,168,95,.72);outline-offset:3px}
+.site-header{isolation:isolate;overflow:hidden}
+.brand h1{letter-spacing:-.45px}
+.brand .eyebrow{font-weight:750}
+.status-pill{white-space:nowrap}
+.section-nav{border:1px solid var(--premium-line);box-shadow:0 10px 26px rgba(16,59,43,.055)}
+.section-nav a{border-radius:11px;transition:background .18s ease,color .18s ease,transform .18s ease}
+.section-nav a[aria-current="page"]{color:var(--premium-green-800);background:#edf5ef;font-weight:750}
+.section-nav a[aria-current="page"]::before{background:var(--premium-gold)}
+.panel,.summary-card,.fund-detail{background:#fff;border-color:var(--premium-line)}
+.panel,.summary-card{transition:box-shadow .2s ease,border-color .2s ease}
+.panel:hover{box-shadow:0 13px 32px rgba(16,59,43,.075)}
+.intro-row h2,.section-heading h2{color:var(--premium-green-950)}
+.muted,.help-text{color:var(--premium-muted)}
+.btn{min-height:40px;border-radius:11px;font-weight:700;transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+.btn:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 6px 15px rgba(16,59,43,.12)}
+.btn:disabled{opacity:.58;cursor:not-allowed;transform:none}
+input:not([type=checkbox]):not([type=radio]),select,textarea{border-color:#dce6de;border-radius:10px;transition:border-color .16s ease,box-shadow .16s ease}
+input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{border-color:var(--premium-green-600);box-shadow:0 0 0 3px rgba(40,118,80,.11);outline:none}
+label{color:#405248;font-weight:650}
+.table-wrap{border:1px solid var(--premium-line);border-radius:13px;scrollbar-width:thin;scrollbar-color:#b9c9bd transparent}
+.table-wrap table{border-collapse:separate;border-spacing:0}
+.table-wrap thead th{background:#f0f5f1;color:#40564a;font-size:11px;font-weight:800;letter-spacing:.035em;text-transform:uppercase}
+.table-wrap tbody tr:last-child td{border-bottom:0}
+.table-wrap tbody td{vertical-align:middle}
+.form-message,[role=status]{line-height:1.5}
+.admin-badge,.jamaah-badge{border-radius:999px}
+.chart-period-note{border:1px solid var(--premium-line)}
+#profil .officer-list>div{transition:box-shadow .18s ease,background .18s ease}
+#profil .officer-list>div:hover{box-shadow:0 7px 18px rgba(16,59,43,.07)}
+@media(max-width:760px){
+ body{line-height:1.5}
+ .section-nav{gap:5px;padding:8px;border-radius:15px;background:#fff}
+ .section-nav a{min-width:0;padding:7px 3px;border-radius:10px}
+ .section-nav a i{width:19px;height:19px}
+ .section-nav a[aria-current=page]{background:#eaf3ec;color:var(--premium-green-800)}
+ .panel{box-shadow:0 6px 19px rgba(16,59,43,.045)}
+ .btn{min-height:42px}
+ .table-wrap{max-width:100%}
+ .table-wrap table{min-width:620px}
+ .form-actions,.report-actions{gap:8px;flex-wrap:wrap}
+ .dashboard-chart-panel,.dashboard-recent-panel{overflow:hidden}
+}
+@media(max-width:380px){.section-nav a span{letter-spacing:-.1px}.intro-row h2{font-size:21px}.fund-detail{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
