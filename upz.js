@@ -52,6 +52,36 @@
     return new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d)));
   }
 
+  /* Titimangsa + dua kolom tanda tangan (dipakai semua form cetak UPZ). */
+  function drawSignature(doc, o) {
+    const { startY, left, width, blank, s, tgl } = o;
+    const pageH = doc.internal.pageSize.getHeight();
+    let y = startY + 12;
+    if (y + 38 > pageH - 10) { doc.addPage(); y = 20; }
+    const lcx = left + 62, rcx = left + width - 62;
+    const kota = String(s.desa || "").trim() || "...............";
+    const titimangsa = blank ? `${kota}, ........................................` : `${kota}, ${longDate(tgl)}`;
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10);
+    doc.text("Mengetahui,", lcx, y, { align: "center" });
+    doc.text(titimangsa, rcx, y, { align: "center" });
+    doc.text("Ketua RW 004", lcx, y + 5, { align: "center" });
+    doc.text("Ketua UPZ", rcx, y + 5, { align: "center" });
+    const ny = y + 30;
+    [[blank ? "" : (s.ketua_rw || ""), lcx], [blank ? "" : (s.ketua_upz || ""), rcx]].forEach(([nama, cx]) => {
+      doc.setLineWidth(0.3);
+      if (nama) {
+        doc.setFont("helvetica", "bold"); doc.setFontSize(10);
+        doc.text(nama, cx, ny, { align: "center" });
+        const hw = doc.getTextWidth(nama) / 2;
+        doc.line(cx - hw, ny + 1.2, cx + hw, ny + 1.2);
+      } else {
+        doc.setLineDashPattern([0.6, 0.8], 0);
+        doc.line(cx - 27, ny + 1.2, cx + 27, ny + 1.2);
+        doc.setLineDashPattern([], 0);
+      }
+    });
+  }
+
   function sums(list) {
     return list.reduce((a, r) => {
       a.jiwa += num(r.jumlah_jiwa); a.fitrah += num(r.zakat_fitrah_uang); a.beras += num(r.zakat_fitrah_beras);
@@ -444,29 +474,7 @@
         }
       });
 
-      const pageH = doc.internal.pageSize.getHeight();
-      let y = (doc.lastAutoTable?.finalY || 80) + 10;
-      if (y + 40 > pageH - 8) { doc.addPage(); y = 20; }
-      // Dua kolom tanda tangan simetris terhadap tengah tabel; titimangsa tetap di atas Ketua UPZ.
-      const tbl = doc.lastAutoTable;
-      const tblW = (tbl && tbl.columns ? Object.values(tbl.columns).reduce((a, col) => a + (col.width || 0), 0) : 0) || (W - 2 * M);
-      const tblL = (tbl && tbl.settings && tbl.settings.margin && Number.isFinite(tbl.settings.margin.left)) ? tbl.settings.margin.left : M;
-      const lx = tblL + tblW * 0.22 - 30;
-      const sx = tblL + tblW * 0.78 - 30;
-      doc.setFont("helvetica", "normal"); doc.setFontSize(10);
-      doc.text(`${s.desa || "........."}, ${longDate(el("TglLaporan").value)}`, sx + 30, y, { align: "center" });
-      doc.text("Mengetahui,", lx + 30, y, { align: "center" });
-      doc.text("Ketua RW 004", lx + 30, y + 5, { align: "center" });
-      doc.text("Ketua UPZ", sx + 30, y + 5, { align: "center" });
-      const ny = y + 30;
-      doc.setFont("helvetica", "bold");
-      const rwName = blank ? "" : (s.ketua_rw || "");
-      const upzName = blank ? "" : (s.ketua_upz || "");
-      doc.text(rwName || "(                                   )", lx + 30, ny, { align: "center" });
-      doc.text(upzName || "(                                   )", sx + 30, ny, { align: "center" });
-      if (rwName) { doc.setLineWidth(0.3); doc.line(lx + 30 - doc.getTextWidth(rwName) / 2, ny + 1, lx + 30 + doc.getTextWidth(rwName) / 2, ny + 1); }
-      if (upzName) { doc.setLineWidth(0.3); doc.line(sx + 30 - doc.getTextWidth(upzName) / 2, ny + 1, sx + 30 + doc.getTextWidth(upzName) / 2, ny + 1); }
-
+      drawSignature(doc, { startY: doc.lastAutoTable?.finalY || 80, left: doc.lastAutoTable?.settings?.margin?.left ?? M, width: (doc.lastAutoTable && doc.lastAutoTable.columns ? Object.values(doc.lastAutoTable.columns).reduce((a, col) => a + (col.width || 0), 0) : 0) || (W - 2 * M), blank, s, tgl: el("TglLaporan").value });
       const fileName = `${cfg.fileName}-${blank ? "Kosong-" : ""}${s.tahun_hijriah}H.pdf`;
       if (c.deliverPdf) c.deliverPdf(doc, fileName, job); else doc.save(fileName);
     }
@@ -726,28 +734,7 @@
         }
       });
 
-      const pageH = doc.internal.pageSize.getHeight();
-      let y = (doc.lastAutoTable?.finalY || 80) + 8;
-      if (y + 40 > pageH - 8) { doc.addPage(); y = 20; }
-      // Dua kolom tanda tangan simetris terhadap tengah tabel; titimangsa tetap di atas Ketua UPZ.
-      const tbl = doc.lastAutoTable;
-      const tblW = (tbl && tbl.columns ? Object.values(tbl.columns).reduce((a, col) => a + (col.width || 0), 0) : 0) || (W - 2 * M);
-      const tblL = (tbl && tbl.settings && tbl.settings.margin && Number.isFinite(tbl.settings.margin.left)) ? tbl.settings.margin.left : M;
-      const lx = tblL + tblW * 0.22 - 30;
-      const sx = tblL + tblW * 0.78 - 30;
-      doc.setFont("helvetica", "normal"); doc.setFontSize(10);
-      doc.text(`${s.desa || "........."}, ${longDate($("lapTglLaporan").value)}`, sx + 30, y, { align: "center" });
-      doc.text("Mengetahui,", lx + 30, y, { align: "center" });
-      doc.text("Ketua RW 004", lx + 30, y + 5, { align: "center" });
-      doc.text("Ketua UPZ", sx + 30, y + 5, { align: "center" });
-      const ny = y + 28;
-      doc.setFont("helvetica", "bold");
-      const rwName = blank ? "" : (s.ketua_rw || "");
-      const upzName = blank ? "" : (s.ketua_upz || "");
-      doc.text(rwName || "(                                   )", lx + 30, ny, { align: "center" });
-      doc.text(upzName || "(                                   )", sx + 30, ny, { align: "center" });
-      if (rwName) { doc.setLineWidth(0.3); doc.line(lx + 30 - doc.getTextWidth(rwName) / 2, ny + 1, lx + 30 + doc.getTextWidth(rwName) / 2, ny + 1); }
-      if (upzName) { doc.setLineWidth(0.3); doc.line(sx + 30 - doc.getTextWidth(upzName) / 2, ny + 1, sx + 30 + doc.getTextWidth(upzName) / 2, ny + 1); }
+      drawSignature(doc, { startY: doc.lastAutoTable?.finalY || 80, left: doc.lastAutoTable?.settings?.margin?.left ?? M, width: (doc.lastAutoTable && doc.lastAutoTable.columns ? Object.values(doc.lastAutoTable.columns).reduce((a, col) => a + (col.width || 0), 0) : 0) || (W - 2 * M), blank, s, tgl: $("lapTglLaporan").value });
       const fileName = `Form-C-UPZ-${blank ? "Kosong-" : ""}${s.tahun_hijriah}H.pdf`;
       if (c.deliverPdf) c.deliverPdf(doc, fileName, job); else doc.save(fileName);
     }
