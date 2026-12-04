@@ -32,18 +32,21 @@
 .profile-banner-frame img { width: 100%; height: 100%; object-fit: cover; }
 
 @media (max-width: 760px) {
-  /* HP: teks di atas, foto masjid utuh di bawah dengan tepi atas memudar */
-  .intro-row.greeting-banner { flex-direction: column; align-items: flex-start; justify-content: flex-start; min-height: 0; padding: 22px 20px 0; border-radius: 16px; gap: 14px; }
+  /* HP: foto masjid utuh di belakang teks (menempel di bawah banner, lebar penuh) */
+  .intro-row.greeting-banner {
+    flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 14px;
+    min-height: calc((100vw - 24px) * .75 + 130px); padding: 22px 20px; border-radius: 16px;
+  }
   .greeting-banner .greeting-sub { font-size: 12.5px; }
   .greeting-banner::before {
-    position: relative; inset: auto; z-index: auto; order: 3; flex: none;
-    width: calc(100% + 40px); margin: -4px -20px 0; aspect-ratio: 4 / 3;
-    background-position: center bottom; background-size: cover;
-    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 28%);
-            mask-image: linear-gradient(180deg, transparent 0, #000 28%);
+    inset: auto 0 0 0; height: auto; aspect-ratio: 4 / 3;
+    background-position: center bottom; background-size: 100% 100%;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%);
+            mask-image: linear-gradient(180deg, transparent 0, #000 16%);
   }
-  .greeting-banner::after { display: none; }
-  .greeting-banner .mode-badges { order: 2; }
+  .greeting-banner::after {
+    background: linear-gradient(180deg, rgba(8,32,23,.85) 0%, rgba(8,32,23,.6) 45%, rgba(8,32,23,.3) 62%, transparent 78%);
+  }
 }
 
 /* Desktop & laptop: seluruh bangunan masjid terlihat di sisi kanan, teks di kiri */
