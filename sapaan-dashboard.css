@@ -32,20 +32,24 @@
 .profile-banner-frame img { width: 100%; height: 100%; object-fit: cover; }
 
 @media (max-width: 760px) {
-  /* HP: foto masjid utuh di belakang teks (menempel di bawah banner, lebar penuh) */
+  /* HP: banner ringkas supaya kartu kas langsung terlihat dalam 1 layar.
+     Foto masjid jadi latar penuh (dipotong), teks di atasnya. */
   .intro-row.greeting-banner {
-    flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 14px;
-    min-height: calc((100vw - 24px) * .75 + 130px); padding: 22px 20px; border-radius: 16px;
+    flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 8px;
+    min-height: 0; margin: 0 0 12px; padding: 14px 16px; border-radius: 14px;
   }
-  .greeting-banner .greeting-sub { font-size: 12.5px; }
+  .greeting-banner .eyebrow { margin: 0 0 3px; font-size: 10px; letter-spacing: 1.1px; }
+  .greeting-banner h2 { margin: 0 0 4px; font-size: 17px; line-height: 1.2; letter-spacing: -.3px; }
+  .greeting-banner .greeting-sub { font-size: 11.5px; line-height: 1.45; }
+  .greeting-banner .admin-badge,
+  .greeting-banner .jamaah-badge { padding: 5px 12px; font-size: 11.5px; line-height: 1.2; }
   .greeting-banner::before {
-    inset: auto 0 0 0; height: auto; aspect-ratio: 4 / 3;
-    background-position: center bottom; background-size: 100% 100%;
-    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%);
-            mask-image: linear-gradient(180deg, transparent 0, #000 16%);
+    inset: 0; height: auto; aspect-ratio: auto;
+    background-position: center 62%; background-size: cover;
+    -webkit-mask-image: none; mask-image: none;
   }
   .greeting-banner::after {
-    background: linear-gradient(180deg, rgba(8,32,23,.85) 0%, rgba(8,32,23,.6) 45%, rgba(8,32,23,.3) 62%, transparent 78%);
+    background: linear-gradient(180deg, rgba(8,32,23,.88) 0%, rgba(8,32,23,.72) 55%, rgba(8,32,23,.45) 100%);
   }
 }
 
