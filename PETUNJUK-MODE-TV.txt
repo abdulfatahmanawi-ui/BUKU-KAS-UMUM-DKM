@@ -1,0 +1,28 @@
+MODE TV - Kas DKM
+
+ISI PAKET
+  tv-mode.css   (BARU)   tampilan layar TV
+  tv-mode.js    (BARU)   logika Mode TV
+  index.html    (DIUBAH) hanya menambah 2 baris:
+                  <link rel="stylesheet" href="tv-mode.css?v=tv-20261205a">   (di bawah sapaan-dashboard.css)
+                  <script src="tv-mode.js?v=tv-20261205a"></script>          (di bawah tampilan-baru.js)
+
+PASANG
+  Salin tv-mode.css dan tv-mode.js ke folder yang sama dengan index.html.
+  Ganti index.html dengan yang ada di paket ini, atau tambahkan 2 baris di atas
+  ke index.html Anda. app.js dan file lain tidak perlu diubah.
+
+PAKAI
+  - Klik tombol "Mode TV" di header, atau buka  alamat-website/#tv  di browser TV.
+  - Esc = keluar, F atau klik dua kali = layar penuh, panah kiri/kanan = ganti panel.
+  - Layar tidak tidur selama Mode TV aktif; data dimuat ulang tiap 15 menit.
+
+PENGATURAN (bagian atas tv-mode.js)
+  PENGUMUMAN         teks berjalan di bawah (kosongkan [] untuk menyembunyikan)
+  DETIK_PER_PANEL    lama tiap panel (default 12 detik)
+  MUAT_ULANG_MENIT   jeda ambil data terbaru (default 15 menit)
+
+CATATAN
+  Mode TV hanya membaca data yang sudah tampil di dashboard (saldo, grafik,
+  transaksi terbaru, jadwal salat, profil). Nama penyetor/penerima tidak ditampilkan.
+  Setelah mengganti file di hosting, naikkan angka ?v=... agar browser memuat versi baru.

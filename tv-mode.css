@@ -1,0 +1,106 @@
+/* Mode TV — tampilan layar besar (1920x1080 diskalakan otomatis). */
+#tvMode { position: fixed; inset: 0; z-index: 10000; background: #000; display: none; overflow: hidden; }
+#tvMode.is-open { display: block; }
+#tvMode.idle { cursor: none; }
+body.tv-open { overflow: hidden; }
+#tvMode * { box-sizing: border-box; min-width: 0; }
+#tvMode .tvm-stage {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0;
+  display: grid; grid-template-rows: 168px 1fr 78px; font-family: "DM Sans", Arial, sans-serif; font-size: 28px; color: #f7f7f1;
+  background: radial-gradient(1400px 700px at 85% -10%, rgba(47,128,96,.35), transparent 60%), linear-gradient(160deg, #0b241b, #102f25 60%, #0d2a20);
+}
+#tvMode.no-ticker .tvm-stage { grid-template-rows: 168px 1fr; }
+#tvMode.no-ticker .tvm-ticker { display: none; }
+
+#tvMode .tvm-head { display: flex; align-items: center; justify-content: space-between; padding: 0 64px; border-bottom: 3px solid #c9a65b; background: rgba(0,0,0,.18); }
+#tvMode .tvm-brand { display: flex; align-items: center; gap: 26px; }
+#tvMode .tvm-mark { width: 104px; height: 104px; border-radius: 26px; border: 2px solid rgba(230,203,139,.7); color: #f3dfae; display: grid; place-items: center; font-weight: 700; font-size: 30px; letter-spacing: 2px; background: rgba(255,255,255,.06); overflow: hidden; }
+#tvMode .tvm-mark img { width: 100%; height: 100%; object-fit: contain; padding: 8px; }
+#tvMode .tvm-eyebrow { font-size: 20px; letter-spacing: 5px; color: #e0c27a; font-weight: 700; margin: 0 0 6px; }
+#tvMode .tvm-brand h2 { margin: 0; font: 800 54px/1.05 "Playfair Display", Georgia, serif; color: #fff; }
+#tvMode .tvm-addr { margin: 6px 0 0; font-size: 22px; color: #bcd9c6; }
+#tvMode .tvm-clock { text-align: right; }
+#tvMode .tvm-time { font: 700 104px/1 "DM Sans", Arial, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: 2px; }
+#tvMode .tvm-time span { color: #e0c27a; }
+#tvMode .tvm-date { margin-top: 4px; font-size: 26px; color: #bcd9c6; }
+
+#tvMode .tvm-main { display: grid; grid-template-columns: 680px 1fr; gap: 36px; padding: 32px 64px 28px; min-height: 0; }
+#tvMode .tvm-left { display: grid; grid-template-rows: auto 1fr; gap: 22px; min-height: 0; }
+#tvMode .tvm-next { padding: 26px 32px 28px; border-radius: 28px; background: linear-gradient(135deg, #22664a, #18513b); border: 1px solid rgba(255,255,255,.18); }
+#tvMode .tvm-lbl { font-size: 20px; letter-spacing: 4px; font-weight: 700; color: #e0c27a; }
+#tvMode .tvm-row { display: flex; align-items: baseline; justify-content: space-between; margin-top: 6px; }
+#tvMode .tvm-nm { font: 800 76px/1.1 "Playfair Display", Georgia, serif; }
+#tvMode .tvm-tm { font: 700 76px/1.1 "DM Sans", Arial, sans-serif; font-variant-numeric: tabular-nums; color: #e0c27a; }
+#tvMode .tvm-cd { margin-top: 8px; font-size: 30px; font-variant-numeric: tabular-nums; }
+#tvMode .tvm-cd b { font-size: 44px; letter-spacing: 1px; }
+#tvMode .tvm-times { display: grid; grid-auto-rows: 1fr; border: 1px solid rgba(255,255,255,.12); border-radius: 24px; background: rgba(255,255,255,.06); overflow: hidden; min-height: 0; }
+#tvMode .tvm-t { display: flex; align-items: center; justify-content: space-between; padding: 0 30px; border-bottom: 1px solid rgba(255,255,255,.12); font-size: 30px; }
+#tvMode .tvm-t:last-child { border-bottom: 0; }
+#tvMode .tvm-t span { color: #bcd9c6; }
+#tvMode .tvm-t b { font-variant-numeric: tabular-nums; font-size: 36px; letter-spacing: 1px; }
+#tvMode .tvm-t.minor { font-size: 25px; }
+#tvMode .tvm-t.minor b { font-size: 30px; color: #e9efe9; font-weight: 600; }
+#tvMode .tvm-t.is-next { background: rgba(224,194,122,.16); box-shadow: inset 8px 0 0 #e0c27a; }
+#tvMode .tvm-t.is-next span, #tvMode .tvm-t.is-next b { color: #e0c27a; }
+#tvMode .tvm-t.is-past { opacity: .5; }
+
+#tvMode .tvm-right { position: relative; display: grid; grid-template-rows: auto 1fr; border: 1px solid rgba(255,255,255,.12); border-radius: 28px; background: rgba(255,255,255,.06); overflow: hidden; min-height: 0; }
+#tvMode .tvm-rh { display: flex; align-items: center; justify-content: space-between; padding: 26px 40px 18px; }
+#tvMode .tvm-rh .tvm-eyebrow { margin: 0 0 4px; font-size: 18px; }
+#tvMode .tvm-rh h3 { margin: 0; font: 700 46px "Playfair Display", Georgia, serif; color: #fff; }
+#tvMode .tvm-dots { display: flex; gap: 14px; }
+#tvMode .tvm-dots i { width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,.22); transition: background .3s, transform .3s; }
+#tvMode .tvm-dots i.on { background: #e0c27a; transform: scale(1.25); }
+#tvMode .tvm-scenes { position: relative; min-height: 0; }
+#tvMode .tvm-scene { position: absolute; inset: 0; padding: 4px 40px 40px; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility .6s; }
+#tvMode .tvm-scene.on { opacity: 1; visibility: visible; }
+#tvMode .tvm-prog { position: absolute; left: 0; bottom: 0; height: 6px; background: #e0c27a; width: 0; }
+#tvMode .tvm-prog.run { animation: tvmFill var(--dur, 12s) linear forwards; }
+@keyframes tvmFill { to { width: 100%; } }
+
+#tvMode .tvm-hero { padding: 24px 36px; border-radius: 22px; background: linear-gradient(120deg, rgba(34,102,74,.7), rgba(24,81,59,.5)); border: 1px solid rgba(255,255,255,.16); display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+#tvMode .tvm-hero small { display: block; font-size: 22px; color: #bcd9c6; letter-spacing: 2px; font-weight: 700; margin-bottom: 4px; }
+#tvMode .tvm-big { white-space: nowrap; font: 800 84px/1.05 "DM Sans", Arial, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+#tvMode .tvm-flow { text-align: right; font-size: 24px; display: grid; gap: 8px; white-space: nowrap; }
+#tvMode .tvm-flow b { display: block; font-size: 32px; font-variant-numeric: tabular-nums; }
+#tvMode .tvm-flow .in { color: #7fd1a0; } #tvMode .tvm-flow .out { color: #f0a08a; }
+#tvMode .tvm-funds { display: grid; gap: 14px; margin-top: 22px; }
+#tvMode .tvm-fund { display: grid; grid-template-columns: 1.5fr 1.15fr 1.15fr 1.25fr; align-items: center; gap: 14px; padding: 18px 26px; border-radius: 20px; background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.12); }
+#tvMode .tvm-fund .k { font-size: 16px; letter-spacing: 3px; color: #e0c27a; font-weight: 700; white-space: nowrap; }
+#tvMode .tvm-fund h4 { margin: 2px 0 0; font: 700 32px "Playfair Display", Georgia, serif; white-space: nowrap; color: #fff; }
+#tvMode .tvm-fund .c small { display: block; font-size: 18px; color: #bcd9c6; margin-bottom: 2px; }
+#tvMode .tvm-fund .c b { display: block; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#tvMode .tvm-fund .c.bal b { color: #e0c27a; font-weight: 700; font-size: 30px; }
+
+#tvMode .tvm-chartbox { height: 100%; display: grid; grid-template-rows: auto 1fr; gap: 10px; }
+#tvMode .tvm-legend { display: flex; gap: 36px; font-size: 24px; color: #bcd9c6; }
+#tvMode .tvm-legend i { display: inline-block; width: 22px; height: 22px; border-radius: 6px; margin-right: 10px; vertical-align: -3px; }
+#tvMode .tvm-chart { width: 100%; height: 100%; }
+
+#tvMode .tvm-txs { display: grid; gap: 14px; }
+#tvMode .tvm-tx { display: grid; grid-template-columns: 76px 1fr auto; align-items: center; gap: 24px; padding: 14px 24px; border-radius: 20px; background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.12); }
+#tvMode .tvm-ico { width: 76px; height: 76px; border-radius: 22px; display: grid; place-items: center; }
+#tvMode .tvm-ico.in { background: rgba(127,209,160,.16); color: #7fd1a0; }
+#tvMode .tvm-ico.out { background: rgba(240,160,138,.16); color: #f0a08a; }
+#tvMode .tvm-ico svg { width: 38px; height: 38px; }
+#tvMode .tvm-tx strong { display: block; font-size: 32px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tvMode .tvm-tx small { display: block; margin-top: 4px; font-size: 22px; color: #bcd9c6; }
+#tvMode .tvm-amt { font-size: 38px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#tvMode .tvm-amt.in { color: #7fd1a0; } #tvMode .tvm-amt.out { color: #f0a08a; }
+#tvMode .tvm-empty { font-size: 30px; color: #bcd9c6; padding: 40px 0; }
+
+#tvMode .tvm-ticker { display: flex; align-items: center; background: #e0c27a; color: #0b241b; overflow: hidden; }
+#tvMode .tvm-tag { flex: none; height: 100%; display: grid; place-items: center; padding: 0 36px; background: #0b241b; color: #e0c27a; font-weight: 800; letter-spacing: 4px; font-size: 24px; }
+#tvMode .tvm-run { flex: 1; overflow: hidden; white-space: nowrap; }
+#tvMode .tvm-run div { display: inline-block; padding-left: 100%; font-size: 30px; font-weight: 600; animation: tvmMarq var(--marq, 60s) linear infinite; }
+@keyframes tvmMarq { to { transform: translateX(-100%); } }
+
+#tvMode .tvm-close { position: absolute; top: 14px; right: 14px; z-index: 5; display: flex; gap: 8px; opacity: 0; transition: opacity .3s; }
+#tvMode:not(.idle) .tvm-close { opacity: 1; }
+#tvMode .tvm-close button { border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.65); color: #fff; padding: 10px 16px; border-radius: 10px; font: 600 14px "DM Sans", Arial, sans-serif; cursor: pointer; }
+#tvMode .tvm-close button:focus-visible { outline: 2px solid #e0c27a; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  #tvMode .tvm-scene { transition: none; }
+  #tvMode .tvm-run div { animation: none; padding-left: 24px; }
+}
