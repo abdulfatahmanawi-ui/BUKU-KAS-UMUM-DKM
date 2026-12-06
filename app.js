@@ -2359,6 +2359,15 @@
         toast: showToast
       });
     }
+    if (window.ShareJadwalBulanan) {
+      window.ShareJadwalBulanan.init({
+        getProfile: () => mosqueProfile,
+        getParts: getPrayerDateParts,
+        calc: calculateLocalPrayerTimes,
+        fmt: formatPrayerMinutes,
+        toast: showToast
+      });
+    }
 
     if (!configured) {
       setConnection("Konfigurasi diperlukan", "error");
