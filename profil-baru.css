@@ -58,3 +58,31 @@
   #profil .profile-details { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
   #profil .officer-list { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 }
+
+/* ===== Ukuran lebih kecil/ringkas di HP ===== */
+@media (max-width: 760px) {
+  #profil .profile-overview { padding: 14px 12px 12px; border-radius: 18px; }
+  #profil .profile-hero { gap: 10px; margin-bottom: 10px; }
+  #profil .profile-hero-logo { width: 44px; height: 44px; padding: 4px; border-radius: 13px; }
+  #profil .profile-overview .eyebrow { margin-bottom: 2px; font-size: 8px; letter-spacing: 1.4px; }
+  #profil .profile-overview h2 { font-size: 16px; }
+  #profil .profile-details { gap: 6px; }
+  #profil .profile-item { gap: 9px; padding: 8px 10px; border-radius: 11px; }
+  #profil .profile-item > i, #profil .profile-item > svg { width: 15px; height: 15px; margin-top: 2px; }
+  #profil .profile-item dt { margin-bottom: 1px; font-size: 9.5px; }
+  #profil .profile-item dd { font-size: 12px; line-height: 1.4; }
+
+  #profil .officers-panel { padding: 14px 12px; border-radius: 18px; margin-top: 12px; }
+  #profil .officers-panel .eyebrow { font-size: 8px; letter-spacing: 1.4px; }
+  #profil .officers-panel .section-heading h2 { font-size: 15px; }
+  #profil .officer-group { margin-top: 12px; }
+  #profil .officer-group h3 { margin-bottom: 8px; font-size: 12.5px; }
+  #profil .officer-group h3::before { height: 13px; width: 3px; }
+  #profil .officer-list { gap: 6px; }
+  #profil .officer-list > div { padding: 8px 10px; border-radius: 11px; border-left-width: 3px; }
+  #profil .officer-list dt { font-size: 9px; letter-spacing: .05em; }
+  #profil .officer-list dd { font-size: 12.5px; line-height: 1.35; }
+
+  #profil .public-note { padding: 11px 12px; font-size: 10px; border-radius: 12px; }
+  #profil .profile-tab { min-height: 34px; padding: 6px 12px; font-size: 11px; }
+}
