@@ -1,0 +1,79 @@
+/* ===== Dialog login pengurus: tampilan profesional ===== */
+.login-dialog {
+  width: min(400px, calc(100% - 32px)); padding: 0; border: 0; border-radius: 22px; overflow: hidden;
+  box-shadow: 0 28px 70px rgba(5,25,18,.38), 0 0 0 1px rgba(255,255,255,.06);
+}
+.login-dialog::backdrop { background: rgba(7,28,20,.62); backdrop-filter: blur(4px); }
+.login-dialog form { display: block; gap: 0; }
+
+/* Kepala: pita hijau dengan logo dan ornamen */
+.login-head {
+  position: relative; display: flex; align-items: center; gap: 13px; padding: 20px 56px 18px 18px; color: #fff;
+  background: radial-gradient(circle at 92% 0, rgba(229,211,162,.28), transparent 12rem), linear-gradient(125deg,#0f3123,#1a6244);
+  border-bottom: 3px solid var(--gold, #c9a65b);
+}
+.login-head::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .16;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 64 64' fill='none' stroke='%23e5d3a2' stroke-width='1.2'%3E%3Crect x='16' y='16' width='32' height='32'/%3E%3Crect x='16' y='16' width='32' height='32' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/svg%3E") right top / 56px 56px;
+  -webkit-mask-image: linear-gradient(to right, transparent 15%, #000 90%); mask-image: linear-gradient(to right, transparent 15%, #000 90%);
+}
+.login-logo {
+  position: relative; width: 52px; height: 52px; flex: none; object-fit: contain; padding: 4px;
+  border-radius: 50%; background: #fff; border: 2px solid #d8bd7c; box-shadow: 0 6px 16px rgba(0,0,0,.25);
+}
+.login-title { position: relative; min-width: 0; }
+.login-title .eyebrow { margin: 0 0 3px; color: #e5d3a2; font-size: 9px; letter-spacing: 1.6px; }
+.login-title h2 { margin: 0; color: #fff; font-size: 20px; line-height: 1.2; }
+.login-sub { margin: 4px 0 0; color: rgba(255,255,255,.75); font-size: 11.5px; line-height: 1.4; }
+.login-head .close-btn {
+  position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; display: grid; place-items: center;
+  border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font-size: 20px; line-height: 1; transition: background .15s;
+}
+.login-head .close-btn:hover { background: rgba(255,255,255,.26); }
+
+/* Isi formulir */
+.login-body { display: flex; flex-direction: column; gap: 14px; padding: 20px 18px 18px; background: #fff; }
+.login-field { display: grid; gap: 6px; }
+.login-field > label { color: #28382f; font-size: 12px; font-weight: 700; }
+.login-input { position: relative; }
+.login-input .li-icon { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: #7f8f85; pointer-events: none; }
+.login-input input {
+  width: 100%; min-height: 48px; padding: 0 44px 0 44px; border: 1.5px solid #dbe5dd; border-radius: 12px;
+  background: #fafcfa; color: #1c2d25; font: inherit; font-size: 14px; transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.login-input input::placeholder { color: #9aa79f; }
+.login-input input:focus { outline: none; background: #fff; border-color: #2c8060; box-shadow: 0 0 0 4px rgba(29,117,84,.12); }
+.login-input:focus-within .li-icon { color: #1d7554; }
+.login-eye {
+  position: absolute; right: 6px; top: 50%; width: 38px; height: 38px; transform: translateY(-50%);
+  display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: #6f7f75; cursor: pointer;
+}
+.login-eye:hover { background: #eef3ef; color: #155a42; }
+.login-eye svg { width: 19px; height: 19px; }
+.login-eye .eye-off { display: none; }
+.login-eye.is-shown .eye-on { display: none; }
+.login-eye.is-shown .eye-off { display: block; }
+
+.login-body .form-message { margin: -4px 0 0; font-size: 12px; line-height: 1.45; }
+.login-body .form-message:empty { display: none; }
+.login-body .form-message:not(:empty):not(.success) { padding: 9px 12px; border-radius: 10px; background: #fdeeed; color: #a8413b; }
+
+#loginSubmitBtn {
+  width: 100%; min-height: 48px; margin-top: 2px; border-radius: 12px; font-size: 14px; letter-spacing: .02em;
+  background: linear-gradient(120deg,#1a6244,#0f3a29); color: #fff; box-shadow: 0 8px 18px rgba(21,90,66,.28);
+}
+#loginSubmitBtn:hover { filter: brightness(1.08); }
+#loginSubmitBtn:disabled { opacity: .6; cursor: wait; }
+
+.login-hint {
+  display: flex; align-items: flex-start; gap: 9px; margin: 0; padding: 10px 12px; border-radius: 11px;
+  background: #f3f7f3; color: #6a786f; font-size: 11px; line-height: 1.5;
+}
+.login-hint svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: #1d7554; }
+
+@media (max-width: 430px) {
+  .login-head { padding: 18px 52px 16px 16px; gap: 11px; }
+  .login-logo { width: 46px; height: 46px; }
+  .login-title h2 { font-size: 18px; }
+  .login-body { padding: 18px 16px 16px; gap: 13px; }
+}
