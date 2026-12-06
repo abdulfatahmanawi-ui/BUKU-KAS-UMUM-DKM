@@ -1,0 +1,60 @@
+/* ===== Tampilan baru menu Profil (HP & desktop) ===== */
+#profil .profile-overview {
+  position: relative; overflow: hidden; color: #fff; border: 0; border-radius: 22px;
+  padding: 22px 20px 12px;
+  background: radial-gradient(circle at 92% 0, rgba(229,211,162,.28), transparent 15rem),
+              linear-gradient(130deg, #123528, #1d6042);
+  box-shadow: 0 14px 32px rgba(11,53,41,.18);
+}
+#profil .profile-hero { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+#profil .profile-hero-logo {
+  width: 64px; height: 64px; flex: none; object-fit: contain; padding: 6px;
+  border-radius: 18px; background: rgba(255,255,255,.95); box-shadow: 0 6px 16px rgba(0,0,0,.18);
+}
+#profil .profile-hero-title { min-width: 0; }
+#profil .profile-overview .eyebrow { margin: 0 0 4px; color: #e5d3a2; }
+#profil .profile-overview h2 { margin: 0; color: #fff; font-size: 22px; line-height: 1.2; }
+#profil .profile-details { display: grid; gap: 8px; margin: 0; }
+#profil .profile-item {
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px;
+  border: 1px solid rgba(255,255,255,.14); border-radius: 14px; background: rgba(255,255,255,.1);
+}
+#profil .profile-item[hidden] { display: none !important; }
+#profil .profile-item > i, #profil .profile-item > svg { flex: none; width: 20px; height: 20px; margin-top: 2px; color: #e5d3a2; }
+#profil .profile-item > div { min-width: 0; border: 0; padding: 0; }
+#profil .profile-item dt { margin: 0 0 2px; color: rgba(255,255,255,.7); font-size: 11px; letter-spacing: .03em; }
+#profil .profile-item dd { margin: 0; color: #fff; font-size: 14px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+#profil .profile-overview { padding-bottom: 20px; }
+
+/* Struktur organisasi: kartu per jabatan */
+#profil .officers-panel { border-radius: 22px; }
+#profil .officer-group h3 {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 15px; color: var(--green-800);
+}
+#profil .officer-group h3::before { content: ""; width: 4px; height: 18px; border-radius: 4px; background: var(--gold); }
+#profil .officer-list { display: grid; grid-template-columns: 1fr; gap: 10px; border: 0; }
+#profil .officer-list > div {
+  display: block; padding: 12px 14px; border: 1px solid #e4ece5; border-left: 4px solid var(--gold);
+  border-radius: 14px; background: #f7faf7;
+}
+#profil .officer-list dt { margin: 0 0 2px; color: #6b7a71; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+#profil .officer-list dd { margin: 0; color: var(--green-900); font-size: 15px; font-weight: 700; line-height: 1.4; }
+
+/* Catatan transparansi */
+#profil .public-note { border-radius: 16px; border-left-width: 4px; }
+
+/* Submenu admin: pil yang bisa digeser di HP */
+@media (max-width: 760px) {
+  #profil .profile-subnav {
+    display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; padding: 8px;
+    border-radius: 16px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  #profil .profile-subnav::-webkit-scrollbar { display: none; }
+  #profil .profile-tab { flex: none; white-space: nowrap; border-radius: 999px; min-height: 40px; }
+}
+
+@media (min-width: 761px) {
+  #profil .profile-overview { padding: 26px 28px 22px; }
+  #profil .profile-details { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  #profil .officer-list { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+}

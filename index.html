@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="sapaan-dashboard.css?v=sapaan-20261205a">
   <link rel="stylesheet" href="tv-mode.css?v=tv-20261205a">
   <link rel="stylesheet" href="jadwal-satu-layar.css?v=satulayar-20261206a">
+  <link rel="stylesheet" href="profil-baru.css?v=profil-20261206a">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -179,16 +180,17 @@
     </div>
     <div id="profil" data-page hidden>
     <section class="panel profile-overview">
-      <div class="section-heading">
-        <div>
+      <div class="profile-hero">
+        <img class="profile-hero-logo" src="logo-masjid.png" alt="Logo masjid">
+        <div class="profile-hero-title">
           <p class="eyebrow green">PROFIL DKM</p>
           <h2 id="publicProfileName">Masjid Jami Al-Ikhlas</h2>
         </div>
       </div>
       <dl class="profile-details">
-        <div><dt>Alamat</dt><dd id="publicProfileAddress"></dd></div>
-        <div id="publicProfilePhoneRow" hidden><dt>Telepon / WhatsApp</dt><dd id="publicProfilePhone"></dd></div>
-        <div id="publicProfileEmailRow" hidden><dt>Email</dt><dd id="publicProfileEmail"></dd></div>
+        <div class="profile-item"><i data-lucide="map-pin" aria-hidden="true"></i><div><dt>Alamat</dt><dd id="publicProfileAddress"></dd></div></div>
+        <div class="profile-item" id="publicProfilePhoneRow" hidden><i data-lucide="phone" aria-hidden="true"></i><div><dt>Telepon / WhatsApp</dt><dd id="publicProfilePhone"></dd></div></div>
+        <div class="profile-item" id="publicProfileEmailRow" hidden><i data-lucide="mail" aria-hidden="true"></i><div><dt>Email</dt><dd id="publicProfileEmail"></dd></div></div>
       </dl>
     </section>
     <section class="panel officers-panel">
