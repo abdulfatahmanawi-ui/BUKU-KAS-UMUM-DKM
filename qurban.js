@@ -46,12 +46,13 @@
   const keyNow = () => (ctx().profile?.id || "") + "|" + activeYear();
 
   function applyVisibility() {
-    const admin = Boolean(ctx().isAdmin);
+    const admin = Boolean(ctx().canQurban);
     ["qp", "qn", "qs"].forEach((p) => {
       $(p + "Guest").classList.toggle("hidden", admin);
       $(p + "Admin").classList.toggle("hidden", !admin);
     });
     $("qrYearBox").classList.toggle("hidden", !admin);
+    $("qfPanel").classList.toggle("hidden", !ctx().isAdmin); // hanya admin kas
   }
 
   /* ---------- Ringkasan (publik) ---------- */
@@ -60,7 +61,7 @@
     if (!c.client || busy.ringkasan) return;
     busy.ringkasan = true;
     try {
-      const { data, error } = await c.client.rpc("qurban_public_ringkasan", { p_tahun: c.isAdmin ? activeYear() : null });
+      const { data, error } = await c.client.rpc("qurban_public_ringkasan", { p_tahun: c.canQurban ? activeYear() : null });
       if (error) throw error;
       renderSummary(data || {});
     } catch (err) {
@@ -74,7 +75,7 @@
     const th = d.tahun_hijriah;
     $("qrTitle").textContent = th ? `Qurban Tahun ${th} H` : "Ringkasan Qurban";
     $("qrNote").textContent = th ? "" : "Belum ada data qurban.";
-    if (ctx().isAdmin) $("qrTahun").value = activeYear();
+    if (ctx().canQurban) $("qrTahun").value = activeYear();
     $("qrPeserta").textContent = nf.format(num(d.peserta));
     $("qrHewan").textContent = `${nf.format(ekorSapi(d.sapi))} sapi · ${nf.format(num(d.kambing))} kambing`;
     $("qrMasuk").textContent = rp(d.masuk);
@@ -90,8 +91,8 @@
   async function loadPeserta(force = false) {
     const c = ctx();
     applyVisibility();
-    if (page() === "qurban-peserta" && c.client && !c.isAdmin) { loadNamaPublik(); return; }
-    if (page() !== "qurban-peserta" || !c.client || !c.isAdmin) return;
+    if (page() === "qurban-peserta" && c.client && !c.canQurban) { loadNamaPublik(); return; }
+    if (page() !== "qurban-peserta" || !c.client || !c.canQurban) return;
     const key = keyNow();
     if (!force && loadedKey.peserta === key) { renderPeserta(); return; }
     if (busy.peserta) return;
@@ -251,7 +252,7 @@
   async function savePeserta(event) {
     event.preventDefault();
     const c = ctx();
-    if (!c.isAdmin) return;
+    if (!c.canQurban) return;
     const payload = {
       tahun_hijriah: activeYear(),
       nama: $("qpNama").value.trim(),
@@ -289,7 +290,7 @@
   async function loadPenerima(force = false) {
     const c = ctx();
     applyVisibility();
-    if (!["qurban-penerima", "qurban-scan"].includes(page()) || !c.client || !c.isAdmin) return;
+    if (!["qurban-penerima", "qurban-scan"].includes(page()) || !c.client || !c.canQurban) return;
     const key = keyNow();
     if (!force && loadedKey.penerima === key) { renderPenerima(); renderScan(); return; }
     if (busy.penerima) return;
@@ -364,7 +365,7 @@
   async function savePenerima(event) {
     event.preventDefault();
     const c = ctx();
-    if (!c.isAdmin) return;
+    if (!c.canQurban) return;
     const payload = {
       tahun_hijriah: activeYear(),
       nama: $("qnNama").value.trim(),
@@ -403,7 +404,7 @@
   }
   async function terbitkan(ids) {
     const c = ctx();
-    if (!c.isAdmin || !ids.length) return;
+    if (!c.canQurban || !ids.length) return;
     $("qnTerbitAllBtn").disabled = true;
     let n = lastNumber(), ok = 0, failed = "";
     for (const id of ids) {
@@ -744,7 +745,7 @@
   }
   async function submitKode(kode) {
     const c = ctx();
-    if (!c.isAdmin || !c.client || scanBusy) return;
+    if (!c.canQurban || !c.client || scanBusy) return;
     kode = String(kode || "").trim();
     if (!kode) return;
     scanBusy = true;
@@ -819,17 +820,95 @@
     refresh(true);
   }
 
+  /* ---------- Akun petugas qurban (khusus admin) ---------- */
+  let staffList = [];
+  let staffBusy = false;
+  const shortName = (em) => {
+    const dom = "@" + (ctx().usernameDomain || "");
+    return String(em || "").endsWith(dom) ? String(em).slice(0, -dom.length) : em;
+  };
+  async function loadStaff() {
+    const c = ctx();
+    if (!c.client || !c.isAdmin) return;
+    const box = $("qfList");
+    try {
+      const { data, error } = await c.client.rpc("qurban_staff_daftar");
+      if (error) throw error;
+      staffList = data || [];
+      box.innerHTML = staffList.length
+        ? `<div class="table-wrap"><table class="qr-table"><thead><tr><th>Email</th><th>Ditambahkan</th><th></th></tr></thead><tbody>${staffList.map((r) =>
+            `<tr><td>${esc(shortName(r.email))}</td><td>${esc(String(r.created_at || "").slice(0, 10))}</td><td><div class="qr-act"><button class="btn btn-muted" type="button" data-fdel="${esc(r.user_id)}">Hapus Akses</button></div></td></tr>`).join("")}</tbody></table></div>`
+        : `<p class="empty-state">Belum ada petugas qurban.</p>`;
+    } catch (err) {
+      console.error("Daftar petugas:", err);
+      box.innerHTML = `<p class="empty-state">Daftar belum dapat dimuat. Pastikan supabase-migration-qurban-petugas.sql sudah dijalankan.</p>`;
+    }
+  }
+  async function addStaff(e) {
+    e.preventDefault();
+    const c = ctx();
+    if (!c.isAdmin || !c.client || staffBusy) return;
+    const raw = $("qfEmail").value.trim().toLowerCase();
+    const pass = $("qfPass").value;
+    if (!raw.includes("@") && !/^[a-z0-9._-]{3,30}$/.test(raw)) { setMsg("qfMsg", "Username 3-30 karakter: huruf kecil, angka, titik, garis bawah, atau strip."); return; }
+    const email = c.toLoginEmail(raw);
+    if (!raw || pass.length < 6) { setMsg("qfMsg", "Isi username dan kata sandi (minimal 6 karakter)."); return; }
+    staffBusy = true;
+    $("qfSaveBtn").disabled = true;
+    setMsg("qfMsg", "Memproses...");
+    try {
+      // Klien kedua tanpa sesi agar login admin tidak tergantikan akun baru.
+      const cfg = window.APP_CONFIG || {};
+      const tmp = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "qurban-staff-tmp" }
+      });
+      const { error: suErr } = await tmp.auth.signUp({ email, password: pass });
+      if (suErr && !/already|registered|exists/i.test(suErr.message || "")) {
+        const m = /not allowed|disabled/i.test(suErr.message || "")
+          ? "Pendaftaran akun dinonaktifkan di Supabase. Aktifkan 'Allow new users to sign up' di Authentication > Sign In / Providers."
+          : suErr.message;
+        throw new Error(m);
+      }
+      const { data, error } = await c.client.rpc("qurban_staff_tambah", { p_email: email });
+      if (error) throw error;
+      const d = data || {};
+      if (d.status !== "ok") throw new Error(d.pesan || "Gagal mendaftarkan petugas.");
+      const baru = !suErr;
+      setMsg("qfMsg", baru ? "Akun petugas dibuat. Petugas dapat login dengan username dan kata sandi tersebut." : "Username/email sudah punya akun; akses petugas qurban ditambahkan (kata sandi lama tetap berlaku).", true);
+      $("qfForm").reset();
+      await loadStaff();
+    } catch (err) {
+      console.error("Tambah petugas:", err);
+      setMsg("qfMsg", err.message || String(err));
+    } finally {
+      staffBusy = false;
+      $("qfSaveBtn").disabled = false;
+    }
+  }
+  async function delStaff(id) {
+    const r = staffList.find((x) => x.user_id === id);
+    if (!r || !window.confirm(`Cabut akses petugas qurban untuk ${shortName(r.email)}? Akunnya tidak dihapus, hanya aksesnya.`)) return;
+    const { error } = await ctx().client.rpc("qurban_staff_hapus", { p_user_id: id });
+    if (error) { toast("Gagal mencabut akses: " + error.message); return; }
+    await loadStaff();
+  }
+
   function refresh(force = false) {
     applyVisibility();
     fillYearSelects();
     const p = page();
-    if (p === "qurban-ringkasan") loadSummary();
+    if (p === "qurban-ringkasan") { loadSummary(); loadStaff(); }
     else if (p === "qurban-peserta") loadPeserta(force);
     else if (p === "qurban-penerima" || p === "qurban-scan") loadPenerima(force);
     if (p !== "qurban-scan") stopScan();
   }
 
   function bind() {
+    $("qfForm").addEventListener("submit", addStaff);
+    $("qfList").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-fdel]");
+      if (b) delStaff(b.dataset.fdel);
+    });
     $("qpForm").addEventListener("submit", savePeserta);
     $("qpCancelBtn").addEventListener("click", resetPesertaForm);
     fillPeriodeControls();
@@ -895,7 +974,7 @@
     window.addEventListener("pagehide", stopScan);
 
     document.addEventListener("kas:auth", () => {
-      if (!ctx().isAdmin) { peserta = []; penerima = []; }
+      if (!ctx().canQurban) { peserta = []; penerima = []; }
       loadedKey.peserta = loadedKey.penerima = null;
       refresh(true);
     });

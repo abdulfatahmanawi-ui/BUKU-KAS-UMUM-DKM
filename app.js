@@ -53,7 +53,14 @@
   let transactionCategories = emptyCategoryMap();
   let categoryRecords = emptyCategoryMap();
   let categoryFundReady = true;
+  // Username (tanpa @) disimpan sebagai email dengan domain ini, mis. "budi" -> budi@alikhlaspokek.my.id
+  const USERNAME_DOMAIN = config.USERNAME_DOMAIN || "alikhlaspokek.my.id";
+  const toLoginEmail = (v) => {
+    const s = String(v || "").trim().toLowerCase();
+    return s && !s.includes("@") ? s + "@" + USERNAME_DOMAIN : s;
+  };
   let isAdmin = false;
+  let isQurbanStaff = false; // petugas qurban: hanya boleh mengelola menu Qurban
   let currentUser = null;
   let toastTimer = null;
   let mosqueProfile = {
@@ -160,8 +167,9 @@
 
   function updateAdminUI() {
     $("adminPanel").classList.toggle("hidden", !isAdmin);
-    $("adminBadge").classList.toggle("hidden", !isAdmin);
-    $("jamaahBadge").classList.toggle("hidden", isAdmin);
+    $("adminBadge").classList.toggle("hidden", !isAdmin && !isQurbanStaff);
+    $("adminBadge").textContent = isAdmin ? "Mode Pengurus Aktif" : "Mode Petugas Qurban";
+    $("jamaahBadge").classList.toggle("hidden", isAdmin || isQurbanStaff);
     $("loginOpenBtn").classList.toggle("hidden", Boolean(currentUser));
     $("logoutBtn").classList.toggle("hidden", !currentUser);
     $("actionHeader").classList.toggle("hidden", !isAdmin);
@@ -176,6 +184,7 @@
     if (!user) {
       currentUser = null;
       isAdmin = false;
+      isQurbanStaff = false;
       updateAdminUI();
       return;
     }
@@ -189,9 +198,17 @@
 
       if (error) throw error;
       isAdmin = Boolean(data);
+      isQurbanStaff = false;
+      if (!isAdmin) {
+        // Bukan admin kas: cek apakah petugas qurban (tabel qurban_staff).
+        const staff = await client.from("qurban_staff").select("user_id").eq("user_id", user.id).maybeSingle();
+        isQurbanStaff = Boolean(staff.data);
+      }
       updateAdminUI();
 
-      if (!isAdmin) {
+      if (isQurbanStaff) {
+        showToast("Login sebagai Petugas Qurban. Anda dapat mengelola menu Qurban.");
+      } else if (!isAdmin) {
         showToast("Akun berhasil login, tetapi belum terdaftar sebagai administrator.");
       }
     } catch (error) {
@@ -1878,7 +1895,7 @@
   async function login(event) {
     event.preventDefault();
     if (!client) return;
-    const email = $("loginEmail").value.trim();
+    const email = toLoginEmail($("loginEmail").value);
     const password = $("loginPassword").value;
     $("loginSubmitBtn").disabled = true;
     $("loginSubmitBtn").textContent = "Memeriksa...";
@@ -1889,7 +1906,7 @@
     $("loginSubmitBtn").textContent = "Masuk";
 
     if (error) {
-      setLoginMessage("Login gagal. Periksa email dan password.");
+      setLoginMessage("Login gagal. Periksa email/username dan password.");
       return;
     }
 
@@ -2349,6 +2366,9 @@
   window.KAS_CTX = {
     get client() { return client; },
     get isAdmin() { return isAdmin; },
+    usernameDomain: USERNAME_DOMAIN,
+    toLoginEmail,
+    get canQurban() { return isAdmin || isQurbanStaff; },
     get profile() { return mosqueProfile; },
     showToast, rupiah, loadImageAsPngDataUrl, startPdfJob, endPdfJob, deliverPdf
   };
