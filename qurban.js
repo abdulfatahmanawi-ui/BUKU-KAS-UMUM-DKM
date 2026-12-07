@@ -10,6 +10,10 @@
   const page = () => window.location.hash.slice(1);
   const KELOMPOK = { PESERTA: "Peserta", PANITIA: "Panitia", WARGA: "Warga", RT013: "Warga RT 013", RT014: "Warga RT 014", RT015: "Warga RT 015", RT016: "Warga RT 016" };
   const HEWAN = { SAPI: "Sapi", KAMBING: "Kambing" };
+  const PER_SAPI = 7;          // 1 ekor sapi = 7 peserta
+  const MAX_PERIODE = 2;       // jumlah periode penyembelihan
+  const SQL_PERIODE = "supabase-migration-qurban-periode.sql";
+  const ekorSapi = (n) => Math.ceil(num(n) / PER_SAPI);
   const SQL = "supabase-migration-qurban.sql";
   const SQL_SCAN = "supabase-migration-qurban-scan.sql";
 
@@ -72,7 +76,7 @@
     $("qrNote").textContent = th ? "" : "Belum ada data qurban.";
     if (ctx().isAdmin) $("qrTahun").value = activeYear();
     $("qrPeserta").textContent = nf.format(num(d.peserta));
-    $("qrHewan").textContent = `${nf.format(num(d.sapi))} sapi · ${nf.format(num(d.kambing))} kambing`;
+    $("qrHewan").textContent = `${nf.format(ekorSapi(d.sapi))} sapi · ${nf.format(num(d.kambing))} kambing`;
     $("qrMasuk").textContent = rp(d.masuk);
     $("qrSisa").textContent = rp(d.sisa);
     $("qrPenerima").textContent = `${nf.format(num(d.penerima))} (${nf.format(num(d.paket))} paket)`;
@@ -133,11 +137,11 @@
 
   function renderPeserta() {
     $("qpListTitle").textContent = `Peserta Qurban Tahun ${activeYear()} H`;
-    const q = $("qpSearch").value.trim().toLowerCase();
-    const list = q ? peserta.filter((r) => String(r.nama).toLowerCase().includes(q)) : peserta;
+    const list = filteredPeserta();
     const masuk = peserta.reduce((t, r) => t + num(r.masuk), 0);
     const sisa = peserta.reduce((t, r) => t + sisaOf(r), 0);
     $("qpSummary").textContent = `${peserta.length} peserta · Masuk ${rp(masuk)} · Sisa ${rp(sisa)}`;
+    renderPeriodeInfo();
     if ($("qpCertAllBtn")) {
       $("qpCertAllBtn").disabled = !list.length;
       $("qpCertAllBtn").textContent = `Unduh Semua Sertifikat (${list.length})`;
@@ -149,11 +153,58 @@
     const body = list.map((r, i) => {
       const s = sisaOf(r);
       return `<tr><td>${i + 1}</td><td>${esc(r.nama)}</td><td>${HEWAN[r.jenis_hewan] || esc(r.jenis_hewan)}</td>
+        <td><select class="qr-periode-sel" data-pperiode="${r.id}" aria-label="Periode ${esc(r.nama)}">${periodeOptions(r.periode)}</select></td>
         <td class="qr-num">${rp(r.masuk)}</td>
         <td class="qr-num ${s ? "qr-due" : "qr-ok"}">${s ? rp(s) : "Lunas"}</td>
         <td><div class="qr-act"><button class="btn btn-primary" type="button" data-pcert="${r.id}">Sertifikat</button><button class="btn btn-outline" type="button" data-pedit="${r.id}">Edit</button><button class="btn btn-muted" type="button" data-pdel="${r.id}">Hapus</button></div></td></tr>`;
     }).join("");
-    $("qpList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table"><thead><tr><th>No</th><th>Nama</th><th>Jenis Hewan</th><th class="qr-num">Masuk</th><th class="qr-num">Sisa</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
+    $("qpList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table"><thead><tr><th>No</th><th>Nama</th><th>Jenis Hewan</th><th>Periode</th><th class="qr-num">Masuk</th><th class="qr-num">Sisa</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+  function periodeOptions(sel) {
+    let h = `<option value=""${sel ? "" : " selected"}>Belum ditentukan</option>`;
+    for (let p = 1; p <= MAX_PERIODE; p++) h += `<option value="${p}"${num(sel) === p ? " selected" : ""}>Periode ${p}</option>`;
+    return h;
+  }
+  function fillPeriodeControls() {
+    if ($("qpPeriode") && !$("qpPeriode").options.length) $("qpPeriode").innerHTML = periodeOptions(null);
+    const f = $("qpFilterPeriode");
+    if (f && !f.options.length) {
+      let h = '<option value="all">Semua periode</option>';
+      for (let p = 1; p <= MAX_PERIODE; p++) h += `<option value="${p}">Periode ${p}</option>`;
+      h += '<option value="none">Belum ditentukan</option>';
+      f.innerHTML = h;
+    }
+  }
+  function renderPeriodeInfo() {
+    const el = $("qpPeriodeInfo");
+    if (!el) return;
+    const parts = [], warn = [];
+    for (let p = 1; p <= MAX_PERIODE; p++) {
+      const g = peserta.filter((r) => num(r.periode) === p);
+      const sapi = g.filter((r) => r.jenis_hewan === "SAPI").length;
+      const kam = g.length - sapi;
+      const masuk = g.reduce((t, r) => t + num(r.masuk), 0);
+      const hewan = [sapi ? `${ekorSapi(sapi)} sapi` : "", kam ? `${kam} kambing` : ""].filter(Boolean).join(" + ") || "0 hewan";
+      parts.push(`Periode ${p}: ${g.length} peserta (${hewan}) · Masuk ${rp(masuk)}`);
+      if (sapi > PER_SAPI) warn.push(`Periode ${p} berisi ${sapi} peserta sapi, melebihi ${PER_SAPI} orang per ekor.`);
+    }
+    const belum = peserta.filter((r) => !num(r.periode)).length;
+    if (belum) parts.push(`Belum ditentukan: ${belum} peserta`);
+    el.innerHTML = parts.map(esc).join("<br>") + (warn.length ? `<br><strong class="qr-due">${esc(warn.join(" "))}</strong>` : "");
+  }
+  async function setPeriode(id, value) {
+    const r = peserta.find((x) => x.id === id);
+    if (!r) return;
+    const val = value ? parseInt(value, 10) : null;
+    const { error } = await ctx().client.from("qurban_peserta").update({ periode: val }).eq("id", id);
+    if (error) {
+      toast(error.message && /periode/i.test(error.message) ? `Kolom periode belum ada. Jalankan ${SQL_PERIODE} di Supabase.` : "Gagal mengubah periode: " + error.message);
+      renderPeserta();
+      return;
+    }
+    r.periode = val;
+    renderPeserta();
+    toast(val ? `${r.nama} dipindah ke Periode ${val}.` : `${r.nama}: periode dikosongkan.`);
   }
   function updateSisa() {
     const s = Math.max(0, num($("qpHarga").value) - num($("qpMasuk").value));
@@ -162,6 +213,7 @@
   function resetPesertaForm() {
     $("qpForm").reset();
     $("qpId").value = "";
+    if ($("qpPeriode")) $("qpPeriode").value = "";
     $("qpHarga").value = 0;
     $("qpMasuk").value = 0;
     autoHarga = null;
@@ -186,6 +238,7 @@
     $("qpId").value = r.id;
     $("qpNama").value = r.nama || "";
     $("qpHewan").value = r.jenis_hewan;
+    if ($("qpPeriode")) $("qpPeriode").value = r.periode ? String(r.periode) : "";
     $("qpHarga").value = num(r.harga);
     $("qpMasuk").value = num(r.masuk);
     $("qpFormTitle").textContent = "Edit Peserta";
@@ -202,6 +255,7 @@
       tahun_hijriah: activeYear(),
       nama: $("qpNama").value.trim(),
       jenis_hewan: $("qpHewan").value,
+      periode: $("qpPeriode") && $("qpPeriode").value ? parseInt($("qpPeriode").value, 10) : null,
       harga: Math.max(0, Math.round(num($("qpHarga").value))),
       masuk: Math.max(0, Math.round(num($("qpMasuk").value)))
     };
@@ -213,7 +267,11 @@
       ? await c.client.from("qurban_peserta").update(payload).eq("id", rid)
       : await c.client.from("qurban_peserta").insert(payload);
     $("qpSaveBtn").disabled = false;
-    if (error) { console.error(error); setMsg("qpMsg", "Gagal menyimpan: " + error.message); return; }
+    if (error) {
+      console.error(error);
+      setMsg("qpMsg", /periode/i.test(error.message || "") ? `Kolom periode belum ada. Jalankan ${SQL_PERIODE} di Supabase.` : "Gagal menyimpan: " + error.message);
+      return;
+    }
     setMsg("qpMsg", rid ? "Perubahan disimpan." : "Peserta ditambahkan.", true);
     resetPesertaForm();
     await loadPeserta(true);
@@ -577,7 +635,9 @@
   }
   const filteredPeserta = () => {
     const q = $("qpSearch").value.trim().toLowerCase();
-    return q ? peserta.filter((r) => String(r.nama).toLowerCase().includes(q)) : peserta;
+    const f = $("qpFilterPeriode") ? $("qpFilterPeriode").value : "all";
+    return peserta.filter((r) => (!q || String(r.nama).toLowerCase().includes(q)) &&
+      (f === "all" || (f === "none" ? !num(r.periode) : num(r.periode) === parseInt(f, 10))));
   };
 
   /* ---------- QR Code & Scan kupon ---------- */
@@ -771,7 +831,13 @@
   function bind() {
     $("qpForm").addEventListener("submit", savePeserta);
     $("qpCancelBtn").addEventListener("click", resetPesertaForm);
+    fillPeriodeControls();
     $("qpSearch").addEventListener("input", renderPeserta);
+    if ($("qpFilterPeriode")) $("qpFilterPeriode").addEventListener("change", renderPeserta);
+    $("qpList").addEventListener("change", (e) => {
+      const s = e.target.closest("[data-pperiode]");
+      if (s) setPeriode(s.dataset.pperiode, s.value);
+    });
     $("qpHewan").addEventListener("change", suggestHarga);
     if ($("qpCertTgl") && !$("qpCertTgl").value) {
       const d = new Date();

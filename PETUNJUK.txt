@@ -1,0 +1,12 @@
+PERBAIKAN QURBAN: HITUNGAN SAPI & PERIODE PENYEMBELIHAN
+
+1. Supabase > SQL Editor: jalankan supabase-migration-qurban-periode.sql (sekali saja).
+2. Upload ke GitHub (timpa): qurban.js, qurban.css, index.html
+3. Refresh keras (Ctrl+F5).
+
+Yang berubah:
+- Ringkasan: "Hewan Qurban" kini 14 peserta sapi = 2 sapi (7 peserta per ekor).
+- Form peserta: pilihan "Periode Penyembelihan" (Belum ditentukan / Periode 1 / Periode 2).
+- Daftar peserta: kolom Periode dengan dropdown, bisa dipindah kapan saja.
+- Filter Periode di daftar; "Unduh Semua Sertifikat" mengikuti filter periode.
+- Rekap per periode (jumlah peserta, sapi, uang masuk) + peringatan jika sapi >7 orang.
