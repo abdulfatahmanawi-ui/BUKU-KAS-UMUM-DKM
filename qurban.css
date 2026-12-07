@@ -75,4 +75,7 @@
 #qpGuestList .upz-pub-table th:last-child { border-radius: 0 10px 10px 0; }
 #qpGuestList .upz-pub-table tbody tr:last-child td { border-bottom: 0; }
 
-.qr-periode-sel { min-height: 0; padding: 6px 8px; font-size: 13px; border-radius: 10px; max-width: 150px; }
+.qr-periode-sel { min-height: 0; padding: 6px 28px 6px 10px; font-size: 13px; border-radius: 10px; width: auto; min-width: 140px; }
+@media (max-width: 600px) {
+  .qr-cards .qr-periode-sel { min-width: 160px; }
+}

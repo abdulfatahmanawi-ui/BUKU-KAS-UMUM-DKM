@@ -152,13 +152,14 @@
     }
     const body = list.map((r, i) => {
       const s = sisaOf(r);
-      return `<tr><td>${i + 1}</td><td>${esc(r.nama)}</td><td>${HEWAN[r.jenis_hewan] || esc(r.jenis_hewan)}</td>
-        <td><select class="qr-periode-sel" data-pperiode="${r.id}" aria-label="Periode ${esc(r.nama)}">${periodeOptions(r.periode)}</select></td>
-        <td class="qr-num">${rp(r.masuk)}</td>
-        <td class="qr-num ${s ? "qr-due" : "qr-ok"}">${s ? rp(s) : "Lunas"}</td>
+      return `<tr><td>${i + 1}</td><td>${esc(r.nama)}</td>
+        <td data-label="Jenis Hewan">${HEWAN[r.jenis_hewan] || esc(r.jenis_hewan)}</td>
+        <td data-label="Periode"><select class="qr-periode-sel" data-pperiode="${r.id}" aria-label="Periode ${esc(r.nama)}">${periodeOptions(r.periode)}</select></td>
+        <td class="qr-num" data-label="Masuk">${rp(r.masuk)}</td>
+        <td class="qr-num ${s ? "qr-due" : "qr-ok"}" data-label="Sisa">${s ? rp(s) : "Lunas"}</td>
         <td><div class="qr-act"><button class="btn btn-primary" type="button" data-pcert="${r.id}">Sertifikat</button><button class="btn btn-outline" type="button" data-pedit="${r.id}">Edit</button><button class="btn btn-muted" type="button" data-pdel="${r.id}">Hapus</button></div></td></tr>`;
     }).join("");
-    $("qpList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table"><thead><tr><th>No</th><th>Nama</th><th>Jenis Hewan</th><th>Periode</th><th class="qr-num">Masuk</th><th class="qr-num">Sisa</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
+    $("qpList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table qr-cards"><thead><tr><th>No</th><th>Nama</th><th>Jenis Hewan</th><th>Periode</th><th class="qr-num">Masuk</th><th class="qr-num">Sisa</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
   }
   function periodeOptions(sel) {
     let h = `<option value=""${sel ? "" : " selected"}>Belum ditentukan</option>`;
