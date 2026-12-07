@@ -86,6 +86,7 @@
   async function loadPeserta(force = false) {
     const c = ctx();
     applyVisibility();
+    if (page() === "qurban-peserta" && c.client && !c.isAdmin) { loadNamaPublik(); return; }
     if (page() !== "qurban-peserta" || !c.client || !c.isAdmin) return;
     const key = keyNow();
     if (!force && loadedKey.peserta === key) { renderPeserta(); return; }
@@ -104,6 +105,28 @@
       toast(`Data peserta gagal dimuat. Pastikan ${SQL} sudah dijalankan.`);
     } finally {
       busy.peserta = false;
+    }
+  }
+  /* Daftar nama peserta untuk pengunjung (hanya nama) */
+  let guestBusy = false;
+  async function loadNamaPublik() {
+    const c = ctx();
+    if (guestBusy) return;
+    guestBusy = true;
+    try {
+      const { data, error } = await c.client.rpc("qurban_public_peserta", { p_tahun: null });
+      if (error) throw error;
+      const names = (data && data.nama) || [];
+      const th = data && data.tahun_hijriah;
+      $("qpGuestSummary").textContent = names.length ? `Peserta Qurban${th ? " Tahun " + th + " H" : ""} · ${names.length} orang` : "";
+      if (!names.length) { $("qpGuestList").innerHTML = '<p class="empty-state">Belum ada peserta qurban.</p>'; return; }
+      const body = names.map((n, i) => `<tr><td>${i + 1}</td><td>${esc(n)}</td></tr>`).join("");
+      $("qpGuestList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table"><thead><tr><th>No</th><th>Nama</th></tr></thead><tbody>${body}</tbody></table></div>`;
+    } catch (err) {
+      console.error("Qurban nama publik:", err);
+      $("qpGuestList").innerHTML = '<p class="empty-state">Data belum dapat dimuat. Jalankan supabase-migration-qurban-nama-publik.sql di Supabase terlebih dahulu.</p>';
+    } finally {
+      guestBusy = false;
     }
   }
   const sisaOf = (r) => Math.max(0, num(r.harga) - num(r.masuk));

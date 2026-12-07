@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="header-baru.css?v=header-20261206a">
   <link rel="stylesheet" href="login-baru.css?v=login-20261206a">
   <link rel="stylesheet" href="ornamen-islami.css?v=ornamen-20261206a">
-  <link rel="stylesheet" href="qurban.css?v=qurban-20261207h">
+  <link rel="stylesheet" href="qurban.css?v=qurban-20261207i">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -368,7 +368,9 @@
     <div id="qurban-peserta" class="upz-page" data-page hidden>
     <section id="qpGuest" class="panel">
       <div class="upz-head"><div><p class="eyebrow green">DATA PESERTA</p><h3>Peserta Qurban</h3></div></div>
-      <p class="empty-state">Data nama peserta hanya dapat dilihat oleh pengurus. Ringkasan jumlah dapat dilihat di menu Ringkasan.</p>
+      <p id="qpGuestSummary" class="qr-line"></p>
+      <div id="qpGuestList"><p class="empty-state">Memuat data...</p></div>
+      <p class="help-text">Hanya nama peserta yang ditampilkan. Data lain hanya dapat dilihat oleh pengurus.</p>
     </section>
     <div id="qpAdmin" class="hidden">
       <section class="panel qr-year-panel"><div class="qr-tools"><label>Tahun Periode (Hijriah)<select id="qpTahun"></select></label><p class="help-text qr-grow">Pilih tahun untuk melihat atau menambah data periode lain. Data tiap tahun terpisah.</p></div></section>
@@ -796,9 +798,9 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="share-jadwal.js?v=share-20261204b"></script>
   <script src="share-jadwal-bulanan.js?v=bulanan-20261206a"></script>
-  <script src="app.js?v=qurban-20261207h"></script>
+  <script src="app.js?v=qurban-20261207i"></script>
   <script src="upz.js?v=upz-20261130d"></script>
-  <script src="qurban.js?v=qurban-20261207h"></script>
+  <script src="qurban.js?v=qurban-20261207i"></script>
   <script src="tampilan-baru.js?v=ui-20261201b"></script>
   <script src="tv-mode.js?v=tv-20261205a"></script>
   <script src="login-baru.js?v=login-20261206a"></script>
