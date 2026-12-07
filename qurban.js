@@ -381,8 +381,33 @@
   }
 
   /* ---------- Pemasangan ---------- */
+  function fillYearSelects() {
+    const now = currentHijriYear(), cur = activeYear();
+    const from = Math.min(now - 3, cur), to = Math.max(now + 3, cur);
+    let html = "";
+    for (let y = to; y >= from; y--) html += `<option value="${y}">${y} H</option>`;
+    ["qpTahun", "qnTahun"].forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      if (el.options.length !== to - from + 1 || el.options[0].value !== String(to)) el.innerHTML = html;
+      el.value = String(cur);
+    });
+  }
+  function changeYear(y) {
+    if (!y || y < 1400 || y > 1700 || y === activeYear()) { fillYearSelects(); return; }
+    tahun = y;
+    loadedKey.peserta = loadedKey.penerima = null;
+    peserta = []; penerima = [];
+    resetPesertaForm();
+    resetPenerimaForm();
+    if ($("qrTahun")) $("qrTahun").value = y;
+    fillYearSelects();
+    refresh(true);
+  }
+
   function refresh(force = false) {
     applyVisibility();
+    fillYearSelects();
     const p = page();
     if (p === "qurban-ringkasan") loadSummary();
     else if (p === "qurban-peserta") loadPeserta(force);
@@ -426,10 +451,9 @@
     $("qrTahun").addEventListener("change", () => {
       const y = parseInt($("qrTahun").value, 10);
       if (!y || y < 1400 || y > 1700) { $("qrTahun").value = activeYear(); return; }
-      tahun = y;
-      loadedKey.peserta = loadedKey.penerima = null;
-      loadSummary();
+      changeYear(y);
     });
+    ["qpTahun", "qnTahun"].forEach((id) => $(id).addEventListener("change", () => changeYear(parseInt($(id).value, 10))));
 
     document.addEventListener("kas:auth", () => {
       if (!ctx().isAdmin) { peserta = []; penerima = []; }
