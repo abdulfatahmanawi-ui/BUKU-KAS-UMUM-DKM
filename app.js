@@ -180,15 +180,95 @@
     document.dispatchEvent(new CustomEvent("kas:auth"));
   }
 
+  // ===== Logout otomatis setelah 10 menit tanpa aktivitas =====
+  const IDLE_LIMIT_MS = 10 * 60 * 1000;
+  const IDLE_KEY = "kas:lastActivity";
+  let idleTimer = null;
+  let lastIdleMark = 0;
+
+  function readLastActivity() {
+    try { return Number(localStorage.getItem(IDLE_KEY)) || 0; } catch (e) { return 0; }
+  }
+  function writeLastActivity(value) {
+    try {
+      if (value) localStorage.setItem(IDLE_KEY, String(value));
+      else localStorage.removeItem(IDLE_KEY);
+    } catch (e) { /* penyimpanan tidak tersedia */ }
+  }
+  function scheduleIdleCheck(delay) {
+    window.clearTimeout(idleTimer);
+    idleTimer = window.setTimeout(checkIdle, Math.max(delay, 1000));
+  }
+  function markActivity() {
+    if (!currentUser) return;
+    const now = Date.now();
+    if (now - lastIdleMark < 1000) return;
+    lastIdleMark = now;
+    writeLastActivity(now);
+  }
+  function checkIdle() {
+    if (!currentUser) return;
+    const last = readLastActivity() || Date.now();
+    const remaining = IDLE_LIMIT_MS - (Date.now() - last);
+    if (remaining <= 0) idleLogout();
+    else scheduleIdleCheck(remaining + 200);
+  }
+  async function idleLogout() {
+    if (!client || !currentUser) return;
+    await client.auth.signOut({ scope: "local" });
+    await verifyAdmin(null);
+    resetTransactionForm();
+    renderTable();
+    showToast("Sesi berakhir karena tidak ada aktivitas selama 10 menit. Silakan login kembali.");
+  }
+  function startIdleWatch() {
+    if (!readLastActivity()) writeLastActivity(Date.now());
+    scheduleIdleCheck(IDLE_LIMIT_MS);
+    checkIdle();
+  }
+  function stopIdleWatch() {
+    window.clearTimeout(idleTimer);
+    idleTimer = null;
+    writeLastActivity(0);
+  }
+  function initIdleWatch() {
+    ["pointerdown", "mousemove", "keydown", "touchstart", "wheel", "scroll", "click"].forEach((name) => {
+      window.addEventListener(name, markActivity, { passive: true, capture: true });
+    });
+    // Timer bisa tertahan saat tab/HP di latar belakang, jadi cek ulang saat kembali.
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) checkIdle(); });
+    window.addEventListener("focus", checkIdle);
+    window.addEventListener("pageshow", checkIdle);
+  }
+
+  // ===== Ingat halaman terakhir agar reload tidak kembali ke dashboard =====
+  const LAST_PAGE_KEY = "kas:lastPage";
+  const RESTORABLE_PAGES = /^(profil|jadwal-sholat|kas-dkm|kas-pembangunan|kas-phbi-maulid|kas-phbi-isro|qurban-(ringkasan|peserta|penerima|scan)|upz-(perhimpunan|pendistribusian|laporan))$/;
+  function rememberPage(page) {
+    try {
+      if (RESTORABLE_PAGES.test(page)) localStorage.setItem(LAST_PAGE_KEY, page);
+      else if (page === "dashboard") localStorage.removeItem(LAST_PAGE_KEY);
+    } catch (e) { /* abaikan */ }
+  }
+  function restoreLastPage() {
+    if (window.location.hash.slice(1)) return;
+    try {
+      const saved = localStorage.getItem(LAST_PAGE_KEY);
+      if (saved && RESTORABLE_PAGES.test(saved)) window.history.replaceState(null, "", "#" + saved);
+    } catch (e) { /* abaikan */ }
+  }
+
   async function verifyAdmin(user) {
     if (!user) {
       currentUser = null;
       isAdmin = false;
       isQurbanStaff = false;
+      stopIdleWatch();
       updateAdminUI();
       return;
     }
     currentUser = user;
+    startIdleWatch();
     try {
       const { data, error } = await client
         .from("admin_users")
@@ -2239,6 +2319,7 @@
       $("exportPdfBtn").textContent = "Unduh PDF " + fundNames[activeFund];
       renderTable();
     }
+    if (requested !== "tv") rememberPage(selected === "transaksi" ? requested : selected);
     updatePhbiControls();
     ["kasTabs", "kasSubLinks"].forEach((id) => $(id).classList.toggle("hidden", !activeFund));
     ["qurbanTabs", "qurbanSubLinks"].forEach((id) => $(id).classList.toggle("hidden", !requested.startsWith("qurban-")));
@@ -2383,6 +2464,8 @@
     $("reportPrintDate").value = getJakartaDateInputValue();
     $("transactionEventDate").value = getJakartaDateInputValue();
     updatePartyNameLabel();
+    restoreLastPage();
+    initIdleWatch();
     bindEvents();
     renderPage();
     renderMosqueProfile();
@@ -2424,7 +2507,15 @@
 
     client = window.supabase.createClient(config.SUPABASE_URL, config.SUPABASE_ANON_KEY);
 
-    const { data: { session } } = await client.auth.getSession();
+    let { data: { session } } = await client.auth.getSession();
+    // Sesi lama yang sudah lewat 10 menit tanpa aktivitas tidak dipulihkan.
+    const lastActive = readLastActivity();
+    if (session?.user && lastActive && Date.now() - lastActive > IDLE_LIMIT_MS) {
+      await client.auth.signOut({ scope: "local" });
+      session = null;
+      writeLastActivity(0);
+      showToast("Sesi berakhir karena tidak ada aktivitas selama 10 menit. Silakan login kembali.");
+    }
     await verifyAdmin(session?.user || null);
     await loadMosqueProfile();
     await loadOfficers();
