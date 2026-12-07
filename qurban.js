@@ -8,7 +8,7 @@
   const rp = (v) => "Rp " + nf.format(num(v));
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const page = () => window.location.hash.slice(1);
-  const KELOMPOK = { PESERTA: "Peserta", PANITIA: "Panitia", WARGA: "Warga" };
+  const KELOMPOK = { PESERTA: "Peserta", PANITIA: "Panitia", WARGA: "Warga", RT013: "RT 013", RT014: "RT 014", RT015: "RT 015", RT016: "RT 016" };
   const HEWAN = { SAPI: "Sapi", KAMBING: "Kambing" };
   const SQL = "supabase-migration-qurban.sql";
 
