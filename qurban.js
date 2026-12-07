@@ -448,7 +448,9 @@
       } catch (e) { hasScript = false; }
       // Teks sertifikat (ubah di sini bila perlu)
       const LOKASI = "Kawunganten";   // nama desa pada baris tanggal
-      const tanggal = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+      const tglVal = $("qpCertTgl")?.value;
+      const tglObj = tglVal ? new Date(tglVal + "T12:00:00") : new Date();
+      const tanggal = tglObj.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
       const GOLD = [201, 166, 91], GREEN = [26, 87, 66];
       const fit = (txt, size, maxW, font, style) => {
         doc.setFont(font, style); doc.setFontSize(size);
@@ -748,6 +750,10 @@
     $("qpCancelBtn").addEventListener("click", resetPesertaForm);
     $("qpSearch").addEventListener("input", renderPeserta);
     $("qpHewan").addEventListener("change", suggestHarga);
+    if ($("qpCertTgl") && !$("qpCertTgl").value) {
+      const d = new Date();
+      $("qpCertTgl").value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
     $("qpCertAllBtn").addEventListener("click", () => sertifikatPdf(filteredPeserta(), "save"));
     ["qpHarga", "qpMasuk"].forEach((i) => $(i).addEventListener("input", updateSisa));
     $("qpList").addEventListener("click", (e) => {
