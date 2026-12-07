@@ -335,11 +335,11 @@
       const act = r.kupon_no
         ? `<button class="btn btn-primary" type="button" data-ncetak="${r.id}">Cetak</button>`
         : `<button class="btn btn-primary" type="button" data-nterbit="${r.id}">Terbitkan</button>`;
-      return `<tr><td>${i + 1}</td><td>${esc(r.nama)}</td><td>${KELOMPOK[r.kelompok] || esc(r.kelompok)}</td>
-        <td class="qr-num">${nf.format(num(r.jumlah_paket))}</td><td>${kupon}</td><td>${statusAmbil(r)}</td>
+      return `<tr><td>${i + 1}</td><td>${esc(r.nama)}</td><td data-label="Kelompok">${KELOMPOK[r.kelompok] || esc(r.kelompok)}</td>
+        <td class="qr-num" data-label="Paket">${nf.format(num(r.jumlah_paket))}</td><td data-label="Kupon">${kupon}</td><td data-label="Status">${statusAmbil(r)}</td>
         <td><div class="qr-act">${act}<button class="btn btn-outline" type="button" data-nedit="${r.id}">Edit</button><button class="btn btn-muted" type="button" data-ndel="${r.id}">Hapus</button></div></td></tr>`;
     }).join("");
-    $("qnList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table"><thead><tr><th>No</th><th>Nama</th><th>Kelompok</th><th class="qr-num">Paket</th><th>Kupon</th><th>Status</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
+    $("qnList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table qr-cards"><thead><tr><th>No</th><th>Nama</th><th>Kelompok</th><th class="qr-num">Paket</th><th>Kupon</th><th>Status</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
   }
   function resetPenerimaForm() {
     $("qnForm").reset();
@@ -787,10 +787,10 @@
       $("qsList").innerHTML = `<p class="empty-state">${issued.length ? "Tidak ada data." : "Belum ada kupon yang diterbitkan."}</p>`;
       return;
     }
-    const body = list.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.nama)}</td><td>${KELOMPOK[r.kelompok] || esc(r.kelompok)}</td>
-      <td class="qr-num">${nf.format(num(r.jumlah_paket))}</td><td><span class="qr-no">${esc(r.kupon_no)}</span></td><td>${statusAmbil(r)}</td>
+    const body = list.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.nama)}</td><td data-label="Kelompok">${KELOMPOK[r.kelompok] || esc(r.kelompok)}</td>
+      <td class="qr-num" data-label="Paket">${nf.format(num(r.jumlah_paket))}</td><td data-label="Kupon"><span class="qr-no">${esc(r.kupon_no)}</span></td><td data-label="Status">${statusAmbil(r)}</td>
       <td>${r.diambil_at ? `<button class="btn btn-muted" type="button" data-sbatal="${r.id}">Batalkan</button>` : ""}</td></tr>`).join("");
-    $("qsList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table"><thead><tr><th>No</th><th>Nama</th><th>Kelompok</th><th class="qr-num">Paket</th><th>Kupon</th><th>Status</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
+    $("qsList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table qr-cards"><thead><tr><th>No</th><th>Nama</th><th>Kelompok</th><th class="qr-num">Paket</th><th>Kupon</th><th>Status</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
   }
 
   /* ---------- Pemasangan ---------- */
