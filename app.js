@@ -1911,13 +1911,17 @@
     }
 
     await verifyAdmin(data.user);
-    if (isAdmin) {
+    if (isAdmin || isQurbanStaff) {
       $("loginDialog").close();
       $("loginForm").reset();
       setLoginMessage("");
-      showToast("Login administrator berhasil.");
+      // Toast untuk petugas qurban sudah ditampilkan oleh verifyAdmin().
+      if (isAdmin) showToast("Login administrator berhasil.");
     } else {
-      setLoginMessage("Akun ini belum diberi hak administrator.");
+      // Akun valid di Supabase Auth, tetapi tidak ada di admin_users maupun qurban_staff.
+      await client.auth.signOut();
+      await verifyAdmin(null);
+      setLoginMessage("Akun ini belum terdaftar sebagai administrator atau petugas qurban.");
     }
   }
 
