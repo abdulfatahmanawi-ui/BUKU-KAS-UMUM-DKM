@@ -2194,6 +2194,10 @@
 
   function renderPage() {
     let requested = window.location.hash.slice(1);
+    if (requested === "kas") {
+      requested = "kas-dkm";
+      window.history.replaceState(null, "", "#kas-dkm");
+    }
     if (requested === "kas-phbi") {
       requested = "kas-phbi-maulid";
       window.history.replaceState(null, "", "#kas-phbi-maulid");
@@ -2215,6 +2219,7 @@
       renderTable();
     }
     updatePhbiControls();
+    ["kasTabs", "kasSubLinks"].forEach((id) => $(id).classList.toggle("hidden", !activeFund));
     ["upzTabs", "upzSubLinks"].forEach((id) => $(id).classList.toggle("hidden", !requested.startsWith("upz-")));
 
     document.querySelectorAll("[data-page]").forEach((page) => {
@@ -2229,6 +2234,10 @@
       if (link.hash === "#" + requested) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
       if (link.dataset.kas === "PHBI") link.classList.toggle("is-parent", requested.startsWith("kas-phbi"));
+      if (link.dataset.kasMenu) {
+        link.classList.toggle("is-parent", !!activeFund);
+        link.removeAttribute("aria-current");
+      }
       if (link.dataset.upz) {
         link.classList.toggle("is-parent", requested.startsWith("upz-"));
         link.removeAttribute("aria-current");

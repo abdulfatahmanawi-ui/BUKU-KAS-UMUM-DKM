@@ -983,6 +983,9 @@ input,select,textarea{border-radius:10px}.table-wrap{border-radius:13px}.toast{b
 .section-nav .phbi-sub-links { display: flex; flex-direction: column; gap: 4px; margin: 0 0 4px 16px; padding-left: 10px; border-left: 2px solid #cfe3d6; }
 .section-nav .phbi-sub-links a { min-height: 40px; padding: 8px 12px; font-size: 12px; }
 .section-nav a.is-parent { background: #e9f4ee; color: #1a4d36; }
+.section-nav .phbi-sub-links.phbi-sub-nested { margin: 2px 0 2px 12px; }
+.section-nav .phbi-sub-links a.is-parent { background: #e9f4ee; color: #1a4d36; }
+.phbi-tabs a.is-parent { background: var(--green-900); color: #fff; }
 .phbi-tabs { display: none; gap: 8px; margin: 0 0 14px; padding: 5px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
 .phbi-tabs a { flex: 1; padding: 10px 8px; border-radius: 8px; text-align: center; text-decoration: none; font-weight: 700; font-size: 13px; color: var(--green-900); }
 .phbi-tabs a[aria-current="page"] { background: var(--green-900); color: #fff; }
