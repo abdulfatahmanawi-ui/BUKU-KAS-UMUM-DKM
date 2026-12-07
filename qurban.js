@@ -115,6 +115,10 @@
     const masuk = peserta.reduce((t, r) => t + num(r.masuk), 0);
     const sisa = peserta.reduce((t, r) => t + sisaOf(r), 0);
     $("qpSummary").textContent = `${peserta.length} peserta · Masuk ${rp(masuk)} · Sisa ${rp(sisa)}`;
+    if ($("qpCertAllBtn")) {
+      $("qpCertAllBtn").disabled = !list.length;
+      $("qpCertAllBtn").textContent = `Unduh Semua Sertifikat (${list.length})`;
+    }
     if (!list.length) {
       $("qpList").innerHTML = `<p class="empty-state">${peserta.length ? "Tidak ada data yang cocok." : "Belum ada peserta qurban untuk tahun ini."}</p>`;
       return;
@@ -124,7 +128,7 @@
       return `<tr><td>${i + 1}</td><td>${esc(r.nama)}</td><td>${HEWAN[r.jenis_hewan] || esc(r.jenis_hewan)}</td>
         <td class="qr-num">${rp(r.masuk)}</td>
         <td class="qr-num ${s ? "qr-due" : "qr-ok"}">${s ? rp(s) : "Lunas"}</td>
-        <td><div class="qr-act"><button class="btn btn-outline" type="button" data-pedit="${r.id}">Edit</button><button class="btn btn-muted" type="button" data-pdel="${r.id}">Hapus</button></div></td></tr>`;
+        <td><div class="qr-act"><button class="btn btn-primary" type="button" data-pcert="${r.id}">Sertifikat</button><button class="btn btn-outline" type="button" data-pedit="${r.id}">Edit</button><button class="btn btn-muted" type="button" data-pdel="${r.id}">Hapus</button></div></td></tr>`;
     }).join("");
     $("qpList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table"><thead><tr><th>No</th><th>Nama</th><th>Jenis Hewan</th><th class="qr-num">Masuk</th><th class="qr-num">Sisa</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
   }
@@ -397,6 +401,160 @@
     }
   }
 
+
+  /* ---------- Sertifikat Shohibul Qurban ---------- */
+  /* Font tulisan tangan untuk nama (dimuat sekali dari internet; jika gagal, pakai huruf miring biasa) */
+  let scriptFont = null;   // null = belum dicoba, false = gagal, string = base64
+  async function loadScriptFont() {
+    if (scriptFont !== null) return scriptFont;
+    const urls = [
+      "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/kaushanscript/KaushanScript-Regular.ttf",
+      "https://raw.githubusercontent.com/google/fonts/main/ofl/kaushanscript/KaushanScript-Regular.ttf",
+      "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/greatvibes/GreatVibes-Regular.ttf"
+    ];
+    for (const u of urls) {
+      try {
+        const res = await fetch(u);
+        if (!res.ok) continue;
+        const bytes = new Uint8Array(await res.arrayBuffer());
+        let bin = "";
+        for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+        scriptFont = btoa(bin);
+        return scriptFont;
+      } catch (e) { /* coba alamat berikutnya */ }
+    }
+    scriptFont = false;
+    return false;
+  }
+
+  async function sertifikatPdf(list, mode, fileLabel) {
+    const c = ctx();
+    if (!list.length) { toast("Belum ada peserta untuk dibuatkan sertifikat."); return; }
+    if (!window.jspdf?.jsPDF) { toast("Komponen PDF belum termuat. Muat ulang aplikasi."); return; }
+    const job = c.startPdfJob ? c.startPdfJob(mode) : null;
+    try {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const W = 210, H = 297, th = activeYear();
+      const logo = await c.loadImageAsPngDataUrl?.("logo-masjid.png", 600).catch(() => null);
+      let hasScript = false;
+      try {
+        const b64 = await loadScriptFont();
+        if (b64) {
+          doc.addFileToVFS("NamaScript.ttf", b64);
+          doc.addFont("NamaScript.ttf", "NamaScript", "normal");
+          hasScript = true;
+        }
+      } catch (e) { hasScript = false; }
+      // Teks sertifikat (ubah di sini bila perlu)
+      const LOKASI = "Kawunganten";   // nama desa pada baris tanggal
+      const tanggal = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+      const GOLD = [201, 166, 91], GREEN = [26, 87, 66];
+      const fit = (txt, size, maxW, font, style) => {
+        doc.setFont(font, style); doc.setFontSize(size);
+        while (size > 8 && doc.getTextWidth(txt) > maxW) { size -= 0.5; doc.setFontSize(size); }
+      };
+      const line = (x1, y1, x2, y2, w, col = GOLD) => { doc.setDrawColor(...col); doc.setLineWidth(w); doc.line(x1, y1, x2, y2); };
+
+      const drawPage = (r) => {
+        // Latar gradasi putih -> hijau muda
+        const steps = 60, hh = H / steps;
+        for (let i = 0; i < steps; i++) {
+          const t = Math.max(0, (i / steps - 0.3) / 0.7);
+          doc.setFillColor(Math.round(251 - 90 * t), Math.round(253 - 35 * t), Math.round(251 - 62 * t));
+          doc.rect(0, i * hh, W, hh + 0.4, "F");
+        }
+        // Watermark logo
+        if (logo) {
+          doc.setGState(new doc.GState({ opacity: 0.09 }));
+          doc.addImage(logo, "PNG", W / 2 - 62, 105, 124, 124, undefined, "FAST");
+          doc.setGState(new doc.GState({ opacity: 1 }));
+        }
+        // Sudut kiri atas: empat garis siku emas bersusun
+        [[2.8, 6.8, 79, 76, 0.45], [7.5, 11.1, 68, 64, 0.9], [12.4, 16, 61, 63, 0.45], [17.5, 20.7, 54.5, 60, 0.8]].forEach(([x, y, yEnd, xEnd, w]) => {
+          line(x, yEnd, x, y, w); line(x, y, xEnd, y, w);
+        });
+        // Sudut kanan bawah: cermin dari kiri atas
+        [[2.8, 6.8, 79, 76, 0.45], [7.5, 11.1, 68, 64, 0.9], [12.4, 16, 61, 63, 0.45], [17.5, 20.7, 54.5, 60, 0.8]].forEach(([x, y, yEnd, xEnd, w]) => {
+          line(W - x, H - yEnd, W - x, H - y, w); line(W - x, H - y, W - xEnd, H - y, w);
+        });
+        // Sudut kanan atas: segitiga hijau + dua garis emas sejajar
+        doc.setFillColor(...GREEN); doc.triangle(W - 77, 0, W, 0, W, 31, "F");
+        line(W - 92, 0, W, 36.8, 1); line(W - 106, 0, W, 42.4, 0.4);
+        // Sudut kiri bawah: segitiga hijau + dua garis emas sejajar
+        doc.setFillColor(...GREEN); doc.triangle(0, H - 27, 0, H, 55, H, "F");
+        line(0, H - 37, 75, H, 1); line(0, H - 46, 94, H, 0.4);
+
+        const mid = W / 2;
+        // Kop
+        if (logo) doc.addImage(logo, "PNG", mid - 17, 21, 34, 34, undefined, "FAST");
+        doc.setTextColor(10, 10, 10);
+        fit("DEWAN KEMAKMURAN MASJID (DKM)", 16, 130, "helvetica", "bold");
+        doc.text("DEWAN KEMAKMURAN MASJID (DKM)", mid, 66, { align: "center" });
+        fit("MASJID JAMI AL-IKHLAS", 27, 150, "helvetica", "bold");
+        doc.text("MASJID JAMI AL-IKHLAS", mid, 76, { align: "center" });
+        fit("Dsn. Pokek RW. 004 Ds. Kawunganten Kec. Cikaum Kab. Subang", 9, 140, "helvetica", "bold");
+        doc.text("Dsn. Pokek RW. 004 Ds. Kawunganten Kec. Cikaum Kab. Subang", mid, 82.5, { align: "center" });
+        line(mid - 70, 87, mid + 70, 87, 0.25);
+        doc.setFillColor(...GOLD); doc.circle(mid, 87, 0.9, "F");
+
+        // Isi
+        doc.setTextColor(20, 20, 20);
+        doc.setFont("times", "bold"); doc.setFontSize(15);
+        doc.text("Mengucapkan terima kasih kepada :", mid, 102, { align: "center" });
+        doc.setTextColor(...GOLD.map((v) => v - 18));
+        const nama = String(r.nama);
+        if (hasScript) {
+          fit(nama, 40, 112, "NamaScript", "normal");
+          doc.text(nama, mid, 126, { align: "center" });
+          const nw = doc.getTextWidth(nama);
+          doc.setFontSize(70);
+          doc.text("(", mid - nw / 2 - 11, 128, { align: "center" });
+          doc.text(")", mid + nw / 2 + 11, 128, { align: "center" });
+        } else {
+          fit(nama, 42, 150, "times", "bolditalic");
+          doc.text(nama, mid, 124, { align: "center" });
+        }
+        doc.setTextColor(20, 20, 20);
+        doc.setFont("times", "bold"); doc.setFontSize(15);
+        doc.text("Sebagai :", mid, 142, { align: "center" });
+        doc.setFont("helvetica", "bold"); doc.setFontSize(26);
+        doc.text("Shohibul Qurban", mid, 156, { align: "center" });
+        doc.setFontSize(17);
+        doc.text(`Tahun ${th} H`, mid, 167, { align: "center" });
+        doc.setFont("times", "normal"); doc.setFontSize(14);
+        [
+          "Kami segenap panitia mengucapkan terima kasih yang tulus",
+          "kepada para shohibul qurban yang telah mempercayakan",
+          "penyaluran hewan qurbannya kepada kami.",
+          "Semoga Allah SWT menerima qurban ini sebagai ibadah terbaik",
+          "dan membalasnya dengan keberkahan yang berlimpah."
+        ].forEach((t, i) => doc.text(t, mid, 181.5 + i * 8.1, { align: "center" }));
+        doc.setFontSize(13);
+        doc.text(`${LOKASI}, ${tanggal}`, mid, 237, { align: "center" });
+        doc.setFont("times", "bold"); doc.setFontSize(15);
+        doc.text("Horkat Kami,", mid, 253.5, { align: "center" });
+        doc.text("Panitia Pemotongan Hewan Qurban", mid, 262.5, { align: "center" });
+      };
+
+      list.forEach((r, i) => { if (i > 0) doc.addPage(); drawPage(r); });
+      const safe = (t) => String(t).replace(/[^\w\-]+/g, "-").replace(/^-+|-+$/g, "");
+      const fileName = list.length === 1
+        ? `Sertifikat-Qurban-${safe(list[0].nama)}-${th}H.pdf`
+        : `Sertifikat-Qurban-${fileLabel || th + "H"}.pdf`;
+      if (c.deliverPdf) c.deliverPdf(doc, fileName, job); else doc.save(fileName);
+    } catch (err) {
+      console.error("Sertifikat PDF:", err);
+      toast("Sertifikat gagal dibuat.");
+    } finally {
+      if (c.endPdfJob) c.endPdfJob(job);
+    }
+  }
+  const filteredPeserta = () => {
+    const q = $("qpSearch").value.trim().toLowerCase();
+    return q ? peserta.filter((r) => String(r.nama).toLowerCase().includes(q)) : peserta;
+  };
+
   /* ---------- QR Code & Scan kupon ---------- */
   /* Muat library QR dengan cadangan alamat bila CDN utama gagal */
   const LIBS = {
@@ -590,10 +748,13 @@
     $("qpCancelBtn").addEventListener("click", resetPesertaForm);
     $("qpSearch").addEventListener("input", renderPeserta);
     $("qpHewan").addEventListener("change", suggestHarga);
+    $("qpCertAllBtn").addEventListener("click", () => sertifikatPdf(filteredPeserta(), "save"));
     ["qpHarga", "qpMasuk"].forEach((i) => $(i).addEventListener("input", updateSisa));
     $("qpList").addEventListener("click", (e) => {
       const ed = e.target.closest("[data-pedit]");
       const del = e.target.closest("[data-pdel]");
+      const cert = e.target.closest("[data-pcert]");
+      if (cert) { const r = peserta.find((x) => x.id === cert.dataset.pcert); if (r) sertifikatPdf([r], "save"); }
       if (ed) beginEditPeserta(ed.dataset.pedit);
       if (del) deletePeserta(del.dataset.pdel);
     });
