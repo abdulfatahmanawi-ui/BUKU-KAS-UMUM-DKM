@@ -31,3 +31,46 @@
 .qs-result.bad b.qs-status { color: #b3261e; }
 .qs-result.ok b.qs-status { color: #1b7a4a; }
 .qs-stats { margin-bottom: 12px; }
+
+/* ===== Tampilan HP =====
+   style.css mengubah SEMUA <table> menjadi kartu berlabel "Tanggal/Kategori/..." (khusus tabel
+   transaksi). Di sini tabel Qurban/UPZ dikembalikan normal, lalu tabel admin dibuat kartu rapi. */
+@media (max-width: 600px) {
+  .upz-pub-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .upz-pub-table { border-collapse: collapse; border-spacing: 0; min-width: 0; }
+  .upz-pub-table thead { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; display: table-header-group; }
+  .upz-pub-table tbody { display: table-row-group; width: auto; }
+  .upz-pub-table tbody tr { display: table-row; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+  .upz-pub-table tbody td { display: table-cell; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 13px; text-align: right; }
+  .upz-pub-table tbody td::before { content: none !important; }
+
+  /* Tabel peserta daftar nama (pengunjung): 2 kolom sederhana */
+  .qr-table:not(.qr-cards) tbody td:first-child { width: 44px; text-align: center; color: #607168; }
+  .qr-table:not(.qr-cards) tbody td:nth-child(2) { text-align: left; font-weight: 600; white-space: normal; }
+  .qr-table:not(.qr-cards) thead th:nth-child(2) { text-align: left; }
+
+  /* Tabel admin (peserta, penerima, scan): satu kartu per baris */
+  .qr-cards, .qr-cards tbody { display: block; width: 100%; }
+  .qr-cards thead { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); }
+  .upz-pub-scroll:has(.qr-cards) { border: 0; overflow: visible; }
+  .qr-cards tbody tr { display: grid; grid-template-columns: 1fr; gap: 0; margin: 0 0 10px; padding: 12px 14px; border: 1px solid #e0eae3; border-radius: 14px; background: #fff; box-shadow: 0 3px 12px rgba(11,53,41,.05); }
+  .qr-cards tbody tr:nth-child(even) { background: #f6faf7; }
+  .qr-cards tbody td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 0; border: 0; border-bottom: 1px dashed #e3ebe5; font-size: 13px; text-align: right; white-space: normal; overflow-wrap: anywhere; }
+  .qr-cards tbody td::before { content: attr(data-label) !important; flex: 0 0 auto; color: #7a8a80; font-size: 11px; font-weight: 600; text-align: left; }
+  /* Nama = judul kartu, nomor urut di depannya */
+  .qr-cards tbody td:nth-child(1) { display: none; }
+  .qr-cards tbody td:nth-child(2) { order: -1; display: block; padding: 0 0 8px; border-bottom: 1px solid #dfe9e2; font-size: 15px; font-weight: 700; color: #145238; text-align: left; }
+  .qr-cards tbody td:nth-child(2)::before { content: none !important; }
+  .qr-cards tbody td:empty { display: none; }
+  .qr-cards tbody td:last-child { display: block; padding: 10px 0 0; border: 0; }
+  .qr-cards tbody td:last-child::before { content: none !important; }
+  .qr-cards tbody td:last-child:empty { display: none; }
+  .qr-act { justify-content: stretch; }
+  .qr-act .btn { flex: 1 1 0; min-height: 38px; padding: 8px 6px; font-size: 12px; }
+}
+
+/* Mode publik: daftar nama langsung di dalam kartu, tanpa kotak bingkai tambahan */
+#qpGuestList .upz-pub-scroll { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+#qpGuestList .upz-pub-table th:first-child { border-radius: 10px 0 0 10px; }
+#qpGuestList .upz-pub-table th:last-child { border-radius: 0 10px 10px 0; }
+#qpGuestList .upz-pub-table tbody tr:last-child td { border-bottom: 0; }
