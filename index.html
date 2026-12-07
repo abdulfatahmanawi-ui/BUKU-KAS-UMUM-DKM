@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="header-baru.css?v=header-20261206a">
   <link rel="stylesheet" href="login-baru.css?v=login-20261206a">
   <link rel="stylesheet" href="ornamen-islami.css?v=ornamen-20261206a">
+  <link rel="stylesheet" href="qurban.css?v=qurban-20261207a">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -57,6 +58,12 @@
           <a href="#kas-phbi-isro" data-phbi-event="ISRO_MIRAJ"><span>Isro' Mi'raj</span></a>
         </div>
       </div>
+      <a href="#qurban-ringkasan" data-qurban="1"><i data-lucide="beef" aria-hidden="true"></i><span>Qurban</span></a>
+      <div id="qurbanSubLinks" class="phbi-sub-links hidden" aria-label="Menu Qurban">
+        <a href="#qurban-ringkasan"><span>Ringkasan</span></a>
+        <a href="#qurban-peserta"><span>Data Peserta</span></a>
+        <a href="#qurban-penerima"><span>Data Penerima</span></a>
+      </div>
       <a href="#upz-perhimpunan" data-upz="1"><i data-lucide="hand-coins" aria-hidden="true"></i><span>UPZ</span></a>
       <div id="upzSubLinks" class="phbi-sub-links hidden" aria-label="Menu UPZ">
         <a href="#upz-perhimpunan"><span>Perhimpunan</span></a>
@@ -73,6 +80,11 @@
     <nav id="phbiTabs" class="phbi-tabs hidden" aria-label="Kegiatan PHBI">
       <a href="#kas-phbi-maulid" data-phbi-event="MAULID_NABI">Maulid Nabi</a>
       <a href="#kas-phbi-isro" data-phbi-event="ISRO_MIRAJ">Isro' Mi'raj</a>
+    </nav>
+    <nav id="qurbanTabs" class="phbi-tabs hidden" aria-label="Menu Qurban">
+      <a href="#qurban-ringkasan">Ringkasan</a>
+      <a href="#qurban-peserta">Peserta</a>
+      <a href="#qurban-penerima">Penerima</a>
     </nav>
     <nav id="upzTabs" class="phbi-tabs hidden" aria-label="Menu UPZ">
       <a href="#upz-perhimpunan">Perhimpunan</a>
@@ -327,6 +339,99 @@
       </section>
 
     </div>
+    <div id="qurban-ringkasan" class="upz-page" data-page hidden>
+    <section class="panel">
+      <div class="upz-head">
+        <div><p class="eyebrow green">QURBAN</p><h3 id="qrTitle">Ringkasan Qurban</h3></div>
+        <div id="qrYearBox" class="report-actions hidden">
+          <label class="print-date-field" for="qrTahun">Tahun Hijriah<input id="qrTahun" type="number" min="1400" max="1700" step="1"></label>
+        </div>
+      </div>
+      <p id="qrNote" class="help-text"></p>
+      <div class="upz-stats">
+        <div class="upz-stat"><i data-lucide="users"></i><span>Peserta</span><b id="qrPeserta">0</b></div>
+        <div class="upz-stat gold"><i data-lucide="beef"></i><span>Hewan Qurban</span><b id="qrHewan">0 sapi · 0 kambing</b></div>
+        <div class="upz-stat"><i data-lucide="wallet"></i><span>Uang Masuk</span><b id="qrMasuk">Rp 0</b></div>
+        <div class="upz-stat"><i data-lucide="hourglass"></i><span>Sisa Tagihan</span><b id="qrSisa">Rp 0</b></div>
+        <div class="upz-stat"><i data-lucide="package"></i><span>Penerima</span><b id="qrPenerima">0 (0 paket)</b></div>
+        <div class="upz-stat"><i data-lucide="ticket"></i><span>Kupon Terbit</span><b id="qrKupon">0 / 0</b></div>
+      </div>
+      <div class="qr-progress" aria-hidden="true"><div id="qrBar"></div></div>
+      <p id="qrPct" class="help-text"></p>
+    </section>
+    </div>
+
+    <div id="qurban-peserta" class="upz-page" data-page hidden>
+    <section id="qpGuest" class="panel">
+      <div class="upz-head"><div><p class="eyebrow green">DATA PESERTA</p><h3>Peserta Qurban</h3></div></div>
+      <p class="empty-state">Data nama peserta hanya dapat dilihat oleh pengurus. Ringkasan jumlah dapat dilihat di menu Ringkasan.</p>
+    </section>
+    <div id="qpAdmin" class="hidden">
+      <section class="panel admin-panel">
+        <div class="upz-head"><div><p class="eyebrow green">INPUT DATA</p><h3 id="qpFormTitle">Tambah Peserta</h3></div></div>
+        <form id="qpForm" class="upz-form">
+          <input type="hidden" id="qpId">
+          <label class="upz-wide">Nama Peserta<input id="qpNama" type="text" maxlength="160" required></label>
+          <label>Jenis Hewan<select id="qpHewan"><option value="SAPI">Sapi</option><option value="KAMBING">Kambing</option></select></label>
+          <label>Biaya (Rp)<input id="qpHarga" type="number" min="0" step="1" value="0"></label>
+          <label>Masuk (Rp)<input id="qpMasuk" type="number" min="0" step="1" value="0"></label>
+          <label>Sisa<input id="qpSisa" type="text" readonly></label>
+          <div class="form-actions upz-wide">
+            <button id="qpSaveBtn" class="btn btn-primary" type="submit">Simpan</button>
+            <button id="qpCancelBtn" class="btn btn-muted hidden" type="button">Batal Edit</button>
+            <span id="qpMsg" class="form-message" role="status"></span>
+          </div>
+        </form>
+        <p class="help-text">Isi kolom Masuk dengan total uang yang sudah disetor. Sisa dihitung otomatis dari Biaya dikurangi Masuk. Tahun diatur di menu Ringkasan.</p>
+      </section>
+      <section class="panel">
+        <div class="upz-head"><div><p class="eyebrow green">DAFTAR PESERTA</p><h3 id="qpListTitle">Peserta Qurban</h3></div></div>
+        <div class="qr-tools"><label class="qr-grow">Cari nama<input id="qpSearch" type="search" placeholder="Ketik nama peserta"></label></div>
+        <p id="qpSummary" class="qr-line"></p>
+        <div id="qpList"><p class="empty-state">Memuat data...</p></div>
+      </section>
+    </div>
+    </div>
+
+    <div id="qurban-penerima" class="upz-page" data-page hidden>
+    <section id="qnGuest" class="panel">
+      <div class="upz-head"><div><p class="eyebrow green">DATA PENERIMA</p><h3>Penerima Daging Qurban</h3></div></div>
+      <p class="empty-state">Data penerima dan kupon hanya dapat dilihat oleh pengurus.</p>
+    </section>
+    <div id="qnAdmin" class="hidden">
+      <section class="panel admin-panel">
+        <div class="upz-head"><div><p class="eyebrow green">INPUT DATA</p><h3 id="qnFormTitle">Tambah Penerima</h3></div></div>
+        <form id="qnForm" class="upz-form">
+          <input type="hidden" id="qnId">
+          <label class="upz-wide">Nama Penerima<input id="qnNama" type="text" maxlength="160" required></label>
+          <label>Kelompok<select id="qnKelompok"><option value="PESERTA">Peserta</option><option value="PANITIA">Panitia</option><option value="WARGA">Warga</option></select></label>
+          <label>Jumlah Paket<input id="qnPaket" type="number" min="1" step="1" value="1"></label>
+          <div class="form-actions upz-wide">
+            <button id="qnSaveBtn" class="btn btn-primary" type="submit">Simpan</button>
+            <button id="qnCancelBtn" class="btn btn-muted hidden" type="button">Batal Edit</button>
+            <span id="qnMsg" class="form-message" role="status"></span>
+          </div>
+        </form>
+      </section>
+      <section class="panel">
+        <div class="upz-head">
+          <div><p class="eyebrow green">DAFTAR PENERIMA</p><h3 id="qnListTitle">Penerima Daging Qurban</h3></div>
+          <div class="report-actions">
+            <button id="qnTerbitAllBtn" class="btn btn-primary" type="button">Terbitkan Semua Kupon</button>
+            <button id="qnPdfBtn" class="btn btn-outline" type="button">Unduh Kupon (PDF)</button>
+            <button id="qnCetakBtn" class="btn btn-outline" type="button">Cetak Kupon</button>
+          </div>
+        </div>
+        <div class="qr-tools">
+          <label class="qr-grow">Cari nama<input id="qnSearch" type="search" placeholder="Ketik nama penerima"></label>
+          <label>Kelompok<select id="qnFilter"><option value="all">Semua</option><option value="PESERTA">Peserta</option><option value="PANITIA">Panitia</option><option value="WARGA">Warga</option></select></label>
+        </div>
+        <p id="qnSummary" class="qr-line"></p>
+        <div id="qnList"><p class="empty-state">Memuat data...</p></div>
+      </section>
+    </div>
+    </div>
+
     <div id="upz-perhimpunan" class="upz-page" data-page hidden>
     <section id="upzGuest" class="panel">
       <div class="upz-head"><div><p class="eyebrow green">RINGKASAN</p><h3 id="upzPubTitle">Perhimpunan</h3></div></div>
@@ -649,8 +754,9 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="share-jadwal.js?v=share-20261204b"></script>
   <script src="share-jadwal-bulanan.js?v=bulanan-20261206a"></script>
-  <script src="app.js?v=bulanan-20261206a"></script>
+  <script src="app.js?v=qurban-20261207a"></script>
   <script src="upz.js?v=upz-20261130d"></script>
+  <script src="qurban.js?v=qurban-20261207a"></script>
   <script src="tampilan-baru.js?v=ui-20261201b"></script>
   <script src="tv-mode.js?v=tv-20261205a"></script>
   <script src="login-baru.js?v=login-20261206a"></script>

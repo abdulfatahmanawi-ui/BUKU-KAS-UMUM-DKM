@@ -1,0 +1,447 @@
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const ctx = () => window.KAS_CTX || {};
+  const num = (v) => Number(v || 0);
+  const nf = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
+  const rp = (v) => "Rp " + nf.format(num(v));
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const page = () => window.location.hash.slice(1);
+  const KELOMPOK = { PESERTA: "Peserta", PANITIA: "Panitia", WARGA: "Warga" };
+  const HEWAN = { SAPI: "Sapi", KAMBING: "Kambing" };
+  const SQL = "supabase-migration-qurban.sql";
+
+  let tahun = null;            // tahun hijriah yang dipilih pengurus
+  let peserta = [];
+  let penerima = [];
+  const loadedKey = { peserta: null, penerima: null };
+  const busy = { peserta: false, penerima: false, ringkasan: false };
+  let autoHarga = null;        // harga yang terisi otomatis saat memilih jenis hewan
+
+  function currentHijriYear() {
+    try {
+      const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { year: "numeric" }).formatToParts(new Date());
+      const y = parseInt(parts.find((p) => p.type === "year")?.value, 10);
+      if (y) return y;
+    } catch (e) { /* abaikan */ }
+    return new Date().getFullYear() - 579;
+  }
+  function activeYear() {
+    if (!tahun) tahun = currentHijriYear();
+    return tahun;
+  }
+  function setMsg(id, text, ok = false) {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = text || "";
+    el.classList.toggle("success", ok);
+  }
+  const toast = (m) => ctx().showToast?.(m);
+  const keyNow = () => (ctx().profile?.id || "") + "|" + activeYear();
+
+  function applyVisibility() {
+    const admin = Boolean(ctx().isAdmin);
+    ["qp", "qn"].forEach((p) => {
+      $(p + "Guest").classList.toggle("hidden", admin);
+      $(p + "Admin").classList.toggle("hidden", !admin);
+    });
+    $("qrYearBox").classList.toggle("hidden", !admin);
+  }
+
+  /* ---------- Ringkasan (publik) ---------- */
+  async function loadSummary() {
+    const c = ctx();
+    if (!c.client || busy.ringkasan) return;
+    busy.ringkasan = true;
+    try {
+      const { data, error } = await c.client.rpc("qurban_public_ringkasan", { p_tahun: c.isAdmin ? activeYear() : null });
+      if (error) throw error;
+      renderSummary(data || {});
+    } catch (err) {
+      console.error("Qurban ringkasan:", err);
+      $("qrNote").textContent = `Data belum dapat dimuat. Jalankan ${SQL} di Supabase terlebih dahulu.`;
+    } finally {
+      busy.ringkasan = false;
+    }
+  }
+  function renderSummary(d) {
+    const th = d.tahun_hijriah;
+    $("qrTitle").textContent = th ? `Qurban Tahun ${th} H` : "Ringkasan Qurban";
+    $("qrNote").textContent = th ? "" : "Belum ada data qurban.";
+    if (ctx().isAdmin) $("qrTahun").value = activeYear();
+    $("qrPeserta").textContent = nf.format(num(d.peserta));
+    $("qrHewan").textContent = `${nf.format(num(d.sapi))} sapi · ${nf.format(num(d.kambing))} kambing`;
+    $("qrMasuk").textContent = rp(d.masuk);
+    $("qrSisa").textContent = rp(d.sisa);
+    $("qrPenerima").textContent = `${nf.format(num(d.penerima))} (${nf.format(num(d.paket))} paket)`;
+    $("qrKupon").textContent = `${nf.format(num(d.kupon))} / ${nf.format(num(d.penerima))}`;
+    const pct = num(d.target) > 0 ? Math.min(100, Math.round(num(d.masuk) / num(d.target) * 100)) : 0;
+    $("qrBar").style.width = pct + "%";
+    $("qrPct").textContent = num(d.target) > 0 ? `Terkumpul ${pct}% dari target ${rp(d.target)}` : "";
+  }
+
+  /* ---------- Data Peserta ---------- */
+  async function loadPeserta(force = false) {
+    const c = ctx();
+    applyVisibility();
+    if (page() !== "qurban-peserta" || !c.client || !c.isAdmin) return;
+    const key = keyNow();
+    if (!force && loadedKey.peserta === key) { renderPeserta(); return; }
+    if (busy.peserta) return;
+    busy.peserta = true;
+    try {
+      const { data, error } = await c.client.from("qurban_peserta").select("*")
+        .eq("tahun_hijriah", activeYear()).order("created_at", { ascending: true });
+      if (error) throw error;
+      peserta = data || [];
+      loadedKey.peserta = key;
+      renderPeserta();
+    } catch (err) {
+      console.error("Qurban peserta:", err);
+      $("qpList").innerHTML = `<p class="empty-state">Data belum dapat dimuat. Jalankan ${SQL} di Supabase terlebih dahulu.</p>`;
+      toast(`Data peserta gagal dimuat. Pastikan ${SQL} sudah dijalankan.`);
+    } finally {
+      busy.peserta = false;
+    }
+  }
+  const sisaOf = (r) => Math.max(0, num(r.harga) - num(r.masuk));
+
+  function renderPeserta() {
+    $("qpListTitle").textContent = `Peserta Qurban Tahun ${activeYear()} H`;
+    const q = $("qpSearch").value.trim().toLowerCase();
+    const list = q ? peserta.filter((r) => String(r.nama).toLowerCase().includes(q)) : peserta;
+    const masuk = peserta.reduce((t, r) => t + num(r.masuk), 0);
+    const sisa = peserta.reduce((t, r) => t + sisaOf(r), 0);
+    $("qpSummary").textContent = `${peserta.length} peserta · Masuk ${rp(masuk)} · Sisa ${rp(sisa)}`;
+    if (!list.length) {
+      $("qpList").innerHTML = `<p class="empty-state">${peserta.length ? "Tidak ada data yang cocok." : "Belum ada peserta qurban untuk tahun ini."}</p>`;
+      return;
+    }
+    const body = list.map((r, i) => {
+      const s = sisaOf(r);
+      return `<tr><td>${i + 1}</td><td>${esc(r.nama)}</td><td>${HEWAN[r.jenis_hewan] || esc(r.jenis_hewan)}</td>
+        <td class="qr-num">${rp(r.masuk)}</td>
+        <td class="qr-num ${s ? "qr-due" : "qr-ok"}">${s ? rp(s) : "Lunas"}</td>
+        <td><div class="qr-act"><button class="btn btn-outline" type="button" data-pedit="${r.id}">Edit</button><button class="btn btn-muted" type="button" data-pdel="${r.id}">Hapus</button></div></td></tr>`;
+    }).join("");
+    $("qpList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table"><thead><tr><th>No</th><th>Nama</th><th>Jenis Hewan</th><th class="qr-num">Masuk</th><th class="qr-num">Sisa</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+  function updateSisa() {
+    const s = Math.max(0, num($("qpHarga").value) - num($("qpMasuk").value));
+    $("qpSisa").value = s ? rp(s) : "Lunas";
+  }
+  function resetPesertaForm() {
+    $("qpForm").reset();
+    $("qpId").value = "";
+    $("qpHarga").value = 0;
+    $("qpMasuk").value = 0;
+    autoHarga = null;
+    $("qpFormTitle").textContent = "Tambah Peserta";
+    $("qpSaveBtn").textContent = "Simpan";
+    $("qpCancelBtn").classList.add("hidden");
+    updateSisa();
+  }
+  function suggestHarga() {
+    // Isi biaya otomatis dari peserta lain yang jenis hewannya sama (jika kolom masih kosong).
+    if ($("qpId").value) return;
+    const cur = num($("qpHarga").value);
+    if (cur && cur !== autoHarga) return;
+    const same = [...peserta].reverse().find((r) => r.jenis_hewan === $("qpHewan").value && num(r.harga) > 0);
+    autoHarga = same ? num(same.harga) : null;
+    $("qpHarga").value = autoHarga || 0;
+    updateSisa();
+  }
+  function beginEditPeserta(id) {
+    const r = peserta.find((x) => x.id === id);
+    if (!r) return;
+    $("qpId").value = r.id;
+    $("qpNama").value = r.nama || "";
+    $("qpHewan").value = r.jenis_hewan;
+    $("qpHarga").value = num(r.harga);
+    $("qpMasuk").value = num(r.masuk);
+    $("qpFormTitle").textContent = "Edit Peserta";
+    $("qpSaveBtn").textContent = "Simpan Perubahan";
+    $("qpCancelBtn").classList.remove("hidden");
+    updateSisa();
+    $("qpForm").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  async function savePeserta(event) {
+    event.preventDefault();
+    const c = ctx();
+    if (!c.isAdmin) return;
+    const payload = {
+      tahun_hijriah: activeYear(),
+      nama: $("qpNama").value.trim(),
+      jenis_hewan: $("qpHewan").value,
+      harga: Math.max(0, Math.round(num($("qpHarga").value))),
+      masuk: Math.max(0, Math.round(num($("qpMasuk").value)))
+    };
+    if (!payload.nama) { setMsg("qpMsg", "Nama peserta wajib diisi."); return; }
+    $("qpSaveBtn").disabled = true;
+    setMsg("qpMsg", "Menyimpan...");
+    const rid = $("qpId").value;
+    const { error } = rid
+      ? await c.client.from("qurban_peserta").update(payload).eq("id", rid)
+      : await c.client.from("qurban_peserta").insert(payload);
+    $("qpSaveBtn").disabled = false;
+    if (error) { console.error(error); setMsg("qpMsg", "Gagal menyimpan: " + error.message); return; }
+    setMsg("qpMsg", rid ? "Perubahan disimpan." : "Peserta ditambahkan.", true);
+    resetPesertaForm();
+    await loadPeserta(true);
+  }
+  async function deletePeserta(id) {
+    const r = peserta.find((x) => x.id === id);
+    if (!r || !window.confirm(`Hapus peserta ${r.nama}?`)) return;
+    const { error } = await ctx().client.from("qurban_peserta").delete().eq("id", id);
+    if (error) { toast("Gagal menghapus: " + error.message); return; }
+    await loadPeserta(true);
+  }
+
+  /* ---------- Data Penerima & kupon ---------- */
+  async function loadPenerima(force = false) {
+    const c = ctx();
+    applyVisibility();
+    if (page() !== "qurban-penerima" || !c.client || !c.isAdmin) return;
+    const key = keyNow();
+    if (!force && loadedKey.penerima === key) { renderPenerima(); return; }
+    if (busy.penerima) return;
+    busy.penerima = true;
+    try {
+      const { data, error } = await c.client.from("qurban_penerima").select("*")
+        .eq("tahun_hijriah", activeYear()).order("created_at", { ascending: true });
+      if (error) throw error;
+      penerima = data || [];
+      loadedKey.penerima = key;
+      renderPenerima();
+    } catch (err) {
+      console.error("Qurban penerima:", err);
+      $("qnList").innerHTML = `<p class="empty-state">Data belum dapat dimuat. Jalankan ${SQL} di Supabase terlebih dahulu.</p>`;
+      toast(`Data penerima gagal dimuat. Pastikan ${SQL} sudah dijalankan.`);
+    } finally {
+      busy.penerima = false;
+    }
+  }
+  function filteredPenerima() {
+    const q = $("qnSearch").value.trim().toLowerCase();
+    const g = $("qnFilter").value;
+    return penerima.filter((r) => (g === "all" || r.kelompok === g) && (!q || String(r.nama).toLowerCase().includes(q)));
+  }
+  function renderPenerima() {
+    $("qnListTitle").textContent = `Penerima Daging Qurban Tahun ${activeYear()} H`;
+    const belum = penerima.filter((r) => !r.kupon_no).length;
+    const paket = penerima.reduce((t, r) => t + num(r.jumlah_paket), 0);
+    $("qnSummary").textContent = `${penerima.length} penerima · ${nf.format(paket)} paket · ${penerima.length - belum} kupon terbit`;
+    $("qnTerbitAllBtn").textContent = `Terbitkan Semua Kupon (${belum})`;
+    $("qnTerbitAllBtn").disabled = !belum;
+    const list = filteredPenerima();
+    const issued = list.filter((r) => r.kupon_no).length;
+    $("qnPdfBtn").disabled = $("qnCetakBtn").disabled = !issued;
+    if (!list.length) {
+      $("qnList").innerHTML = `<p class="empty-state">${penerima.length ? "Tidak ada data yang cocok." : "Belum ada penerima untuk tahun ini."}</p>`;
+      return;
+    }
+    const body = list.map((r, i) => {
+      const kupon = r.kupon_no ? `<span class="qr-no">${esc(r.kupon_no)}</span>` : `<span class="muted">Belum terbit</span>`;
+      const act = r.kupon_no
+        ? `<button class="btn btn-primary" type="button" data-ncetak="${r.id}">Cetak</button>`
+        : `<button class="btn btn-primary" type="button" data-nterbit="${r.id}">Terbitkan</button>`;
+      return `<tr><td>${i + 1}</td><td>${esc(r.nama)}</td><td>${KELOMPOK[r.kelompok] || esc(r.kelompok)}</td>
+        <td class="qr-num">${nf.format(num(r.jumlah_paket))}</td><td>${kupon}</td>
+        <td><div class="qr-act">${act}<button class="btn btn-outline" type="button" data-nedit="${r.id}">Edit</button><button class="btn btn-muted" type="button" data-ndel="${r.id}">Hapus</button></div></td></tr>`;
+    }).join("");
+    $("qnList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table"><thead><tr><th>No</th><th>Nama</th><th>Kelompok</th><th class="qr-num">Paket</th><th>Kupon</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+  function resetPenerimaForm() {
+    $("qnForm").reset();
+    $("qnId").value = "";
+    $("qnPaket").value = 1;
+    $("qnFormTitle").textContent = "Tambah Penerima";
+    $("qnSaveBtn").textContent = "Simpan";
+    $("qnCancelBtn").classList.add("hidden");
+  }
+  function beginEditPenerima(id) {
+    const r = penerima.find((x) => x.id === id);
+    if (!r) return;
+    $("qnId").value = r.id;
+    $("qnNama").value = r.nama || "";
+    $("qnKelompok").value = r.kelompok;
+    $("qnPaket").value = num(r.jumlah_paket) || 1;
+    $("qnFormTitle").textContent = "Edit Penerima";
+    $("qnSaveBtn").textContent = "Simpan Perubahan";
+    $("qnCancelBtn").classList.remove("hidden");
+    $("qnForm").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  async function savePenerima(event) {
+    event.preventDefault();
+    const c = ctx();
+    if (!c.isAdmin) return;
+    const payload = {
+      tahun_hijriah: activeYear(),
+      nama: $("qnNama").value.trim(),
+      kelompok: $("qnKelompok").value,
+      jumlah_paket: Math.max(1, parseInt($("qnPaket").value, 10) || 1)
+    };
+    if (!payload.nama) { setMsg("qnMsg", "Nama penerima wajib diisi."); return; }
+    $("qnSaveBtn").disabled = true;
+    setMsg("qnMsg", "Menyimpan...");
+    const rid = $("qnId").value;
+    const { error } = rid
+      ? await c.client.from("qurban_penerima").update(payload).eq("id", rid)
+      : await c.client.from("qurban_penerima").insert(payload);
+    $("qnSaveBtn").disabled = false;
+    if (error) { console.error(error); setMsg("qnMsg", "Gagal menyimpan: " + error.message); return; }
+    setMsg("qnMsg", rid ? "Perubahan disimpan." : "Penerima ditambahkan.", true);
+    resetPenerimaForm();
+    await loadPenerima(true);
+  }
+  async function deletePenerima(id) {
+    const r = penerima.find((x) => x.id === id);
+    if (!r || !window.confirm(`Hapus penerima ${r.nama}?`)) return;
+    const { error } = await ctx().client.from("qurban_penerima").delete().eq("id", id);
+    if (error) { toast("Gagal menghapus: " + error.message); return; }
+    await loadPenerima(true);
+  }
+
+  /* Nomor kupon berurutan per tahun: QRB-001, QRB-002, ... */
+  function lastNumber() {
+    let m = 0;
+    penerima.forEach((r) => {
+      const x = /(\d+)$/.exec(r.kupon_no || "");
+      if (x) m = Math.max(m, parseInt(x[1], 10));
+    });
+    return m;
+  }
+  async function terbitkan(ids) {
+    const c = ctx();
+    if (!c.isAdmin || !ids.length) return;
+    $("qnTerbitAllBtn").disabled = true;
+    let n = lastNumber(), ok = 0, failed = "";
+    for (const id of ids) {
+      n += 1;
+      const no = "QRB-" + String(n).padStart(3, "0");
+      const { error } = await c.client.from("qurban_penerima")
+        .update({ kupon_no: no, kupon_terbit_at: new Date().toISOString() })
+        .eq("id", id).is("kupon_no", null);
+      if (error) { failed = error.code === "23505" ? "Nomor kupon bentrok, coba lagi." : "Gagal menerbitkan kupon: " + error.message; break; }
+      ok += 1;
+    }
+    await loadPenerima(true);
+    if (failed) { setMsg("qnMsg", failed); toast(failed); }
+    else setMsg("qnMsg", `${ok} kupon diterbitkan.`, true);
+  }
+
+  async function kuponPdf(list, mode, fileLabel) {
+    const c = ctx();
+    const rows = list.filter((r) => r.kupon_no);
+    if (!rows.length) { toast("Belum ada kupon yang diterbitkan."); return; }
+    if (!window.jspdf?.jsPDF) { toast("Komponen PDF belum termuat. Muat ulang aplikasi."); return; }
+    const job = c.startPdfJob ? c.startPdfJob(mode) : null;
+    try {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const masjid = c.profile?.name || "Masjid";
+      const th = activeYear();
+      const W = 92, H = 50, GX = 6, GY = 4, MX = 11, MY = 10, PER_PAGE = 10;
+      rows.forEach((r, i) => {
+        const pos = i % PER_PAGE;
+        if (i > 0 && pos === 0) doc.addPage();
+        const x = MX + (pos % 2) * (W + GX);
+        const y = MY + Math.floor(pos / 2) * (H + GY);
+        doc.setFillColor(20, 82, 56);
+        doc.rect(x, y, W, 12, "F");
+        doc.setTextColor(255, 255, 255);
+        doc.setFont("helvetica", "bold"); doc.setFontSize(10);
+        doc.text(`KUPON DAGING QURBAN ${th} H`, x + W / 2, y + 5.2, { align: "center" });
+        doc.setFont("helvetica", "normal"); doc.setFontSize(7.5);
+        doc.text(String(masjid), x + W / 2, y + 9.6, { align: "center", maxWidth: W - 6 });
+        doc.setTextColor(20, 82, 56);
+        doc.setFont("helvetica", "bold"); doc.setFontSize(22);
+        doc.text(r.kupon_no, x + W / 2, y + 25, { align: "center" });
+        doc.setTextColor(0, 0, 0);
+        doc.setFontSize(11);
+        doc.text(doc.splitTextToSize(String(r.nama), W - 10)[0], x + W / 2, y + 33, { align: "center" });
+        doc.setFont("helvetica", "normal"); doc.setFontSize(9);
+        doc.text(`${KELOMPOK[r.kelompok] || r.kelompok} · ${num(r.jumlah_paket)} paket`, x + W / 2, y + 39, { align: "center" });
+        doc.setTextColor(110, 110, 110); doc.setFontSize(7);
+        doc.text("Tunjukkan kupon ini saat pengambilan daging. Berlaku satu kali.", x + W / 2, y + 46, { align: "center", maxWidth: W - 6 });
+        doc.setDrawColor(20, 82, 56); doc.setLineWidth(0.4);
+        doc.setLineDashPattern([2, 1.5], 0);
+        doc.rect(x, y, W, H);
+        doc.setLineDashPattern([], 0);
+      });
+      const fileName = `Kupon-Qurban-${fileLabel || th + "H"}.pdf`;
+      if (c.deliverPdf) c.deliverPdf(doc, fileName, job); else doc.save(fileName);
+    } catch (err) {
+      console.error("Kupon PDF:", err);
+      toast("Kupon gagal dibuat.");
+    } finally {
+      if (c.endPdfJob) c.endPdfJob(job);
+    }
+  }
+
+  /* ---------- Pemasangan ---------- */
+  function refresh(force = false) {
+    applyVisibility();
+    const p = page();
+    if (p === "qurban-ringkasan") loadSummary();
+    else if (p === "qurban-peserta") loadPeserta(force);
+    else if (p === "qurban-penerima") loadPenerima(force);
+  }
+
+  function bind() {
+    $("qpForm").addEventListener("submit", savePeserta);
+    $("qpCancelBtn").addEventListener("click", resetPesertaForm);
+    $("qpSearch").addEventListener("input", renderPeserta);
+    $("qpHewan").addEventListener("change", suggestHarga);
+    ["qpHarga", "qpMasuk"].forEach((i) => $(i).addEventListener("input", updateSisa));
+    $("qpList").addEventListener("click", (e) => {
+      const ed = e.target.closest("[data-pedit]");
+      const del = e.target.closest("[data-pdel]");
+      if (ed) beginEditPeserta(ed.dataset.pedit);
+      if (del) deletePeserta(del.dataset.pdel);
+    });
+
+    $("qnForm").addEventListener("submit", savePenerima);
+    $("qnCancelBtn").addEventListener("click", resetPenerimaForm);
+    $("qnSearch").addEventListener("input", renderPenerima);
+    $("qnFilter").addEventListener("change", renderPenerima);
+    $("qnTerbitAllBtn").addEventListener("click", () => terbitkan(penerima.filter((r) => !r.kupon_no).map((r) => r.id)));
+    $("qnPdfBtn").addEventListener("click", () => kuponPdf(filteredPenerima(), "save"));
+    $("qnCetakBtn").addEventListener("click", () => kuponPdf(filteredPenerima(), "print"));
+    $("qnList").addEventListener("click", (e) => {
+      const ed = e.target.closest("[data-nedit]");
+      const del = e.target.closest("[data-ndel]");
+      const terbit = e.target.closest("[data-nterbit]");
+      const cetak = e.target.closest("[data-ncetak]");
+      if (ed) beginEditPenerima(ed.dataset.nedit);
+      if (del) deletePenerima(del.dataset.ndel);
+      if (terbit) terbitkan([terbit.dataset.nterbit]);
+      if (cetak) {
+        const r = penerima.find((x) => x.id === cetak.dataset.ncetak);
+        if (r) kuponPdf([r], "print", r.kupon_no);
+      }
+    });
+
+    $("qrTahun").addEventListener("change", () => {
+      const y = parseInt($("qrTahun").value, 10);
+      if (!y || y < 1400 || y > 1700) { $("qrTahun").value = activeYear(); return; }
+      tahun = y;
+      loadedKey.peserta = loadedKey.penerima = null;
+      loadSummary();
+    });
+
+    document.addEventListener("kas:auth", () => {
+      if (!ctx().isAdmin) { peserta = []; penerima = []; }
+      loadedKey.peserta = loadedKey.penerima = null;
+      refresh(true);
+    });
+    document.addEventListener("kas:page", () => refresh());
+    resetPesertaForm();
+    resetPenerimaForm();
+    applyVisibility();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+  else bind();
+})();

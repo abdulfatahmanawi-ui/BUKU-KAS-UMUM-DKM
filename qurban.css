@@ -1,0 +1,14 @@
+/* Menu Qurban: Ringkasan, Data Peserta, Data Penerima (kupon) */
+.qr-progress { height: 10px; border-radius: 99px; background: #e3efe7; overflow: hidden; margin: 6px 0 6px; }
+.qr-progress div { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #238257, #c9a65b); transition: width .4s; }
+.qr-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin: 0 0 12px; }
+.qr-tools label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+.qr-tools .qr-grow { flex: 1 1 200px; }
+.qr-line { margin: 0 0 12px; font-size: 13px; color: #4b6256; }
+.qr-num { text-align: right; white-space: nowrap; }
+.qr-no { font-weight: 700; letter-spacing: .04em; color: #1a4d36; white-space: nowrap; }
+.qr-ok { color: #1b7a4a; font-weight: 700; }
+.qr-due { color: #9a6a00; font-weight: 700; }
+.qr-act { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.qr-act .btn { min-height: 0; padding: 6px 10px; font-size: 12px; }
+.qr-table td, .qr-table th { vertical-align: middle; }

@@ -2206,7 +2206,7 @@
     const fundRoutes = { "kas-dkm": "DKM", "kas-pembangunan": "PEMBANGUNAN", "kas-phbi-maulid": "PHBI", "kas-phbi-isro": "PHBI" };
     const activeFund = fundRoutes[requested];
     const selected = activeFund ? "transaksi" :
-      (["dashboard", "jadwal-sholat", "profil", "upz-perhimpunan", "upz-pendistribusian", "upz-laporan"].includes(requested) ? requested : "dashboard");
+      (["dashboard", "jadwal-sholat", "profil", "qurban-ringkasan", "qurban-peserta", "qurban-penerima", "upz-perhimpunan", "upz-pendistribusian", "upz-laporan"].includes(requested) ? requested : "dashboard");
 
     if (activeFund) {
       const label = fundLabel(activeFund);
@@ -2220,6 +2220,7 @@
     }
     updatePhbiControls();
     ["kasTabs", "kasSubLinks"].forEach((id) => $(id).classList.toggle("hidden", !activeFund));
+    ["qurbanTabs", "qurbanSubLinks"].forEach((id) => $(id).classList.toggle("hidden", !requested.startsWith("qurban-")));
     ["upzTabs", "upzSubLinks"].forEach((id) => $(id).classList.toggle("hidden", !requested.startsWith("upz-")));
 
     document.querySelectorAll("[data-page]").forEach((page) => {
@@ -2236,6 +2237,10 @@
       if (link.dataset.kas === "PHBI") link.classList.toggle("is-parent", requested.startsWith("kas-phbi"));
       if (link.dataset.kasMenu) {
         link.classList.toggle("is-parent", !!activeFund);
+        link.removeAttribute("aria-current");
+      }
+      if (link.dataset.qurban) {
+        link.classList.toggle("is-parent", requested.startsWith("qurban-"));
         link.removeAttribute("aria-current");
       }
       if (link.dataset.upz) {
