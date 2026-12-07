@@ -11,6 +11,7 @@
   const KELOMPOK = { PESERTA: "Peserta", PANITIA: "Panitia", WARGA: "Warga", RT013: "Warga RT 013", RT014: "Warga RT 014", RT015: "Warga RT 015", RT016: "Warga RT 016" };
   const HEWAN = { SAPI: "Sapi", KAMBING: "Kambing" };
   const SQL = "supabase-migration-qurban.sql";
+  const SQL_SCAN = "supabase-migration-qurban-scan.sql";
 
   let tahun = null;            // tahun hijriah yang dipilih pengurus
   let peserta = [];
@@ -42,7 +43,7 @@
 
   function applyVisibility() {
     const admin = Boolean(ctx().isAdmin);
-    ["qp", "qn"].forEach((p) => {
+    ["qp", "qn", "qs"].forEach((p) => {
       $(p + "Guest").classList.toggle("hidden", admin);
       $(p + "Admin").classList.toggle("hidden", !admin);
     });
@@ -202,9 +203,9 @@
   async function loadPenerima(force = false) {
     const c = ctx();
     applyVisibility();
-    if (page() !== "qurban-penerima" || !c.client || !c.isAdmin) return;
+    if (!["qurban-penerima", "qurban-scan"].includes(page()) || !c.client || !c.isAdmin) return;
     const key = keyNow();
-    if (!force && loadedKey.penerima === key) { renderPenerima(); return; }
+    if (!force && loadedKey.penerima === key) { renderPenerima(); renderScan(); return; }
     if (busy.penerima) return;
     busy.penerima = true;
     try {
@@ -214,10 +215,12 @@
       penerima = data || [];
       loadedKey.penerima = key;
       renderPenerima();
+      renderScan();
     } catch (err) {
       console.error("Qurban penerima:", err);
       $("qnList").innerHTML = `<p class="empty-state">Data belum dapat dimuat. Jalankan ${SQL} di Supabase terlebih dahulu.</p>`;
-      toast(`Data penerima gagal dimuat. Pastikan ${SQL} sudah dijalankan.`);
+      if ($("qsList")) $("qsList").innerHTML = `<p class="empty-state">Data belum dapat dimuat. Jalankan ${SQL_SCAN} di Supabase.</p>`;
+      toast(`Data penerima gagal dimuat. Pastikan ${SQL} dan ${SQL_SCAN} sudah dijalankan.`);
     } finally {
       busy.penerima = false;
     }
@@ -247,10 +250,10 @@
         ? `<button class="btn btn-primary" type="button" data-ncetak="${r.id}">Cetak</button>`
         : `<button class="btn btn-primary" type="button" data-nterbit="${r.id}">Terbitkan</button>`;
       return `<tr><td>${i + 1}</td><td>${esc(r.nama)}</td><td>${KELOMPOK[r.kelompok] || esc(r.kelompok)}</td>
-        <td class="qr-num">${nf.format(num(r.jumlah_paket))}</td><td>${kupon}</td>
+        <td class="qr-num">${nf.format(num(r.jumlah_paket))}</td><td>${kupon}</td><td>${statusAmbil(r)}</td>
         <td><div class="qr-act">${act}<button class="btn btn-outline" type="button" data-nedit="${r.id}">Edit</button><button class="btn btn-muted" type="button" data-ndel="${r.id}">Hapus</button></div></td></tr>`;
     }).join("");
-    $("qnList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table"><thead><tr><th>No</th><th>Nama</th><th>Kelompok</th><th class="qr-num">Paket</th><th>Kupon</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
+    $("qnList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table"><thead><tr><th>No</th><th>Nama</th><th>Kelompok</th><th class="qr-num">Paket</th><th>Kupon</th><th>Status</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
   }
   function resetPenerimaForm() {
     $("qnForm").reset();
@@ -321,7 +324,7 @@
       n += 1;
       const no = "QRB-" + String(n).padStart(3, "0");
       const { error } = await c.client.from("qurban_penerima")
-        .update({ kupon_no: no, kupon_terbit_at: new Date().toISOString() })
+        .update({ kupon_no: no, kupon_token: newToken(), kupon_terbit_at: new Date().toISOString() })
         .eq("id", id).is("kupon_no", null);
       if (error) { failed = error.code === "23505" ? "Nomor kupon bentrok, coba lagi." : "Gagal menerbitkan kupon: " + error.message; break; }
       ok += 1;
@@ -336,6 +339,8 @@
     const rows = list.filter((r) => r.kupon_no);
     if (!rows.length) { toast("Belum ada kupon yang diterbitkan."); return; }
     if (!window.jspdf?.jsPDF) { toast("Komponen PDF belum termuat. Muat ulang aplikasi."); return; }
+    if (typeof window.qrcode !== "function") { toast("Komponen QR belum termuat. Muat ulang aplikasi."); return; }
+    if (rows.some((r) => !r.kupon_token)) { toast(`Kupon belum punya kode QR. Jalankan ${SQL_SCAN} di Supabase lalu muat ulang.`); return; }
     const job = c.startPdfJob ? c.startPdfJob(mode) : null;
     try {
       const { jsPDF } = window.jspdf;
@@ -355,16 +360,18 @@
         doc.text(`KUPON DAGING QURBAN ${th} H`, x + W / 2, y + 5.2, { align: "center" });
         doc.setFont("helvetica", "normal"); doc.setFontSize(7.5);
         doc.text(String(masjid), x + W / 2, y + 9.6, { align: "center", maxWidth: W - 6 });
+        const cx = x + 34 + (W - 38) / 2;
+        drawQr(doc, "QRB1:" + r.kupon_token, x + 4, y + 15, 28);
         doc.setTextColor(20, 82, 56);
-        doc.setFont("helvetica", "bold"); doc.setFontSize(22);
-        doc.text(r.kupon_no, x + W / 2, y + 25, { align: "center" });
+        doc.setFont("helvetica", "bold"); doc.setFontSize(20);
+        doc.text(r.kupon_no, cx, y + 25, { align: "center" });
         doc.setTextColor(0, 0, 0);
         doc.setFontSize(11);
-        doc.text(doc.splitTextToSize(String(r.nama), W - 10)[0], x + W / 2, y + 33, { align: "center" });
+        doc.text(doc.splitTextToSize(String(r.nama), W - 40)[0], cx, y + 33, { align: "center" });
         doc.setFont("helvetica", "normal"); doc.setFontSize(9);
-        doc.text(`${KELOMPOK[r.kelompok] || r.kelompok} · ${num(r.jumlah_paket)} paket`, x + W / 2, y + 39, { align: "center" });
+        doc.text(doc.splitTextToSize(`${KELOMPOK[r.kelompok] || r.kelompok} · ${num(r.jumlah_paket)} paket`, W - 40)[0], cx, y + 39, { align: "center" });
         doc.setTextColor(110, 110, 110); doc.setFontSize(7);
-        doc.text("Tunjukkan kupon ini saat pengambilan daging. Berlaku satu kali.", x + W / 2, y + 46, { align: "center", maxWidth: W - 6 });
+        doc.text("Tunjukkan kupon ini saat pengambilan daging. Berlaku satu kali.", x + W / 2, y + 46.5, { align: "center", maxWidth: W - 6 });
         doc.setDrawColor(20, 82, 56); doc.setLineWidth(0.4);
         doc.setLineDashPattern([2, 1.5], 0);
         doc.rect(x, y, W, H);
@@ -380,13 +387,147 @@
     }
   }
 
+  /* ---------- QR Code & Scan kupon ---------- */
+  function newToken() {
+    const a = new Uint8Array(8);
+    crypto.getRandomValues(a);
+    return Array.from(a, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  function drawQr(doc, text, x, y, size) {
+    const qr = window.qrcode(0, "M");
+    qr.addData(text);
+    qr.make();
+    const n = qr.getModuleCount();
+    const cell = size / (n + 4);            // 2 modul ruang kosong di tiap sisi
+    doc.setFillColor(255, 255, 255);
+    doc.rect(x, y, size, size, "F");
+    doc.setFillColor(0, 0, 0);
+    for (let r = 0; r < n; r++) {
+      for (let col = 0; col < n; col++) {
+        if (qr.isDark(r, col)) doc.rect(x + (col + 2) * cell, y + (r + 2) * cell, cell + 0.02, cell + 0.02, "F");
+      }
+    }
+  }
+  const fmtWaktu = (iso) => {
+    try { return new Date(iso).toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }); }
+    catch (e) { return ""; }
+  };
+  function statusAmbil(r) {
+    if (!r.kupon_no) return `<span class="muted">-</span>`;
+    return r.diambil_at ? `<span class="qr-ok">Diambil ${esc(fmtWaktu(r.diambil_at))}</span>` : `<span class="muted">Belum</span>`;
+  }
+
+  let stream = null, scanTimer = null, scanBusy = false, lastScan = { code: "", at: 0 };
+  function stopScan() {
+    if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+    if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+    const v = $("qsVideo");
+    if (v) v.srcObject = null;
+    if ($("qsCam")) $("qsCam").hidden = true;
+    if ($("qsStartBtn")) { $("qsStartBtn").classList.remove("hidden"); $("qsStopBtn").classList.add("hidden"); }
+  }
+  async function startScan() {
+    if (typeof window.jsQR !== "function") { setMsg("qsCamMsg", "Komponen scan belum termuat. Muat ulang aplikasi."); return; }
+    if (!navigator.mediaDevices?.getUserMedia) { setMsg("qsCamMsg", "Browser ini tidak mendukung kamera. Gunakan input nomor kupon."); return; }
+    setMsg("qsCamMsg", "Membuka kamera...");
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+    } catch (err) {
+      console.error("Kamera:", err);
+      setMsg("qsCamMsg", "Kamera tidak bisa dibuka. Izinkan akses kamera di browser, atau ketik nomor kupon.");
+      return;
+    }
+    const v = $("qsVideo");
+    v.srcObject = stream;
+    await v.play().catch(() => {});
+    $("qsCam").hidden = false;
+    $("qsStartBtn").classList.add("hidden");
+    $("qsStopBtn").classList.remove("hidden");
+    setMsg("qsCamMsg", "Arahkan kamera ke QR pada kupon.", true);
+    const canvas = document.createElement("canvas");
+    const g = canvas.getContext("2d", { willReadFrequently: true });
+    scanTimer = setInterval(() => {
+      if (scanBusy || !v.videoWidth) return;
+      const w = 480, h = Math.round(w * v.videoHeight / v.videoWidth);
+      canvas.width = w; canvas.height = h;
+      g.drawImage(v, 0, 0, w, h);
+      const img = g.getImageData(0, 0, w, h);
+      const hit = window.jsQR(img.data, w, h, { inversionAttempts: "dontInvert" });
+      if (hit && hit.data) {
+        const now = Date.now();
+        if (hit.data === lastScan.code && now - lastScan.at < 4000) return;   // cegah scan ganda berturut-turut
+        lastScan = { code: hit.data, at: now };
+        submitKode(hit.data);
+      }
+    }, 250);
+  }
+  function showResult(kind, title, d, extra) {
+    const el = $("qsResult");
+    el.className = "qs-result " + kind;
+    const info = d && d.nama
+      ? `<p class="qs-name">${esc(d.nama)}</p><p>${esc(KELOMPOK[d.kelompok] || d.kelompok || "")} · ${nf.format(num(d.jumlah_paket))} paket · ${esc(d.kupon_no || "")}</p>`
+      : "";
+    el.innerHTML = `<b class="qs-status">${esc(title)}</b>${info}${extra ? `<p>${esc(extra)}</p>` : ""}`;
+    if (navigator.vibrate) navigator.vibrate(kind === "ok" ? 120 : [80, 60, 80]);
+  }
+  async function submitKode(kode) {
+    const c = ctx();
+    if (!c.isAdmin || !c.client || scanBusy) return;
+    kode = String(kode || "").trim();
+    if (!kode) return;
+    scanBusy = true;
+    try {
+      const { data, error } = await c.client.rpc("qurban_scan_kupon", { p_kode: kode, p_tahun: activeYear() });
+      if (error) throw error;
+      const d = data || {};
+      if (d.status === "ok") showResult("ok", "✔ Tercatat: daging diserahkan", d, "Diambil " + fmtWaktu(d.diambil_at));
+      else if (d.status === "sudah") showResult("warn", "Kupon SUDAH dipakai", d, "Sudah diambil pada " + fmtWaktu(d.diambil_at) + ". Jangan serahkan lagi.");
+      else if (d.status === "beda_tahun") showResult("bad", "Kupon tahun lain", d, `Kupon ini untuk tahun ${d.tahun_hijriah} H, bukan ${activeYear()} H.`);
+      else if (d.status === "ditolak") showResult("bad", "Akses ditolak", null, "Hanya pengurus yang dapat mencatat pengambilan.");
+      else showResult("bad", "Kupon tidak ditemukan", null, "Kode tidak dikenal. Pastikan kupon asli dan tahun periode sudah benar.");
+      if (d.status === "ok") { $("qsManual").value = ""; await loadPenerima(true); }
+    } catch (err) {
+      console.error("Scan kupon:", err);
+      showResult("bad", "Gagal memproses", null, `Pastikan ${SQL_SCAN} sudah dijalankan di Supabase. (${err.message || err})`);
+    } finally {
+      scanBusy = false;
+    }
+  }
+  async function batalAmbil(id) {
+    const r = penerima.find((x) => x.id === id);
+    if (!r || !window.confirm(`Batalkan catatan pengambilan ${r.nama}?`)) return;
+    const { error } = await ctx().client.from("qurban_penerima").update({ diambil_at: null, diambil_oleh: null }).eq("id", id);
+    if (error) { toast("Gagal membatalkan: " + error.message); return; }
+    await loadPenerima(true);
+  }
+  function renderScan() {
+    if (!$("qsList")) return;
+    $("qsListTitle").textContent = `Rekap Penerimaan Daging Qurban Tahun ${activeYear()} H`;
+    const issued = penerima.filter((r) => r.kupon_no);
+    const done = issued.filter((r) => r.diambil_at);
+    $("qsDone").textContent = nf.format(done.length);
+    $("qsPending").textContent = nf.format(issued.length - done.length);
+    $("qsPaket").textContent = nf.format(done.reduce((t, r) => t + num(r.jumlah_paket), 0)) + " / " + nf.format(issued.reduce((t, r) => t + num(r.jumlah_paket), 0));
+    const f = $("qsFilter").value;
+    let list = f === "done" ? done : f === "pending" ? issued.filter((r) => !r.diambil_at) : issued;
+    if (f === "done") list = [...list].sort((a, b) => String(b.diambil_at).localeCompare(String(a.diambil_at)));
+    if (!list.length) {
+      $("qsList").innerHTML = `<p class="empty-state">${issued.length ? "Tidak ada data." : "Belum ada kupon yang diterbitkan."}</p>`;
+      return;
+    }
+    const body = list.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.nama)}</td><td>${KELOMPOK[r.kelompok] || esc(r.kelompok)}</td>
+      <td class="qr-num">${nf.format(num(r.jumlah_paket))}</td><td><span class="qr-no">${esc(r.kupon_no)}</span></td><td>${statusAmbil(r)}</td>
+      <td>${r.diambil_at ? `<button class="btn btn-muted" type="button" data-sbatal="${r.id}">Batalkan</button>` : ""}</td></tr>`).join("");
+    $("qsList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table"><thead><tr><th>No</th><th>Nama</th><th>Kelompok</th><th class="qr-num">Paket</th><th>Kupon</th><th>Status</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+
   /* ---------- Pemasangan ---------- */
   function fillYearSelects() {
     const now = currentHijriYear(), cur = activeYear();
     const from = Math.min(now - 3, cur), to = Math.max(now + 3, cur);
     let html = "";
     for (let y = to; y >= from; y--) html += `<option value="${y}">${y} H</option>`;
-    ["qpTahun", "qnTahun"].forEach((id) => {
+    ["qpTahun", "qnTahun", "qsTahun"].forEach((id) => {
       const el = $(id);
       if (!el) return;
       if (el.options.length !== to - from + 1 || el.options[0].value !== String(to)) el.innerHTML = html;
@@ -398,6 +539,7 @@
     tahun = y;
     loadedKey.peserta = loadedKey.penerima = null;
     peserta = []; penerima = [];
+    stopScan();
     resetPesertaForm();
     resetPenerimaForm();
     if ($("qrTahun")) $("qrTahun").value = y;
@@ -411,7 +553,8 @@
     const p = page();
     if (p === "qurban-ringkasan") loadSummary();
     else if (p === "qurban-peserta") loadPeserta(force);
-    else if (p === "qurban-penerima") loadPenerima(force);
+    else if (p === "qurban-penerima" || p === "qurban-scan") loadPenerima(force);
+    if (p !== "qurban-scan") stopScan();
   }
 
   function bind() {
@@ -453,7 +596,18 @@
       if (!y || y < 1400 || y > 1700) { $("qrTahun").value = activeYear(); return; }
       changeYear(y);
     });
-    ["qpTahun", "qnTahun"].forEach((id) => $(id).addEventListener("change", () => changeYear(parseInt($(id).value, 10))));
+    ["qpTahun", "qnTahun", "qsTahun"].forEach((id) => $(id).addEventListener("change", () => changeYear(parseInt($(id).value, 10))));
+
+    $("qsStartBtn").addEventListener("click", startScan);
+    $("qsStopBtn").addEventListener("click", () => { stopScan(); setMsg("qsCamMsg", ""); });
+    $("qsManualBtn").addEventListener("click", () => submitKode($("qsManual").value));
+    $("qsManual").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); submitKode($("qsManual").value); } });
+    $("qsFilter").addEventListener("change", renderScan);
+    $("qsList").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-sbatal]");
+      if (b) batalAmbil(b.dataset.sbatal);
+    });
+    window.addEventListener("pagehide", stopScan);
 
     document.addEventListener("kas:auth", () => {
       if (!ctx().isAdmin) { peserta = []; penerima = []; }

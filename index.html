@@ -17,11 +17,13 @@
   <link rel="stylesheet" href="header-baru.css?v=header-20261206a">
   <link rel="stylesheet" href="login-baru.css?v=login-20261206a">
   <link rel="stylesheet" href="ornamen-islami.css?v=ornamen-20261206a">
-  <link rel="stylesheet" href="qurban.css?v=qurban-20261207a">
+  <link rel="stylesheet" href="qurban.css?v=qurban-20261207c">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
   <script src="config.js"></script>
 </head>
 <body>
@@ -63,6 +65,7 @@
         <a href="#qurban-ringkasan"><span>Ringkasan</span></a>
         <a href="#qurban-peserta"><span>Data Peserta</span></a>
         <a href="#qurban-penerima"><span>Data Penerima</span></a>
+        <a href="#qurban-scan"><span>Scan Kupon</span></a>
       </div>
       <a href="#upz-perhimpunan" data-upz="1"><i data-lucide="hand-coins" aria-hidden="true"></i><span>UPZ</span></a>
       <div id="upzSubLinks" class="phbi-sub-links hidden" aria-label="Menu UPZ">
@@ -85,6 +88,7 @@
       <a href="#qurban-ringkasan">Ringkasan</a>
       <a href="#qurban-peserta">Peserta</a>
       <a href="#qurban-penerima">Penerima</a>
+      <a href="#qurban-scan">Scan Kupon</a>
     </nav>
     <nav id="upzTabs" class="phbi-tabs hidden" aria-label="Menu UPZ">
       <a href="#upz-perhimpunan">Perhimpunan</a>
@@ -434,6 +438,42 @@
     </div>
     </div>
 
+    <div id="qurban-scan" class="upz-page" data-page hidden>
+    <section id="qsGuest" class="panel">
+      <div class="upz-head"><div><p class="eyebrow green">PENGAMBILAN DAGING</p><h3>Scan Kupon Qurban</h3></div></div>
+      <p class="empty-state">Scan kupon hanya dapat dilakukan oleh pengurus.</p>
+    </section>
+    <div id="qsAdmin" class="hidden">
+      <section class="panel qr-year-panel"><div class="qr-tools"><label>Tahun Periode (Hijriah)<select id="qsTahun"></select></label><p class="help-text qr-grow">Kupon dari tahun lain akan ditolak saat di-scan.</p></div></section>
+      <section class="panel admin-panel">
+        <div class="upz-head"><div><p class="eyebrow green">PENGAMBILAN DAGING</p><h3>Scan Kupon</h3></div></div>
+        <div class="qs-cam" id="qsCam" hidden><video id="qsVideo" playsinline muted></video><span class="qs-frame"></span></div>
+        <div class="form-actions">
+          <button id="qsStartBtn" class="btn btn-primary" type="button">Buka Kamera &amp; Scan</button>
+          <button id="qsStopBtn" class="btn btn-muted hidden" type="button">Tutup Kamera</button>
+          <span id="qsCamMsg" class="form-message" role="status"></span>
+        </div>
+        <div class="qr-tools qs-manual">
+          <label class="qr-grow">Atau ketik nomor kupon<input id="qsManual" type="text" placeholder="Contoh: QRB-001" autocomplete="off" autocapitalize="characters"></label>
+          <button id="qsManualBtn" class="btn btn-outline" type="button">Cek &amp; Catat</button>
+        </div>
+        <div id="qsResult" class="qs-result hidden" role="status" aria-live="polite"></div>
+      </section>
+      <section class="panel">
+        <div class="upz-head"><div><p class="eyebrow green">REKAP PENERIMAAN</p><h3 id="qsListTitle">Rekap Penerimaan Daging Qurban</h3></div></div>
+        <div class="upz-stats qs-stats">
+          <div class="upz-stat"><span>Sudah Diambil</span><b id="qsDone">0</b></div>
+          <div class="upz-stat"><span>Belum Diambil</span><b id="qsPending">0</b></div>
+          <div class="upz-stat gold"><span>Paket Tersalurkan</span><b id="qsPaket">0</b></div>
+        </div>
+        <div class="qr-tools">
+          <label>Tampilkan<select id="qsFilter"><option value="done">Sudah diambil</option><option value="pending">Belum diambil</option><option value="all">Semua</option></select></label>
+        </div>
+        <div id="qsList"><p class="empty-state">Memuat data...</p></div>
+      </section>
+    </div>
+    </div>
+
     <div id="upz-perhimpunan" class="upz-page" data-page hidden>
     <section id="upzGuest" class="panel">
       <div class="upz-head"><div><p class="eyebrow green">RINGKASAN</p><h3 id="upzPubTitle">Perhimpunan</h3></div></div>
@@ -756,9 +796,9 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="share-jadwal.js?v=share-20261204b"></script>
   <script src="share-jadwal-bulanan.js?v=bulanan-20261206a"></script>
-  <script src="app.js?v=qurban-20261207a"></script>
+  <script src="app.js?v=qurban-20261207c"></script>
   <script src="upz.js?v=upz-20261130d"></script>
-  <script src="qurban.js?v=qurban-20261207a"></script>
+  <script src="qurban.js?v=qurban-20261207c"></script>
   <script src="tampilan-baru.js?v=ui-20261201b"></script>
   <script src="tv-mode.js?v=tv-20261205a"></script>
   <script src="login-baru.js?v=login-20261206a"></script>
