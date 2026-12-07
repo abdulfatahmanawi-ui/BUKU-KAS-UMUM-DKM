@@ -345,37 +345,47 @@
     try {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-      const masjid = c.profile?.name || "Masjid";
       const th = activeYear();
-      const W = 92, H = 50, GX = 6, GY = 4, MX = 11, MY = 10, PER_PAGE = 10;
+      const logo = await c.loadImageAsPngDataUrl?.("logo-masjid.png", 400).catch(() => null);
+      // Tulisan kepala kupon (ubah di sini bila perlu)
+      const HEAD1 = "PANITIA PEMOTONGAN HEWAN QURBAN";
+      const HEAD2 = "DEWAN KEMAKMURAN MASJID (DKM)";
+      const HEAD3 = "MASJID JAMI' AL-IKHLAS";
+      const HEAD4 = "Dsn. Pokek RW. 004 Ds. Kawunganten Kec. Cikaum Kab. Subang";
+      const W = 96, H = 68, GX = 4, GY = 4, MX = 7, MY = 6, PER_PAGE = 8, HD = 19;
+      const fit = (txt, size, maxW, style) => {
+        doc.setFont("helvetica", style); doc.setFontSize(size);
+        while (size > 4 && doc.getTextWidth(txt) > maxW) { size -= 0.25; doc.setFontSize(size); }
+      };
       rows.forEach((r, i) => {
         const pos = i % PER_PAGE;
         if (i > 0 && pos === 0) doc.addPage();
         const x = MX + (pos % 2) * (W + GX);
         const y = MY + Math.floor(pos / 2) * (H + GY);
-        doc.setFillColor(20, 82, 56);
-        doc.rect(x, y, W, 12, "F");
-        doc.setTextColor(255, 255, 255);
-        doc.setFont("helvetica", "bold"); doc.setFontSize(10);
-        doc.text(`KUPON DAGING QURBAN ${th} H`, x + W / 2, y + 5.2, { align: "center" });
-        doc.setFont("helvetica", "normal"); doc.setFontSize(7.5);
-        doc.text(String(masjid), x + W / 2, y + 9.6, { align: "center", maxWidth: W - 6 });
-        const cx = x + 34 + (W - 38) / 2;
-        drawQr(doc, "QRB1:" + r.kupon_token, x + 4, y + 15, 28);
-        doc.setTextColor(20, 82, 56);
-        doc.setFont("helvetica", "bold"); doc.setFontSize(20);
-        doc.text(r.kupon_no, cx, y + 25, { align: "center" });
-        doc.setTextColor(0, 0, 0);
-        doc.setFontSize(11);
-        doc.text(doc.splitTextToSize(String(r.nama), W - 40)[0], cx, y + 33, { align: "center" });
-        doc.setFont("helvetica", "normal"); doc.setFontSize(9);
-        doc.text(doc.splitTextToSize(`${KELOMPOK[r.kelompok] || r.kelompok} · ${num(r.jumlah_paket)} paket`, W - 40)[0], cx, y + 39, { align: "center" });
-        doc.setTextColor(110, 110, 110); doc.setFontSize(7);
-        doc.text("Tunjukkan kupon ini saat pengambilan daging. Berlaku satu kali.", x + W / 2, y + 46.5, { align: "center", maxWidth: W - 6 });
-        doc.setDrawColor(20, 82, 56); doc.setLineWidth(0.4);
-        doc.setLineDashPattern([2, 1.5], 0);
+        const mid = x + W / 2;
+        doc.setDrawColor(0, 0, 0); doc.setTextColor(0, 0, 0);
+        doc.setLineWidth(0.9);
         doc.rect(x, y, W, H);
-        doc.setLineDashPattern([], 0);
+        doc.line(x, y + HD, x + W, y + HD);
+        // Kepala: logo kiri, teks tengah
+        if (logo) doc.addImage(logo, "PNG", x + 3.5, y + 3.2, 12.6, 12.6, undefined, "FAST");
+        const hx = x + 18 + (W - 21) / 2, hw = W - 22;
+        fit(HEAD1, 7.5, hw, "bold"); doc.text(HEAD1, hx, y + 5.2, { align: "center" });
+        fit(HEAD2, 7.5, hw, "bold"); doc.text(HEAD2, hx, y + 8.6, { align: "center" });
+        fit(HEAD3, 14, hw, "bold"); doc.text(HEAD3, hx, y + 14, { align: "center" });
+        fit(HEAD4, 5, hw, "normal"); doc.text(HEAD4, hx, y + 17.2, { align: "center" });
+        // Isi kupon
+        fit("KUPON PENERIMAAN DAGING QURBAN", 8.5, W - 8, "bold");
+        doc.text("KUPON PENERIMAAN DAGING QURBAN", mid, y + HD + 5.2, { align: "center" });
+        fit(`TAHUN ${th} H`, 8.5, W - 8, "bold");
+        doc.text(`TAHUN ${th} H`, mid, y + HD + 9.2, { align: "center" });
+        fit(String(r.kupon_no), 11, W - 8, "bold");
+        doc.text(String(r.kupon_no), mid, y + HD + 14.4, { align: "center" });
+        drawQr(doc, "QRB1:" + r.kupon_token, mid - 11, y + HD + 16, 22);
+        fit(String(r.nama), 10, W - 8, "bold");
+        doc.text(String(r.nama), mid, y + HD + 42, { align: "center" });
+        fit(`${KELOMPOK[r.kelompok] || r.kelompok} · ${num(r.jumlah_paket)} paket`, 8.5, W - 8, "bold");
+        doc.text(`${KELOMPOK[r.kelompok] || r.kelompok} · ${num(r.jumlah_paket)} paket`, mid, y + HD + 46, { align: "center" });
       });
       const fileName = `Kupon-Qurban-${fileLabel || th + "H"}.pdf`;
       if (c.deliverPdf) c.deliverPdf(doc, fileName, job); else doc.save(fileName);
