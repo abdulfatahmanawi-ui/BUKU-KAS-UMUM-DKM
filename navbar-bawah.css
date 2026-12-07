@@ -1,0 +1,72 @@
+/* Navigasi bawah (HP) — dimuat paling akhir agar menjadi acuan tunggal.
+   6 menu utama dibagi rata selebar layar, tulisan lebih terbaca,
+   dan tidak menutupi bagian bawah halaman. */
+@media (max-width: 760px) {
+  body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+
+  body main.container .section-nav {
+    position: fixed;
+    z-index: 50;
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    top: auto;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 6px;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    gap: 2px;
+    align-items: stretch;
+    border: 1px solid rgba(222, 232, 224, .98);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .97);
+    box-shadow: 0 -2px 0 rgba(200, 170, 104, .35), 0 12px 34px rgba(15, 48, 33, .2);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+  body main.container .section-nav::before,
+  body main.container .section-nav::after { display: none; }
+  body main.container .section-nav .phbi-sub-links { display: none !important; }
+
+  body main.container .section-nav > a {
+    min-width: 0;
+    min-height: 58px;
+    padding: 8px 1px 5px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 4px;
+    border-radius: 14px;
+    text-align: center;
+    transform: none;
+  }
+  body main.container .section-nav > a i {
+    width: 21px;
+    height: 21px;
+    flex: 0 0 21px;
+  }
+  body main.container .section-nav > a span {
+    display: block;
+    max-width: 100%;
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -.1px;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  body main.container .section-nav > a[aria-current="page"] {
+    box-shadow: 0 5px 12px rgba(16, 75, 52, .2);
+  }
+}
+
+@media (max-width: 360px) {
+  body main.container .section-nav { left: 6px; right: 6px; padding: 5px 3px; }
+  body main.container .section-nav > a span { font-size: 8.5px; letter-spacing: -.2px; }
+  body main.container .section-nav > a i { width: 19px; height: 19px; flex-basis: 19px; }
+}
