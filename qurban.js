@@ -339,7 +339,7 @@
     const rows = list.filter((r) => r.kupon_no);
     if (!rows.length) { toast("Belum ada kupon yang diterbitkan."); return; }
     if (!window.jspdf?.jsPDF) { toast("Komponen PDF belum termuat. Muat ulang aplikasi."); return; }
-    if (typeof window.qrcode !== "function") { toast("Komponen QR belum termuat. Muat ulang aplikasi."); return; }
+    if (!(await ensureLib("qrcode"))) { toast("Komponen QR gagal dimuat. Periksa koneksi internet lalu coba lagi."); return; }
     if (rows.some((r) => !r.kupon_token)) { toast(`Kupon belum punya kode QR. Jalankan ${SQL_SCAN} di Supabase lalu muat ulang.`); return; }
     const job = c.startPdfJob ? c.startPdfJob(mode) : null;
     try {
@@ -388,6 +388,23 @@
   }
 
   /* ---------- QR Code & Scan kupon ---------- */
+  /* Muat library QR dengan cadangan alamat bila CDN utama gagal */
+  const LIBS = {
+    jsQR: ["https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js", "https://unpkg.com/jsqr@1.4.0/dist/jsQR.js", "https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"],
+    qrcode: ["https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js", "https://unpkg.com/qrcode-generator@1.4.4/qrcode.js", "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"]
+  };
+  const loadScript = (src) => new Promise((resolve) => {
+    const el = document.createElement("script");
+    el.src = src; el.onload = () => resolve(true); el.onerror = () => { el.remove(); resolve(false); };
+    document.head.appendChild(el);
+  });
+  async function ensureLib(name) {
+    if (typeof window[name] === "function") return true;
+    for (const src of LIBS[name]) {
+      if (await loadScript(src) && typeof window[name] === "function") return true;
+    }
+    return false;
+  }
   function newToken() {
     const a = new Uint8Array(8);
     crypto.getRandomValues(a);
@@ -427,7 +444,8 @@
     if ($("qsStartBtn")) { $("qsStartBtn").classList.remove("hidden"); $("qsStopBtn").classList.add("hidden"); }
   }
   async function startScan() {
-    if (typeof window.jsQR !== "function") { setMsg("qsCamMsg", "Komponen scan belum termuat. Muat ulang aplikasi."); return; }
+    setMsg("qsCamMsg", "Menyiapkan pemindai...");
+    if (!(await ensureLib("jsQR"))) { setMsg("qsCamMsg", "Pemindai QR gagal dimuat (cek koneksi internet). Sementara gunakan input nomor kupon."); return; }
     if (!navigator.mediaDevices?.getUserMedia) { setMsg("qsCamMsg", "Browser ini tidak mendukung kamera. Gunakan input nomor kupon."); return; }
     setMsg("qsCamMsg", "Membuka kamera...");
     try {
