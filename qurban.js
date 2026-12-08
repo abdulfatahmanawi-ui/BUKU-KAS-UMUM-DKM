@@ -52,6 +52,7 @@
       $(p + "Admin").classList.toggle("hidden", !admin);
     });
     $("qrYearBox").classList.toggle("hidden", !admin);
+    if ($("qlPanel")) $("qlPanel").classList.toggle("hidden", !admin);
     $("qfPanel").classList.toggle("hidden", !ctx().isAdmin); // hanya admin kas
   }
 
@@ -829,6 +830,190 @@
     $("qsList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table qr-cards"><thead><tr><th>No</th><th>Nama</th><th>Kelompok</th><th class="qr-num">Paket</th><th>Kupon</th><th>Status</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
   }
 
+  /* ---------- Laporan Qurban (PDF) ---------- */
+  const KETUA_KEY = "qurban_ketua_panitia";
+  const loadKetua = () => { try { return localStorage.getItem(KETUA_KEY) || ""; } catch (e) { return ""; } };
+  const saveKetua = (v) => { try { localStorage.setItem(KETUA_KEY, v); } catch (e) { /* abaikan */ } };
+
+  async function laporanPdf(mode) {
+    const c = ctx();
+    if (!c.canQurban || !c.client) return;
+    if (!window.jspdf?.jsPDF) { toast("Komponen PDF belum termuat. Muat ulang aplikasi."); return; }
+    const secR = $("qlSecR").checked, secP = $("qlSecP").checked, secN = $("qlSecN").checked;
+    if (!secR && !secP && !secN) { setMsg("qlMsg", "Pilih minimal satu bagian laporan."); return; }
+    if (!$("qlTgl").value) { setMsg("qlMsg", "Pilih tanggal cetak terlebih dahulu."); return; }
+    const th = activeYear();
+    setMsg("qlMsg", "Menyiapkan laporan...");
+    $("qlPdfBtn").disabled = $("qlCetakBtn").disabled = true;
+    const job = c.startPdfJob ? c.startPdfJob(mode) : null;
+    try {
+      const [rp1, rp2] = await Promise.all([
+        c.client.from("qurban_peserta").select("*").eq("tahun_hijriah", th).order("created_at", { ascending: true }),
+        c.client.from("qurban_penerima").select("*").eq("tahun_hijriah", th).order("created_at", { ascending: true })
+      ]);
+      if (rp1.error) throw rp1.error;
+      if (rp2.error) throw rp2.error;
+      const P = rp1.data || [], N = rp2.data || [];
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight();
+      const margin = 10, cw = pw - margin * 2;
+
+      // Kop surat DKM (kop.jpeg 1600x350) dengan baris pertama diganti.
+      const kop = await c.loadImageAsPngDataUrl("kop.jpeg", 1800);
+      const hy = 7.5, hw = cw, hh = hw * (350 / 1600);
+      if (kop) {
+        doc.addImage(kop, "PNG", margin, hy, hw, hh, undefined, "FAST");
+        const px = hw / 1600;
+        const L1 = "PANITIA PEMOTONGAN HEWAN QURBAN";
+        doc.setFillColor(255, 255, 255);
+        doc.rect(margin + 300 * px, hy + 104 * px, 1035 * px, 60 * px, "F");
+        doc.setTextColor(0, 0, 0);
+        doc.setFont("helvetica", "bold");
+        let sz = 49 * px * 72 / 25.4;
+        doc.setFontSize(sz);
+        while (sz > 6 && doc.getTextWidth(L1) > 984 * px) { sz -= 0.2; doc.setFontSize(sz); }
+        doc.text(L1, margin + 812 * px, hy + 147 * px, { align: "center" });
+      } else {
+        doc.setTextColor(0, 0, 0);
+        doc.setFont("helvetica", "bold"); doc.setFontSize(11);
+        doc.text("PANITIA PEMOTONGAN HEWAN QURBAN", pw / 2, 16, { align: "center" });
+        doc.setFontSize(13);
+        doc.text("MASJID JAMI' AL-IKHLAS DUSUN POKEK", pw / 2, 23, { align: "center" });
+        doc.setFont("helvetica", "normal"); doc.setFontSize(8);
+        doc.text("Dusun Pokek RT 016/004 Desa Kawunganten, Kec. Cikaum - Subang - Jawa Barat 41266", pw / 2, 29, { align: "center", maxWidth: cw });
+        doc.setDrawColor(0, 0, 0); doc.setLineWidth(0.6); doc.line(margin, 34, pw - margin, 34);
+      }
+      let y = (kop ? hy + hh : 34) + 7;
+
+      // Judul
+      doc.setTextColor(0, 0, 0);
+      doc.setFont("helvetica", "bold"); doc.setFontSize(12);
+      doc.text("LAPORAN PELAKSANAAN QURBAN", pw / 2, y, { align: "center" });
+      doc.text("MASJID JAMI' AL-IKHLAS DUSUN POKEK", pw / 2, y + 5.5, { align: "center" });
+      doc.setFont("helvetica", "normal"); doc.setFontSize(10);
+      doc.text(`Tahun ${th} H`, pw / 2, y + 11, { align: "center" });
+      y += 17;
+
+      const line = { lineColor: [0, 0, 0], lineWidth: 0.2 };
+      const grid = {
+        theme: "grid",
+        styles: { font: "helvetica", fontSize: 8.5, textColor: [0, 0, 0], cellPadding: 1.8, valign: "middle", overflow: "linebreak", fillColor: [255, 255, 255], ...line },
+        headStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], fontStyle: "bold", halign: "center", ...line },
+        bodyStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], ...line },
+        footStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], fontStyle: "bold", ...line },
+        margin: { left: margin, right: margin, top: 12, bottom: 18 }
+      };
+      let letter = 0;
+      const heading = (text) => {
+        if (y > ph - 40) { doc.addPage(); y = 18; }
+        doc.setFont("helvetica", "bold"); doc.setFontSize(9.5); doc.setTextColor(0, 0, 0);
+        doc.text(`${String.fromCharCode(65 + letter++)}. ${text}`, margin, y);
+        y += 2.5;
+      };
+      const after = () => { y = doc.lastAutoTable.finalY + 7; };
+
+      const masuk = P.reduce((t, r) => t + num(r.masuk), 0);
+      const target = P.reduce((t, r) => t + num(r.harga), 0);
+      const sisa = P.reduce((t, r) => t + sisaOf(r), 0);
+      const sapi = P.filter((r) => r.jenis_hewan === "SAPI").length;
+      const kam = P.length - sapi;
+      const pen = N.length, paket = N.reduce((t, r) => t + num(r.jumlah_paket), 0);
+      const ambil = N.filter((r) => r.diambil_at).reduce((t, r) => t + num(r.jumlah_paket), 0);
+
+      if (secR) {
+        heading("Ringkasan");
+        const pct = target > 0 ? ` (${Math.round(masuk / target * 100)}%)` : "";
+        doc.autoTable({
+          ...grid, startY: y, body: [
+            ["Jumlah peserta", `${nf.format(P.length)} orang`],
+            ["Hewan qurban", `${nf.format(ekorSapi(sapi))} sapi · ${nf.format(kam)} kambing`],
+            ["Target biaya", rp(target)],
+            ["Uang masuk", rp(masuk) + pct],
+            ["Sisa tagihan", rp(sisa)],
+            ["Penerima daging", `${nf.format(pen)} penerima · ${nf.format(paket)} paket`],
+            ["Paket sudah diambil", `${nf.format(ambil)} dari ${nf.format(paket)} paket`]
+          ],
+          columnStyles: { 0: { cellWidth: 60 } }
+        });
+        after();
+      }
+      if (secP) {
+        heading("Rekap Peserta Qurban");
+        doc.autoTable({
+          ...grid, startY: y,
+          head: [["No", "Nama", "Hewan", "Periode", "Masuk", "Sisa"]],
+          body: P.length ? P.map((r, i) => [i + 1, r.nama, HEWAN[r.jenis_hewan] || r.jenis_hewan, r.periode ? "Periode " + r.periode : "-", rp(r.masuk), sisaOf(r) ? rp(sisaOf(r)) : "Lunas"])
+            : [[{ content: "Belum ada peserta qurban.", colSpan: 6, styles: { halign: "center" } }]],
+          foot: P.length ? [[{ content: "Jumlah", colSpan: 4, styles: { halign: "right" } }, rp(masuk), rp(sisa)]] : undefined,
+          showFoot: "lastPage",
+          columnStyles: { 0: { cellWidth: 10, halign: "center" }, 2: { halign: "center" }, 3: { halign: "center" }, 4: { halign: "right" }, 5: { halign: "right" } }
+        });
+        after();
+      }
+      if (secN) {
+        heading("Rekap Penerima Daging Qurban");
+        const keys = [...Object.keys(KELOMPOK).filter((k) => N.some((r) => r.kelompok === k)), ...[...new Set(N.map((r) => r.kelompok))].filter((k) => !KELOMPOK[k])];
+        const rows = keys.map((k, i) => {
+          const g = N.filter((r) => r.kelompok === k);
+          return [i + 1, KELOMPOK[k] || k, g.length, g.reduce((t, r) => t + num(r.jumlah_paket), 0), g.filter((r) => r.diambil_at).reduce((t, r) => t + num(r.jumlah_paket), 0)];
+        });
+        doc.autoTable({
+          ...grid, startY: y,
+          head: [["No", "Kelompok", "Penerima", "Paket", "Sudah Diambil"]],
+          body: rows.length ? rows : [[{ content: "Belum ada data penerima.", colSpan: 5, styles: { halign: "center" } }]],
+          foot: rows.length ? [[{ content: "Jumlah", colSpan: 2, styles: { halign: "right" } }, nf.format(pen), nf.format(paket), nf.format(ambil)]] : undefined,
+          columnStyles: { 0: { cellWidth: 10, halign: "center" }, 2: { halign: "right" }, 3: { halign: "right" }, 4: { halign: "right" } }
+        });
+        after();
+      }
+
+      // Titimangsa dan tanda tangan
+      const [yy, mm, dd] = $("qlTgl").value.split("-").map(Number);
+      const tglCetak = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(yy, mm - 1, dd)));
+      const desa = String(c.profile?.village || "Kawunganten").replace(/^desa\s+/i, "").trim() || "Kawunganten";
+      if (y + 47 > ph - 15) { doc.addPage(); y = 18; }
+      const lc = pw * 0.27, rc = pw * 0.73, ry = y + 8;
+      doc.setTextColor(0, 0, 0);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
+      doc.text("Mengetahui,", lc, ry, { align: "center" });
+      doc.text(`${desa}, ${tglCetak}`, rc, y, { align: "center", maxWidth: 75 });
+      doc.text("Panitia Qurban,", rc, ry, { align: "center" });
+      doc.setFont("helvetica", "bold"); doc.setFontSize(9);
+      doc.text("Ketua DKM", lc, ry + 5, { align: "center" });
+      doc.text("Ketua Panitia", rc, ry + 5, { align: "center" });
+      doc.setFont("helvetica", "normal"); doc.setFontSize(11);
+      const ketuaDkm = c.officerName ? c.officerName("ketua") : "";
+      const ketuaPan = $("qlKetua").value.trim();
+      if (ketuaDkm) doc.text(ketuaDkm, lc, ry + 29, { align: "center", maxWidth: 62 });
+      if (ketuaPan) doc.text(ketuaPan, rc, ry + 29, { align: "center", maxWidth: 62 });
+      doc.setDrawColor(0, 0, 0); doc.setLineWidth(0.25);
+      doc.line(lc - 24, ry + 31, lc + 24, ry + 31);
+      doc.line(rc - 24, ry + 31, rc + 24, ry + 31);
+
+      // Footer tiap halaman
+      const pages = doc.getNumberOfPages();
+      for (let p = 1; p <= pages; p++) {
+        doc.setPage(p);
+        doc.setDrawColor(0, 0, 0); doc.setLineWidth(0.15);
+        doc.line(margin, ph - 9, pw - margin, ph - 9);
+        doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(0, 0, 0);
+        doc.text("DKM Masjid Jami Al-Ikhlas · Laporan Qurban " + th + " H", margin, ph - 5);
+        doc.text(`Halaman ${p} dari ${pages}`, pw - margin, ph - 5, { align: "right" });
+      }
+      const fileName = `Laporan-Qurban-${th}H.pdf`;
+      if (c.deliverPdf) c.deliverPdf(doc, fileName, job); else doc.save(fileName);
+      setMsg("qlMsg", "");
+    } catch (err) {
+      console.error("Laporan Qurban:", err);
+      setMsg("qlMsg", "Laporan gagal dibuat: " + (err.message || err));
+    } finally {
+      if (c.endPdfJob) c.endPdfJob(job);
+      $("qlPdfBtn").disabled = $("qlCetakBtn").disabled = false;
+    }
+  }
+
   /* ---------- Pemasangan ---------- */
   function fillYearSelects() {
     const now = currentHijriYear(), cur = activeYear();
@@ -989,6 +1174,17 @@
         if (r) kuponPdf([r], "print", r.kupon_no);
       }
     });
+
+    if ($("qlPanel")) {
+      $("qlKetua").value = loadKetua();
+      $("qlKetua").addEventListener("input", () => saveKetua($("qlKetua").value.trim()));
+      if (!$("qlTgl").value) {
+        const d = new Date();
+        $("qlTgl").value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+      $("qlPdfBtn").addEventListener("click", () => laporanPdf("save"));
+      $("qlCetakBtn").addEventListener("click", () => laporanPdf("print"));
+    }
 
     $("qrTahun").addEventListener("change", () => {
       const y = parseInt($("qrTahun").value, 10);

@@ -563,6 +563,24 @@
       <div class="qr-progress" aria-hidden="true"><div id="qrBar"></div></div>
       <p id="qrPct" class="help-text"></p>
     </section>
+    <section id="qlPanel" class="panel hidden">
+      <div class="upz-head"><div><p class="eyebrow green">LAPORAN</p><h3>Cetak Laporan Qurban</h3></div></div>
+      <p class="help-text">Laporan memuat kop surat DKM, isi laporan sesuai bagian yang dicentang, dan titimangsa beserta tanda tangan. Nama Ketua DKM diambil dari menu Profil.</p>
+      <div class="qr-tools">
+        <label class="qr-grow">Nama Ketua Panitia<input id="qlKetua" type="text" maxlength="120" placeholder="Ketik nama ketua panitia qurban" autocomplete="off"></label>
+        <label>Tanggal Cetak<input id="qlTgl" type="date"></label>
+      </div>
+      <div class="qr-tools">
+        <label class="ql-chk"><input id="qlSecR" type="checkbox" checked> Rekap Ringkasan</label>
+        <label class="ql-chk"><input id="qlSecP" type="checkbox" checked> Rekap Peserta</label>
+        <label class="ql-chk"><input id="qlSecN" type="checkbox" checked> Rekap Penerima</label>
+      </div>
+      <div class="report-actions">
+        <button id="qlPdfBtn" class="btn btn-primary" type="button">Unduh Laporan (PDF)</button>
+        <button id="qlCetakBtn" class="btn btn-outline" type="button">Cetak Laporan</button>
+        <span id="qlMsg" class="form-message" role="status"></span>
+      </div>
+    </section>
     <section id="qfPanel" class="panel admin-panel hidden">
       <div class="upz-head"><div><p class="eyebrow green">AKSES</p><h3>Akun Petugas Qurban</h3></div></div>
       <p class="help-text">Petugas hanya dapat mengelola menu Qurban (peserta, penerima, scan kupon). Kas, UPZ, dan profil tidak dapat diubah oleh petugas.</p>

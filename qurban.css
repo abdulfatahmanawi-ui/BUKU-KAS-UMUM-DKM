@@ -79,3 +79,7 @@
 @media (max-width: 600px) {
   .qr-cards .qr-periode-sel { min-width: 160px; }
 }
+
+/* Cetak laporan qurban */
+.qr-tools label.ql-chk { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.qr-tools label.ql-chk input { width: 18px; height: 18px; margin: 0; }

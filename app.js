@@ -2455,7 +2455,7 @@
     toLoginEmail,
     get canQurban() { return isAdmin || isQurbanStaff; },
     get profile() { return mosqueProfile; },
-    showToast, rupiah, loadImageAsPngDataUrl, startPdfJob, endPdfJob, deliverPdf
+    showToast, rupiah, loadImageAsPngDataUrl, startPdfJob, endPdfJob, deliverPdf, officerName
   };
 
   async function init() {
