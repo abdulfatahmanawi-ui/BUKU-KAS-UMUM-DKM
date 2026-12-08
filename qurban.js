@@ -216,6 +216,7 @@
     $("qpForm").reset();
     $("qpId").value = "";
     if ($("qpPeriode")) $("qpPeriode").value = "";
+    if ($("qpFormTahun")) { delete $("qpFormTahun").dataset.touched; $("qpFormTahun").value = String(activeYear()); }
     $("qpHarga").value = 0;
     $("qpMasuk").value = 0;
     autoHarga = null;
@@ -241,6 +242,7 @@
     $("qpNama").value = r.nama || "";
     $("qpHewan").value = r.jenis_hewan;
     if ($("qpPeriode")) $("qpPeriode").value = r.periode ? String(r.periode) : "";
+    if ($("qpFormTahun")) $("qpFormTahun").value = String(r.tahun_hijriah || activeYear());
     $("qpHarga").value = num(r.harga);
     $("qpMasuk").value = num(r.masuk);
     $("qpFormTitle").textContent = "Edit Peserta";
@@ -254,7 +256,7 @@
     const c = ctx();
     if (!c.canQurban) return;
     const payload = {
-      tahun_hijriah: activeYear(),
+      tahun_hijriah: $("qpFormTahun") && $("qpFormTahun").value ? parseInt($("qpFormTahun").value, 10) : activeYear(),
       nama: $("qpNama").value.trim(),
       jenis_hewan: $("qpHewan").value,
       periode: $("qpPeriode") && $("qpPeriode").value ? parseInt($("qpPeriode").value, 10) : null,
@@ -274,8 +276,11 @@
       setMsg("qpMsg", /periode/i.test(error.message || "") ? `Kolom tahap belum ada. Jalankan ${SQL_PERIODE} di Supabase.` : "Gagal menyimpan: " + error.message);
       return;
     }
-    setMsg("qpMsg", rid ? "Perubahan disimpan." : "Peserta ditambahkan.", true);
+    const savedYear = payload.tahun_hijriah;
+    const pindahTahun = savedYear !== activeYear();
+    setMsg("qpMsg", (rid ? "Perubahan disimpan" : "Peserta ditambahkan") + (pindahTahun ? ` ke tahun ${savedYear} H.` : "."), true);
     resetPesertaForm();
+    if (pindahTahun) { changeYear(savedYear); return; }   // tampilkan daftar tahun yang baru diisi
     await loadPeserta(true);
   }
   async function deletePeserta(id) {
@@ -1049,10 +1054,13 @@
     const from = Math.min(now - 3, cur), to = Math.max(now + 3, cur);
     let html = "";
     for (let y = to; y >= from; y--) html += `<option value="${y}">${y} H</option>`;
-    ["qpTahun", "qnTahun", "qsTahun"].forEach((id) => {
+    ["qpTahun", "qnTahun", "qsTahun", "qpFormTahun"].forEach((id) => {
       const el = $(id);
       if (!el) return;
-      if (el.options.length !== to - from + 1 || el.options[0].value !== String(to)) el.innerHTML = html;
+      const rebuilt = el.options.length !== to - from + 1 || el.options[0].value !== String(to);
+      if (rebuilt) el.innerHTML = html;
+      // Isian tahun pada form tidak ditimpa saat pengurus sedang memilih / mengedit.
+      if (id === "qpFormTahun" && !rebuilt && el.value && ($("qpId").value || el.dataset.touched)) return;
       el.value = String(cur);
     });
   }
@@ -1169,6 +1177,7 @@
       if (s) setPeriode(s.dataset.pperiode, s.value);
     });
     $("qpHewan").addEventListener("change", suggestHarga);
+    if ($("qpFormTahun")) $("qpFormTahun").addEventListener("change", () => { $("qpFormTahun").dataset.touched = "1"; });
     if ($("qpCertTgl") && !$("qpCertTgl").value) {
       const d = new Date();
       $("qpCertTgl").value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
