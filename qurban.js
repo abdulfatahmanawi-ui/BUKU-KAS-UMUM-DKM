@@ -940,16 +940,46 @@
       }
       if (secP) {
         heading("Rekap Peserta Qurban");
-        doc.autoTable({
-          ...grid, startY: y,
-          head: [["No", "Nama", "Hewan", "Tahap", "Masuk", "Sisa"]],
-          body: P.length ? P.map((r, i) => [i + 1, r.nama, HEWAN[r.jenis_hewan] || r.jenis_hewan, r.periode ? "Tahap " + r.periode : "-", rp(r.masuk), sisaOf(r) ? rp(sisaOf(r)) : "Lunas"])
-            : [[{ content: "Belum ada peserta qurban.", colSpan: 6, styles: { halign: "center" } }]],
-          foot: P.length ? [[{ content: "Jumlah", colSpan: 4, styles: { halign: "right" } }, rp(masuk), rp(sisa)]] : undefined,
-          showFoot: "lastPage",
-          columnStyles: { 0: { cellWidth: 10, halign: "center" }, 2: { halign: "center" }, 3: { halign: "center" }, 4: { halign: "right" }, 5: { halign: "right" } }
+        // Peserta dibagi per tahap: Tahap 1, Tahap 2, lalu yang belum ditentukan.
+        const groups = [];
+        for (let t = 1; t <= MAX_PERIODE; t++) groups.push([`Tahap ${t}`, P.filter((r) => num(r.periode) === t)]);
+        groups.push(["Belum ditentukan", P.filter((r) => !num(r.periode))]);
+        const shown = groups.filter(([label, g], i) => g.length || i < MAX_PERIODE);
+        if (!P.length) {
+          doc.autoTable({
+            ...grid, startY: y,
+            head: [["No", "Nama", "Hewan", "Masuk", "Sisa"]],
+            body: [[{ content: "Belum ada peserta qurban.", colSpan: 5, styles: { halign: "center" } }]]
+          });
+          after();
+        }
+        P.length && shown.forEach(([label, g]) => {
+          if (y > ph - 50) { doc.addPage(); y = 18; }
+          const gm = g.reduce((t, r) => t + num(r.masuk), 0), gs = g.reduce((t, r) => t + sisaOf(r), 0);
+          const gSapi = g.filter((r) => r.jenis_hewan === "SAPI").length, gKam = g.length - gSapi;
+          const ket = [gSapi ? `${ekorSapi(gSapi)} sapi` : "", gKam ? `${gKam} kambing` : ""].filter(Boolean).join(" + ");
+          doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(0, 0, 0);
+          doc.text(`${label} (${g.length} peserta${ket ? " · " + ket : ""})`, margin, y);
+          y += 2.5;
+          doc.autoTable({
+            ...grid, startY: y,
+            head: [["No", "Nama", "Hewan", "Masuk", "Sisa"]],
+            body: g.length ? g.map((r, i) => [i + 1, r.nama, HEWAN[r.jenis_hewan] || r.jenis_hewan, rp(r.masuk), sisaOf(r) ? rp(sisaOf(r)) : "Lunas"])
+              : [[{ content: `Belum ada peserta ${label}.`, colSpan: 5, styles: { halign: "center", fontStyle: "italic" } }]],
+            foot: g.length ? [[{ content: `Jumlah ${label}`, colSpan: 3, styles: { halign: "right" } }, rp(gm), rp(gs)]] : undefined,
+            showFoot: "lastPage",
+            columnStyles: { 0: { cellWidth: 10, halign: "center" }, 2: { halign: "center" }, 3: { halign: "right" }, 4: { halign: "right" } }
+          });
+          y = doc.lastAutoTable.finalY + 5;
         });
-        after();
+        if (P.length) {
+          if (y > ph - 30) { doc.addPage(); y = 18; }
+          doc.autoTable({
+            ...grid, startY: y,
+            body: [[{ content: `Jumlah Keseluruhan (${P.length} peserta)`, styles: { halign: "right", fontStyle: "bold" } }, { content: rp(masuk), styles: { halign: "right", fontStyle: "bold", cellWidth: 35 } }, { content: rp(sisa), styles: { halign: "right", fontStyle: "bold", cellWidth: 35 } }]]
+          });
+          after();
+        }
       }
       if (secN) {
         heading("Rekap Penerima Daging Qurban");
