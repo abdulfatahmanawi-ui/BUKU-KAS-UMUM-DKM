@@ -198,6 +198,25 @@
   main.container > .section-nav .phbi-sub-links:not(.hidden) { animation: none; }
 }
 
+
+/* ===== Mode DESKTOP/LAPTOP FULL LAYAR: konten memenuhi lebar layar (tanpa batas lebar maksimum) ===== */
+@media (min-width: 901px) {
+  .header-inner, .container { width: calc(100% - 48px); max-width: none; }
+  .site-footer .footer-inner, .site-footer > div { max-width: none; }
+}
+@media (min-width: 1440px) {
+  .header-inner, .container { width: calc(100% - 64px); max-width: none; }
+  main.container { grid-template-columns: 272px minmax(0, 1fr); gap: 32px; }
+  .panel { padding: 28px 32px; }
+  /* foto masjid di banner ikut melebar di layar lebar */
+  .greeting-banner::before { width: min(48%, 820px); background-position: center 28%; }
+  .greeting-text { max-width: calc(100% - min(48%, 820px) - 8px); }
+  .intro-row.greeting-banner { min-height: 300px; padding: 40px 48px; }
+}
+@media (min-width: 1900px) {
+  .header-inner, .container { width: calc(100% - 96px); }
+  main.container { grid-template-columns: 288px minmax(0, 1fr); gap: 36px; }
+}
   </style>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
