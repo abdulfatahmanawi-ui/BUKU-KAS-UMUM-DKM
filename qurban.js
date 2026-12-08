@@ -52,7 +52,7 @@
       $(p + "Admin").classList.toggle("hidden", !admin);
     });
     $("qrYearBox").classList.toggle("hidden", !admin);
-    if ($("qlPanel")) $("qlPanel").classList.toggle("hidden", !admin);
+    if ($("qlRPanel")) $("qlRPanel").classList.toggle("hidden", !admin);   // panel P dan N berada di dalam area pengurus
   }
 
   /* ---------- Ringkasan (publik) ---------- */
@@ -839,16 +839,17 @@
   const loadKetua = () => { try { return localStorage.getItem(KETUA_KEY) || ""; } catch (e) { return ""; } };
   const saveKetua = (v) => { try { localStorage.setItem(KETUA_KEY, v); } catch (e) { /* abaikan */ } };
 
-  async function laporanPdf(mode) {
+  const LAPORAN = { R: "Ringkasan", P: "Peserta", N: "Penerima" };
+  async function laporanPdf(mode, key) {
+    const ql = (suffix) => $("ql" + key + suffix);
     const c = ctx();
     if (!c.canQurban || !c.client) return;
     if (!window.jspdf?.jsPDF) { toast("Komponen PDF belum termuat. Muat ulang aplikasi."); return; }
-    const secR = $("qlSecR").checked, secP = $("qlSecP").checked, secN = $("qlSecN").checked;
-    if (!secR && !secP && !secN) { setMsg("qlMsg", "Pilih minimal satu bagian laporan."); return; }
-    if (!$("qlTgl").value) { setMsg("qlMsg", "Pilih tanggal cetak terlebih dahulu."); return; }
+    const secR = key === "R", secP = key === "P", secN = key === "N";
+    if (!ql("Tgl").value) { setMsg("ql" + key + "Msg", "Pilih tanggal cetak terlebih dahulu."); return; }
     const th = activeYear();
-    setMsg("qlMsg", "Menyiapkan laporan...");
-    $("qlPdfBtn").disabled = $("qlCetakBtn").disabled = $("qlPreviewBtn").disabled = true;
+    setMsg("ql" + key + "Msg", "Menyiapkan laporan...");
+    ql("PdfBtn").disabled = ql("CetakBtn").disabled = ql("PreviewBtn").disabled = true;
     const job = c.startPdfJob ? c.startPdfJob(mode) : null;
     try {
       const [rp1, rp2] = await Promise.all([
@@ -897,7 +898,7 @@
       doc.text("LAPORAN PELAKSANAAN QURBAN", pw / 2, y, { align: "center" });
       doc.text("MASJID JAMI' AL-IKHLAS DUSUN POKEK", pw / 2, y + 5.5, { align: "center" });
       doc.setFont("helvetica", "normal"); doc.setFontSize(10);
-      doc.text(`Tahun ${th} H`, pw / 2, y + 11, { align: "center" });
+      doc.text(`Rekap ${LAPORAN[key]} · Tahun ${th} H`, pw / 2, y + 11, { align: "center" });
       y += 17;
 
       const line = { lineColor: [0, 0, 0], lineWidth: 0.2 };
@@ -913,7 +914,7 @@
       const heading = (text) => {
         if (y > ph - 40) { doc.addPage(); y = 18; }
         doc.setFont("helvetica", "bold"); doc.setFontSize(9.5); doc.setTextColor(0, 0, 0);
-        doc.text(`${String.fromCharCode(65 + letter++)}. ${text}`, margin, y);
+        doc.text(text, margin, y);
         y += 2.5;
       };
       const after = () => { y = doc.lastAutoTable.finalY + 7; };
@@ -1004,7 +1005,7 @@
       }
 
       // Titimangsa dan tanda tangan
-      const [yy, mm, dd] = $("qlTgl").value.split("-").map(Number);
+      const [yy, mm, dd] = ql("Tgl").value.split("-").map(Number);
       const tglCetak = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(yy, mm - 1, dd)));
       const desa = String(c.profile?.village || "Kawunganten").replace(/^desa\s+/i, "").trim() || "Kawunganten";
       if (y + 47 > ph - 15) { doc.addPage(); y = 18; }
@@ -1019,7 +1020,7 @@
       doc.text("Ketua Panitia", rc, ry + 5, { align: "center" });
       doc.setFont("helvetica", "normal"); doc.setFontSize(11);
       const ketuaDkm = c.officerName ? c.officerName("ketua") : "";
-      const ketuaPan = $("qlKetua").value.trim();
+      const ketuaPan = ql("Ketua").value.trim();
       if (ketuaDkm) doc.text(ketuaDkm, lc, ry + 29, { align: "center", maxWidth: 62 });
       if (ketuaPan) doc.text(ketuaPan, rc, ry + 29, { align: "center", maxWidth: 62 });
       doc.setDrawColor(0, 0, 0); doc.setLineWidth(0.25);
@@ -1033,18 +1034,18 @@
         doc.setDrawColor(0, 0, 0); doc.setLineWidth(0.15);
         doc.line(margin, ph - 9, pw - margin, ph - 9);
         doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(0, 0, 0);
-        doc.text("DKM Masjid Jami Al-Ikhlas · Laporan Qurban " + th + " H", margin, ph - 5);
+        doc.text("DKM Masjid Jami Al-Ikhlas · Laporan Qurban " + LAPORAN[key] + " " + th + " H", margin, ph - 5);
         doc.text(`Halaman ${p} dari ${pages}`, pw - margin, ph - 5, { align: "right" });
       }
-      const fileName = `Laporan-Qurban-${th}H.pdf`;
+      const fileName = `Laporan-Qurban-${LAPORAN[key]}-${th}H.pdf`;
       if (c.deliverPdf) c.deliverPdf(doc, fileName, job); else doc.save(fileName);
-      setMsg("qlMsg", "");
+      setMsg("ql" + key + "Msg", "");
     } catch (err) {
       console.error("Laporan Qurban:", err);
-      setMsg("qlMsg", "Laporan gagal dibuat: " + (err.message || err));
+      setMsg("ql" + key + "Msg", "Laporan gagal dibuat: " + (err.message || err));
     } finally {
       if (c.endPdfJob) c.endPdfJob(job);
-      $("qlPdfBtn").disabled = $("qlCetakBtn").disabled = $("qlPreviewBtn").disabled = false;
+      ql("PdfBtn").disabled = ql("CetakBtn").disabled = ql("PreviewBtn").disabled = false;
     }
   }
 
@@ -1214,17 +1215,20 @@
       }
     });
 
-    if ($("qlPanel")) {
-      $("qlKetua").value = loadKetua();
-      $("qlKetua").addEventListener("input", () => saveKetua($("qlKetua").value.trim()));
-      if (!$("qlTgl").value) {
-        const d = new Date();
-        $("qlTgl").value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      }
-      $("qlPreviewBtn").addEventListener("click", () => laporanPdf("preview"));
-      $("qlPdfBtn").addEventListener("click", () => laporanPdf("save"));
-      $("qlCetakBtn").addEventListener("click", () => laporanPdf("print"));
-    }
+    const hariIni = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+    Object.keys(LAPORAN).forEach((k) => {
+      if (!$("ql" + k + "Panel")) return;
+      $("ql" + k + "Ketua").value = loadKetua();
+      $("ql" + k + "Ketua").addEventListener("input", () => {
+        const v = $("ql" + k + "Ketua").value.trim();
+        saveKetua(v);
+        Object.keys(LAPORAN).forEach((o) => { if (o !== k && $("ql" + o + "Ketua")) $("ql" + o + "Ketua").value = $("ql" + k + "Ketua").value; });
+      });
+      if (!$("ql" + k + "Tgl").value) $("ql" + k + "Tgl").value = hariIni;
+      $("ql" + k + "PreviewBtn").addEventListener("click", () => laporanPdf("preview", k));
+      $("ql" + k + "PdfBtn").addEventListener("click", () => laporanPdf("save", k));
+      $("ql" + k + "CetakBtn").addEventListener("click", () => laporanPdf("print", k));
+    });
 
     $("qrTahun").addEventListener("change", () => {
       const y = parseInt($("qrTahun").value, 10);
