@@ -433,6 +433,7 @@
       <button type="button" class="profile-tab" data-profile-tab="profil-pengurus"><i data-lucide="users"></i> Susunan Pengurus</button>
       <button type="button" class="profile-tab" data-profile-tab="profil-kop-upz"><i data-lucide="file-text"></i> Data Kop UPZ</button>
       <button type="button" class="profile-tab" data-profile-tab="profil-kategori"><i data-lucide="tags"></i> Kelola Kategori Transaksi</button>
+      <button type="button" class="profile-tab" data-profile-tab="akun-petugas"><i data-lucide="user-cog"></i> Akun Petugas Qurban</button>
     </nav>
     <section id="profilePanel" data-profile-section="profil-masjid" class="panel admin-panel hidden">
       <div class="section-heading">
@@ -542,6 +543,21 @@
         <p id="categoryMessage" class="form-message" role="status"></p>
       </section>
 
+    <section id="qfPanel" data-profile-section="akun-petugas" class="panel admin-panel hidden">
+      <div class="upz-head"><div><p class="eyebrow green">AKSES</p><h3>Akun Petugas Qurban</h3></div></div>
+      <p class="help-text">Petugas hanya dapat mengelola menu Qurban (peserta, penerima, scan kupon). Kas, UPZ, dan profil tidak dapat diubah oleh petugas.</p>
+      <form id="qfForm" class="upz-form" autocomplete="off">
+        <label class="upz-wide">Username Petugas<input id="qfEmail" type="text" maxlength="160" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="contoh: budi.qurban" required></label>
+        <p class="help-text upz-wide">Isi nama bebas (huruf kecil, angka, titik, garis bawah, atau strip; 3-30 karakter). Boleh juga memakai alamat email lengkap.</p>
+        <label class="upz-wide">Kata Sandi (minimal 6 karakter)<input id="qfPass" type="text" minlength="6" maxlength="72" autocomplete="off" required></label>
+        <div class="form-actions upz-wide">
+          <button id="qfSaveBtn" class="btn btn-primary" type="submit">Buat Akun Petugas</button>
+          <span id="qfMsg" class="form-message" role="status"></span>
+        </div>
+      </form>
+      <div id="qfList"><p class="empty-state">Memuat daftar petugas...</p></div>
+    </section>
+
     </div>
     <div id="qurban-ringkasan" class="upz-page" data-page hidden>
     <section class="panel">
@@ -580,20 +596,6 @@
         <button id="qlCetakBtn" class="btn btn-outline" type="button">Cetak Laporan</button>
         <span id="qlMsg" class="form-message" role="status"></span>
       </div>
-    </section>
-    <section id="qfPanel" class="panel admin-panel hidden">
-      <div class="upz-head"><div><p class="eyebrow green">AKSES</p><h3>Akun Petugas Qurban</h3></div></div>
-      <p class="help-text">Petugas hanya dapat mengelola menu Qurban (peserta, penerima, scan kupon). Kas, UPZ, dan profil tidak dapat diubah oleh petugas.</p>
-      <form id="qfForm" class="upz-form" autocomplete="off">
-        <label class="upz-wide">Username Petugas<input id="qfEmail" type="text" maxlength="160" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="contoh: budi.qurban" required></label>
-        <p class="help-text upz-wide">Isi nama bebas (huruf kecil, angka, titik, garis bawah, atau strip; 3-30 karakter). Boleh juga memakai alamat email lengkap.</p>
-        <label class="upz-wide">Kata Sandi (minimal 6 karakter)<input id="qfPass" type="text" minlength="6" maxlength="72" autocomplete="off" required></label>
-        <div class="form-actions upz-wide">
-          <button id="qfSaveBtn" class="btn btn-primary" type="submit">Buat Akun Petugas</button>
-          <span id="qfMsg" class="form-message" role="status"></span>
-        </div>
-      </form>
-      <div id="qfList"><p class="empty-state">Memuat daftar petugas...</p></div>
     </section>
     </div>
 

@@ -53,7 +53,6 @@
     });
     $("qrYearBox").classList.toggle("hidden", !admin);
     if ($("qlPanel")) $("qlPanel").classList.toggle("hidden", !admin);
-    $("qfPanel").classList.toggle("hidden", !ctx().isAdmin); // hanya admin kas
   }
 
   /* ---------- Ringkasan (publik) ---------- */
@@ -1117,7 +1116,8 @@
     applyVisibility();
     fillYearSelects();
     const p = page();
-    if (p === "qurban-ringkasan") { loadSummary(); loadStaff(); }
+    if (p === "qurban-ringkasan") loadSummary();
+    else if (p === "profil") loadStaff();   // Akun Petugas Qurban kini di menu Profil
     else if (p === "qurban-peserta") loadPeserta(force);
     else if (p === "qurban-penerima" || p === "qurban-scan") loadPenerima(force);
     if (p !== "qurban-scan") stopScan();
