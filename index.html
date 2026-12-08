@@ -608,14 +608,14 @@
       <p class="help-text">Hanya nama peserta yang ditampilkan. Data lain hanya dapat dilihat oleh pengurus.</p>
     </section>
     <div id="qpAdmin" class="hidden">
-      <section class="panel qr-year-panel"><div class="qr-tools"><label>Tahun Periode (Hijriah)<select id="qpTahun"></select></label><p class="help-text qr-grow">Pilih tahun untuk melihat atau menambah data periode lain. Data tiap tahun terpisah.</p></div></section>
+      <section class="panel qr-year-panel"><div class="qr-tools"><label>Tahun Terpilih (Hijriah)<select id="qpTahun"></select></label><p class="help-text qr-grow">Pilih tahun untuk melihat atau menambah data tahun lain. Peserta pada tiap tahun dibagi menjadi Tahap 1 dan Tahap 2. Data tiap tahun terpisah.</p></div></section>
       <section class="panel admin-panel">
         <div class="upz-head"><div><p class="eyebrow green">INPUT DATA</p><h3 id="qpFormTitle">Tambah Peserta</h3></div></div>
         <form id="qpForm" class="upz-form">
           <input type="hidden" id="qpId">
           <label class="upz-wide">Nama Peserta<input id="qpNama" type="text" maxlength="160" required></label>
           <label>Jenis Hewan<select id="qpHewan"><option value="SAPI">Sapi</option><option value="KAMBING">Kambing</option></select></label>
-          <label>Periode Penyembelihan<select id="qpPeriode"></select></label>
+          <label>Tahap Penyembelihan<select id="qpPeriode"></select></label>
           <label>Biaya (Rp)<input id="qpHarga" type="number" min="0" step="1" value="0"></label>
           <label>Masuk (Rp)<input id="qpMasuk" type="number" min="0" step="1" value="0"></label>
           <label>Sisa<input id="qpSisa" type="text" readonly></label>
@@ -629,7 +629,7 @@
       </section>
       <section class="panel">
         <div class="upz-head"><div><p class="eyebrow green">DAFTAR PESERTA</p><h3 id="qpListTitle">Peserta Qurban</h3></div></div>
-        <div class="qr-tools"><label class="qr-grow">Cari nama<input id="qpSearch" type="search" placeholder="Ketik nama peserta"></label><label>Periode<select id="qpFilterPeriode"></select></label><label>Tanggal Sertifikat<input id="qpCertTgl" type="date"></label><button id="qpCertAllBtn" class="btn btn-outline" type="button" disabled>Unduh Semua Sertifikat</button></div>
+        <div class="qr-tools"><label class="qr-grow">Cari nama<input id="qpSearch" type="search" placeholder="Ketik nama peserta"></label><label>Tahap<select id="qpFilterPeriode"></select></label><label>Tanggal Sertifikat<input id="qpCertTgl" type="date"></label><button id="qpCertAllBtn" class="btn btn-outline" type="button" disabled>Unduh Semua Sertifikat</button></div>
         <p id="qpSummary" class="qr-line"></p>
         <p id="qpPeriodeInfo" class="qr-line"></p>
         <div id="qpList"><p class="empty-state">Memuat data...</p></div>
@@ -1045,7 +1045,7 @@
   <script src="share-jadwal-bulanan.js?v=bulanan-20261206a"></script>
   <script src="app.js?v=sesi-20261208a"></script>
   <script src="upz.js?v=upz-20261130d"></script>
-  <script src="qurban.js?v=qurban-20261208b"></script>
+  <script src="qurban.js?v=qurban-20261208c"></script>
   <script src="tampilan-baru.js?v=ui-20261201b"></script>
   <script src="tv-mode.js?v=tv-20261205a"></script>
   <script src="login-baru.js?v=login-20261206a"></script>

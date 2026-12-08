@@ -155,24 +155,24 @@
       const s = sisaOf(r);
       return `<tr><td>${i + 1}</td><td>${esc(r.nama)}</td>
         <td data-label="Jenis Hewan">${HEWAN[r.jenis_hewan] || esc(r.jenis_hewan)}</td>
-        <td data-label="Periode"><select class="qr-periode-sel" data-pperiode="${r.id}" aria-label="Periode ${esc(r.nama)}">${periodeOptions(r.periode)}</select></td>
+        <td data-label="Tahap"><select class="qr-periode-sel" data-pperiode="${r.id}" aria-label="Tahap ${esc(r.nama)}">${periodeOptions(r.periode)}</select></td>
         <td class="qr-num" data-label="Masuk">${rp(r.masuk)}</td>
         <td class="qr-num ${s ? "qr-due" : "qr-ok"}" data-label="Sisa">${s ? rp(s) : "Lunas"}</td>
         <td><div class="qr-act"><button class="btn btn-primary" type="button" data-pcert="${r.id}">Sertifikat</button><button class="btn btn-outline" type="button" data-pedit="${r.id}">Edit</button><button class="btn btn-muted" type="button" data-pdel="${r.id}">Hapus</button></div></td></tr>`;
     }).join("");
-    $("qpList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table qr-cards"><thead><tr><th>No</th><th>Nama</th><th>Jenis Hewan</th><th>Periode</th><th class="qr-num">Masuk</th><th class="qr-num">Sisa</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
+    $("qpList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table qr-cards"><thead><tr><th>No</th><th>Nama</th><th>Jenis Hewan</th><th>Tahap</th><th class="qr-num">Masuk</th><th class="qr-num">Sisa</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
   }
   function periodeOptions(sel) {
     let h = `<option value=""${sel ? "" : " selected"}>Belum ditentukan</option>`;
-    for (let p = 1; p <= MAX_PERIODE; p++) h += `<option value="${p}"${num(sel) === p ? " selected" : ""}>Periode ${p}</option>`;
+    for (let p = 1; p <= MAX_PERIODE; p++) h += `<option value="${p}"${num(sel) === p ? " selected" : ""}>Tahap ${p}</option>`;
     return h;
   }
   function fillPeriodeControls() {
     if ($("qpPeriode") && !$("qpPeriode").options.length) $("qpPeriode").innerHTML = periodeOptions(null);
     const f = $("qpFilterPeriode");
     if (f && !f.options.length) {
-      let h = '<option value="all">Semua periode</option>';
-      for (let p = 1; p <= MAX_PERIODE; p++) h += `<option value="${p}">Periode ${p}</option>`;
+      let h = '<option value="all">Semua tahap</option>';
+      for (let p = 1; p <= MAX_PERIODE; p++) h += `<option value="${p}">Tahap ${p}</option>`;
       h += '<option value="none">Belum ditentukan</option>';
       f.innerHTML = h;
     }
@@ -187,8 +187,8 @@
       const kam = g.length - sapi;
       const masuk = g.reduce((t, r) => t + num(r.masuk), 0);
       const hewan = [sapi ? `${ekorSapi(sapi)} sapi` : "", kam ? `${kam} kambing` : ""].filter(Boolean).join(" + ") || "0 hewan";
-      parts.push(`Periode ${p}: ${g.length} peserta (${hewan}) · Masuk ${rp(masuk)}`);
-      if (sapi > PER_SAPI) warn.push(`Periode ${p} berisi ${sapi} peserta sapi, melebihi ${PER_SAPI} orang per ekor.`);
+      parts.push(`Tahap ${p}: ${g.length} peserta (${hewan}) · Masuk ${rp(masuk)}`);
+      if (sapi > PER_SAPI) warn.push(`Tahap ${p} berisi ${sapi} peserta sapi, melebihi ${PER_SAPI} orang per ekor.`);
     }
     const belum = peserta.filter((r) => !num(r.periode)).length;
     if (belum) parts.push(`Belum ditentukan: ${belum} peserta`);
@@ -200,13 +200,13 @@
     const val = value ? parseInt(value, 10) : null;
     const { error } = await ctx().client.from("qurban_peserta").update({ periode: val }).eq("id", id);
     if (error) {
-      toast(error.message && /periode/i.test(error.message) ? `Kolom periode belum ada. Jalankan ${SQL_PERIODE} di Supabase.` : "Gagal mengubah periode: " + error.message);
+      toast(error.message && /periode/i.test(error.message) ? `Kolom tahap belum ada. Jalankan ${SQL_PERIODE} di Supabase.` : "Gagal mengubah tahap: " + error.message);
       renderPeserta();
       return;
     }
     r.periode = val;
     renderPeserta();
-    toast(val ? `${r.nama} dipindah ke Periode ${val}.` : `${r.nama}: periode dikosongkan.`);
+    toast(val ? `${r.nama} dipindah ke Tahap ${val}.` : `${r.nama}: tahap dikosongkan.`);
   }
   function updateSisa() {
     const s = Math.max(0, num($("qpHarga").value) - num($("qpMasuk").value));
@@ -271,7 +271,7 @@
     $("qpSaveBtn").disabled = false;
     if (error) {
       console.error(error);
-      setMsg("qpMsg", /periode/i.test(error.message || "") ? `Kolom periode belum ada. Jalankan ${SQL_PERIODE} di Supabase.` : "Gagal menyimpan: " + error.message);
+      setMsg("qpMsg", /periode/i.test(error.message || "") ? `Kolom tahap belum ada. Jalankan ${SQL_PERIODE} di Supabase.` : "Gagal menyimpan: " + error.message);
       return;
     }
     setMsg("qpMsg", rid ? "Perubahan disimpan." : "Peserta ditambahkan.", true);
@@ -942,8 +942,8 @@
         heading("Rekap Peserta Qurban");
         doc.autoTable({
           ...grid, startY: y,
-          head: [["No", "Nama", "Hewan", "Periode", "Masuk", "Sisa"]],
-          body: P.length ? P.map((r, i) => [i + 1, r.nama, HEWAN[r.jenis_hewan] || r.jenis_hewan, r.periode ? "Periode " + r.periode : "-", rp(r.masuk), sisaOf(r) ? rp(sisaOf(r)) : "Lunas"])
+          head: [["No", "Nama", "Hewan", "Tahap", "Masuk", "Sisa"]],
+          body: P.length ? P.map((r, i) => [i + 1, r.nama, HEWAN[r.jenis_hewan] || r.jenis_hewan, r.periode ? "Tahap " + r.periode : "-", rp(r.masuk), sisaOf(r) ? rp(sisaOf(r)) : "Lunas"])
             : [[{ content: "Belum ada peserta qurban.", colSpan: 6, styles: { halign: "center" } }]],
           foot: P.length ? [[{ content: "Jumlah", colSpan: 4, styles: { halign: "right" } }, rp(masuk), rp(sisa)]] : undefined,
           showFoot: "lastPage",
