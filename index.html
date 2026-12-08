@@ -592,7 +592,8 @@
         <label class="ql-chk"><input id="qlSecN" type="checkbox" checked> Rekap Penerima</label>
       </div>
       <div class="report-actions">
-        <button id="qlPdfBtn" class="btn btn-primary" type="button">Unduh Laporan (PDF)</button>
+        <button id="qlPreviewBtn" class="btn btn-outline" type="button">Pratinjau Laporan</button>
+          <button id="qlPdfBtn" class="btn btn-primary" type="button">Unduh Laporan (PDF)</button>
         <button id="qlCetakBtn" class="btn btn-outline" type="button">Cetak Laporan</button>
         <span id="qlMsg" class="form-message" role="status"></span>
       </div>
@@ -756,7 +757,8 @@
           <div><p class="eyebrow green">DAFTAR MUZAKI</p><h3 id="upzListTitle">Perhimpunan Tahun</h3></div>
           <div class="report-actions">
             <label class="print-date-field" for="upzTglLaporan">Tanggal laporan<input id="upzTglLaporan" type="date"></label>
-            <button id="upzPrintBtn" class="btn btn-primary" type="button">Unduh Form A (PDF)</button>
+            <button id="upzPreviewBtn" class="btn btn-outline" type="button">Pratinjau Form A</button>
+          <button id="upzPrintBtn" class="btn btn-primary" type="button">Unduh Form A (PDF)</button>
             <button id="upzCetakBtn" class="btn btn-primary" type="button">Cetak Form A</button>
             <button id="upzPrintBlankBtn" class="btn btn-outline" type="button">Unduh Form Kosong</button>
             <button id="upzCetakBlankBtn" class="btn btn-outline" type="button">Cetak Form Kosong</button>
@@ -808,7 +810,8 @@
           <div><p class="eyebrow green">DAFTAR MUSTAHIK</p><h3 id="distListTitle">Pendistribusian Tahun</h3></div>
           <div class="report-actions">
             <label class="print-date-field" for="distTglLaporan">Tanggal laporan<input id="distTglLaporan" type="date"></label>
-            <button id="distPrintBtn" class="btn btn-primary" type="button">Unduh Form B (PDF)</button>
+            <button id="distPreviewBtn" class="btn btn-outline" type="button">Pratinjau Form B</button>
+          <button id="distPrintBtn" class="btn btn-primary" type="button">Unduh Form B (PDF)</button>
             <button id="distCetakBtn" class="btn btn-primary" type="button">Cetak Form B</button>
             <button id="distPrintBlankBtn" class="btn btn-outline" type="button">Unduh Form Kosong</button>
             <button id="distCetakBlankBtn" class="btn btn-outline" type="button">Cetak Form Kosong</button>
@@ -827,6 +830,7 @@
         <div><p class="eyebrow green">FORM C DKM/RT/RW</p><h3 id="lapTitle">Laporan Tahun</h3></div>
         <div id="lapTools" class="upz-lap-actions hidden">
           <label class="upz-lap-date" for="lapTglLaporan">Tanggal laporan<input id="lapTglLaporan" type="date"></label>
+          <button id="lapPreviewBtn" class="btn btn-outline" type="button">Pratinjau Form C</button>
           <button id="lapPrintBtn" class="btn btn-primary" type="button">Unduh Form C (PDF)</button>
           <button id="lapCetakBtn" class="btn btn-primary" type="button">Cetak Form C</button>
           <button id="lapPrintBlankBtn" class="btn btn-outline" type="button">Unduh Form Kosong</button>
@@ -925,6 +929,7 @@
               <option value="pisah">Pemasukan dan Pengeluaran terpisah</option>
             </select>
           </label>
+          <button id="exportPreviewBtn" class="btn btn-outline" type="button">Pratinjau Laporan</button>
           <button id="exportPdfBtn" class="btn btn-outline" type="button">Unduh PDF per Kas</button>
           <button id="exportPrintBtn" class="btn btn-primary" type="button">Cetak Laporan</button>
         </div>

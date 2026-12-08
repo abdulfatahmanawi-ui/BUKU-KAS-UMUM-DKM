@@ -489,6 +489,7 @@
       el("Form").addEventListener("submit", save);
       el("CancelBtn").addEventListener("click", resetForm);
       el("Search").addEventListener("input", render);
+      if (el("PreviewBtn")) el("PreviewBtn").addEventListener("click", () => printForm(false, "preview"));
       el("PrintBtn").addEventListener("click", () => printForm(false, "save"));
       el("PrintBlankBtn").addEventListener("click", () => printForm(true, "save"));
       el("CetakBtn").addEventListener("click", () => printForm(false, "print"));
@@ -746,6 +747,7 @@
     }
 
     function bind() {
+      if ($("lapPreviewBtn")) $("lapPreviewBtn").addEventListener("click", () => printForm(false, "preview"));
       $("lapPrintBtn").addEventListener("click", () => printForm(false, "save"));
       $("lapPrintBlankBtn").addEventListener("click", () => printForm(true, "save"));
       $("lapCetakBtn").addEventListener("click", () => printForm(false, "print"));

@@ -843,7 +843,7 @@
     if (!$("qlTgl").value) { setMsg("qlMsg", "Pilih tanggal cetak terlebih dahulu."); return; }
     const th = activeYear();
     setMsg("qlMsg", "Menyiapkan laporan...");
-    $("qlPdfBtn").disabled = $("qlCetakBtn").disabled = true;
+    $("qlPdfBtn").disabled = $("qlCetakBtn").disabled = $("qlPreviewBtn").disabled = true;
     const job = c.startPdfJob ? c.startPdfJob(mode) : null;
     try {
       const [rp1, rp2] = await Promise.all([
@@ -1009,7 +1009,7 @@
       setMsg("qlMsg", "Laporan gagal dibuat: " + (err.message || err));
     } finally {
       if (c.endPdfJob) c.endPdfJob(job);
-      $("qlPdfBtn").disabled = $("qlCetakBtn").disabled = false;
+      $("qlPdfBtn").disabled = $("qlCetakBtn").disabled = $("qlPreviewBtn").disabled = false;
     }
   }
 
@@ -1182,6 +1182,7 @@
         const d = new Date();
         $("qlTgl").value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       }
+      $("qlPreviewBtn").addEventListener("click", () => laporanPdf("preview"));
       $("qlPdfBtn").addEventListener("click", () => laporanPdf("save"));
       $("qlCetakBtn").addEventListener("click", () => laporanPdf("print"));
     }

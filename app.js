@@ -1253,7 +1253,7 @@
   // Mode "print": PDF dibuka di tab baru dan dialog cetak muncul otomatis.
   // Tab dibuka saat tombol diklik (sebelum PDF selesai dibuat) agar tidak diblokir browser.
   function startPdfJob(mode) {
-    const job = { mode: mode === "print" ? "print" : "save", win: null, sent: false };
+    const job = { mode: mode === "print" ? "print" : mode === "preview" ? "preview" : "save", win: null, sent: false };
     if (job.mode === "print") {
       try {
         job.win = window.open("", "_blank");
@@ -1266,6 +1266,7 @@
     if (job && job.win && !job.sent) { try { job.win.close(); } catch (err) { /* abaikan */ } }
   }
   function deliverPdf(doc, filename, job) {
+    if (job && job.mode === "preview") { showPdfPreview(doc, filename); return; }
     if (!job || job.mode !== "print") { doc.save(filename); return; }
     job.sent = true;
     try { doc.setProperties({ title: filename.replace(/\.pdf$/i, "") }); } catch (err) { /* abaikan */ }
@@ -1288,6 +1289,106 @@
     frame.src = url;
     document.body.appendChild(frame);
     setTimeout(() => { frame.remove(); URL.revokeObjectURL(url); }, keepMs);
+  }
+
+  // ===== Pratinjau PDF =====
+  // Mode "preview": PDF ditampilkan dalam jendela pratinjau (per halaman) dengan tombol Unduh, Cetak, dan Tutup.
+  const PDFJS_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+  const PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  function ensurePdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      const s = document.createElement("script");
+      s.src = PDFJS_URL;
+      s.onload = () => {
+        if (!window.pdfjsLib) { resolve(false); return; }
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+        resolve(true);
+      };
+      s.onerror = () => { s.remove(); resolve(false); };
+      document.head.appendChild(s);
+    });
+  }
+  function ensurePreviewStyle() {
+    if (document.getElementById("pdfPreviewStyle")) return;
+    const st = document.createElement("style");
+    st.id = "pdfPreviewStyle";
+    st.textContent = `
+      .pv-overlay{position:fixed;inset:0;z-index:9999;background:rgba(10,24,18,.72);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+      .pv-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;background:#fff;border-bottom:1px solid #d5e0d8}
+      .pv-bar b{flex:1 1 160px;font-size:14px;color:#16231c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .pv-bar .btn{min-height:0;padding:8px 14px;font-size:13px}
+      .pv-body{flex:1;overflow:auto;padding:14px 12px;-webkit-overflow-scrolling:touch}
+      .pv-body canvas{display:block;margin:0 auto 14px;background:#fff;box-shadow:0 3px 16px rgba(0,0,0,.3)}
+      .pv-body iframe{display:block;width:100%;height:100%;min-height:70vh;border:0;background:#fff}
+      .pv-msg{color:#fff;text-align:center;padding:24px;font-size:14px}`;
+    document.head.appendChild(st);
+  }
+  async function showPdfPreview(doc, filename) {
+    ensurePreviewStyle();
+    const old = document.getElementById("pdfPreviewModal");
+    if (old) old.remove();
+    const wrap = document.createElement("div");
+    wrap.id = "pdfPreviewModal";
+    wrap.className = "pv-overlay";
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-modal", "true");
+    wrap.setAttribute("aria-label", "Pratinjau dokumen");
+    const title = document.createElement("b");
+    title.textContent = "Pratinjau · " + filename.replace(/\.pdf$/i, "");
+    const bar = document.createElement("div");
+    bar.className = "pv-bar";
+    const mk = (text, cls, fn) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn " + cls; b.textContent = text;
+      b.addEventListener("click", fn);
+      return b;
+    };
+    const body = document.createElement("div");
+    body.className = "pv-body";
+    body.innerHTML = '<p class="pv-msg">Menyiapkan pratinjau...</p>';
+    let blobUrl = null;
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    function close() {
+      document.removeEventListener("keydown", onKey);
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+      wrap.remove();
+    }
+    bar.append(
+      title,
+      mk("Unduh PDF", "btn-primary", () => doc.save(filename)),
+      mk("Cetak", "btn-primary", () => deliverPdf(doc, filename, startPdfJob("print"))),
+      mk("Tutup", "btn-outline", close)
+    );
+    wrap.append(bar, body);
+    document.body.appendChild(wrap);
+    document.addEventListener("keydown", onKey);
+    try {
+      if (!(await ensurePdfJs())) throw new Error("pdfjs");
+      const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(doc.output("arraybuffer")) }).promise;
+      body.innerHTML = "";
+      const width = Math.min(900, Math.max(260, body.clientWidth - 24));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const base = page.getViewport({ scale: 1 });
+        const vp = page.getViewport({ scale: (width / base.width) * dpr });
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+        canvas.style.width = width + "px";
+        canvas.style.height = Math.floor(vp.height / dpr) + "px";
+        body.appendChild(canvas);
+        await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+      }
+    } catch (err) {
+      // Cadangan: tampilkan PDF langsung lewat frame (komponen pratinjau gagal dimuat).
+      blobUrl = URL.createObjectURL(doc.output("blob"));
+      body.innerHTML = "";
+      const frame = document.createElement("iframe");
+      frame.src = blobUrl;
+      frame.title = "Pratinjau dokumen";
+      body.appendChild(frame);
+    }
   }
 
   async function printReceipt(id, mode) {
@@ -2434,6 +2535,7 @@
     $("searchInput").addEventListener("input", renderTable);
     $("exportPdfBtn").addEventListener("click", () => exportPdf("save"));
     $("exportPrintBtn").addEventListener("click", () => exportPdf("print"));
+    $("exportPreviewBtn").addEventListener("click", () => exportPdf("preview"));
 
     $("transactionTableBody").addEventListener("click", (event) => {
       const editButton = event.target.closest("[data-edit]");
