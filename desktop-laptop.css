@@ -1,0 +1,43 @@
+/* ===== Perbaikan tampilan LAPTOP & DESKTOP (layar >= 901px) =====
+   Dimuat paling akhir. Tampilan HP/tablet (<= 900px) tidak berubah. */
+@media (min-width: 901px) {
+  /* Sidebar: lebar tetap mengikuti kolom grid (sebelumnya melebar saat submenu terbuka) */
+  main.container > .section-nav { width: 100%; max-width: none; box-sizing: border-box; min-width: 0; align-self: start; }
+  .section-nav .phbi-sub-links a { min-height: 38px; padding: 8px 10px; font-size: 13px; line-height: 1.25; }
+  .main-content { min-width: 0; }
+
+  /* Footer selalu di dasar layar saat konten pendek (tidak melayang di tengah) */
+  body { min-height: 100vh; display: flex; flex-direction: column; }
+  body > main.container { flex: 1 0 auto; align-content: start; }
+
+  /* Header: alamat satu baris + lebih ringkas agar tidak memakan layar (header menempel saat scroll) */
+  .site-header { --hdr-pad: 12px; padding-bottom: 12px; }
+  .site-header .header-inner { min-height: 0; }
+  .subtitle .addr-l1, .subtitle .addr-l2 { display: inline; }
+  .subtitle .addr-l1::after { content: " · "; }
+  .site-header .subtitle { max-width: none; }
+  .site-header .brand h1 { margin-bottom: 4px; }
+
+  /* Qurban: 6 kartu ringkasan = 3 x 2 (sebelumnya 4 + 2, menyisakan ruang kosong) */
+  #qurban-ringkasan .upz-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Laptop (901-1439px) */
+@media (min-width: 901px) and (max-width: 1439px) {
+  main.container { grid-template-columns: 224px minmax(0, 1fr); }
+  .intro-row.greeting-banner { min-height: 236px; padding: 26px 32px; gap: 12px; }
+  .greeting-banner h2 { font-size: clamp(22px, 2.2vw, 28px); }
+  .hero-total { padding: 20px 24px; margin-bottom: 14px; }
+  .hero-total .hero-value { font-size: clamp(28px, 3.2vw, 38px); }
+}
+/* Laptop layar pendek (tinggi <= 800px) */
+@media (min-width: 901px) and (max-width: 1439px) and (max-height: 800px) {
+  .intro-row.greeting-banner { min-height: 210px; padding: 22px 30px; }
+  .site-header { --hdr-pad: 10px; padding-bottom: 10px; }
+  .site-header .eyebrow { margin-bottom: 0; }
+}
+/* Desktop / monitor besar (>= 1440px) */
+@media (min-width: 1440px) {
+  .intro-row.greeting-banner { min-height: 280px; }
+  main.container { grid-template-columns: 256px minmax(0, 1fr); }
+}
