@@ -1,22 +1,8 @@
-PAKET SAPAAN DASHBOARD + FOTO MASJID
-
-ISI
-1. index.html                     (timpa)
-2. app.js                         (timpa)
-3. sapaan-dashboard.css           (file baru)
-4. banner-masjid.jpg              (file baru, foto bawaan banner)
-5. supabase-migration-banner.sql  (dijalankan di Supabase, bukan diunggah ke GitHub)
-
-CARA PASANG
-1. Cadangkan website aktif terlebih dahulu.
-2. Supabase > SQL Editor > New Query > tempel isi supabase-migration-banner.sql > Run (sekali saja).
-   Hanya menambah 2 kolom kosong; transaksi dan akun admin tidak berubah.
-3. Unggah index.html, app.js, sapaan-dashboard.css, dan banner-masjid.jpg
-   ke folder yang sama dengan style.css.
-4. Refresh keras (Ctrl+F5). Foto masjid langsung tampil di sapaan Dashboard.
-
-GANTI FOTO (opsional)
-Login pengurus > Profil > Pengaturan Profil Masjid > "Foto masjid untuk banner Dashboard"
-> pilih foto > Simpan. Centang "Hapus foto banner" untuk kembali ke foto bawaan.
-
-Membatalkan: kembalikan index.html dan app.js lama, hapus sapaan-dashboard.css dan banner-masjid.jpg.
+LAPORAN QURBAN - FILE YANG DIGANTI
+Ganti 5 file berikut di folder utama repo (timpa file lama), lalu muat ulang aplikasi (Ctrl+F5):
+1. index.html  - panel "Cetak Laporan Qurban" di halaman Ringkasan Qurban
+2. qurban.js   - pembuat PDF laporan
+3. app.js      - menambahkan officerName ke KAS_CTX (nama Ketua DKM)
+4. qurban.css  - gaya kotak centang
+5. kop.jpeg    - kop surat tanpa garis di bagian atas (berlaku juga untuk laporan kas)
+Tidak ada SQL baru.
