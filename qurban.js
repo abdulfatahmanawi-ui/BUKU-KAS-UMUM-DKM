@@ -849,7 +849,7 @@
     if (!ql("Tgl").value) { setMsg("ql" + key + "Msg", "Pilih tanggal cetak terlebih dahulu."); return; }
     const th = activeYear();
     setMsg("ql" + key + "Msg", "Menyiapkan laporan...");
-    ql("PdfBtn").disabled = ql("CetakBtn").disabled = ql("PreviewBtn").disabled = true;
+    [ql("PdfBtn"), ql("CetakBtn"), ql("PreviewBtn")].forEach((b) => { if (b) b.disabled = true; });
     const job = c.startPdfJob ? c.startPdfJob(mode) : null;
     try {
       const [rp1, rp2] = await Promise.all([
@@ -1045,7 +1045,7 @@
       setMsg("ql" + key + "Msg", "Laporan gagal dibuat: " + (err.message || err));
     } finally {
       if (c.endPdfJob) c.endPdfJob(job);
-      ql("PdfBtn").disabled = ql("CetakBtn").disabled = ql("PreviewBtn").disabled = false;
+      [ql("PdfBtn"), ql("CetakBtn"), ql("PreviewBtn")].forEach((b) => { if (b) b.disabled = false; });
     }
   }
 
@@ -1226,8 +1226,8 @@
       });
       if (!$("ql" + k + "Tgl").value) $("ql" + k + "Tgl").value = hariIni;
       $("ql" + k + "PreviewBtn").addEventListener("click", () => laporanPdf("preview", k));
-      $("ql" + k + "PdfBtn").addEventListener("click", () => laporanPdf("save", k));
-      $("ql" + k + "CetakBtn").addEventListener("click", () => laporanPdf("print", k));
+      $("ql" + k + "PdfBtn")?.addEventListener("click", () => laporanPdf("save", k));
+      $("ql" + k + "CetakBtn")?.addEventListener("click", () => laporanPdf("print", k));
     });
 
     $("qrTahun").addEventListener("change", () => {

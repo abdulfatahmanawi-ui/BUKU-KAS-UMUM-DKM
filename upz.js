@@ -490,9 +490,9 @@
       el("CancelBtn").addEventListener("click", resetForm);
       el("Search").addEventListener("input", render);
       if (el("PreviewBtn")) el("PreviewBtn").addEventListener("click", () => printForm(false, "preview"));
-      el("PrintBtn").addEventListener("click", () => printForm(false, "save"));
+      el("PrintBtn")?.addEventListener("click", () => printForm(false, "save"));
       el("PrintBlankBtn").addEventListener("click", () => printForm(true, "save"));
-      el("CetakBtn").addEventListener("click", () => printForm(false, "print"));
+      el("CetakBtn")?.addEventListener("click", () => printForm(false, "print"));
       el("CetakBlankBtn").addEventListener("click", () => printForm(true, "print"));
       moneyIds.forEach((i) => $(i).addEventListener("input", updateJumlah));
       el("List").addEventListener("click", (e) => {
@@ -748,9 +748,9 @@
 
     function bind() {
       if ($("lapPreviewBtn")) $("lapPreviewBtn").addEventListener("click", () => printForm(false, "preview"));
-      $("lapPrintBtn").addEventListener("click", () => printForm(false, "save"));
+      $("lapPrintBtn")?.addEventListener("click", () => printForm(false, "save"));
       $("lapPrintBlankBtn").addEventListener("click", () => printForm(true, "save"));
-      $("lapCetakBtn").addEventListener("click", () => printForm(false, "print"));
+      $("lapCetakBtn")?.addEventListener("click", () => printForm(false, "print"));
       $("lapCetakBlankBtn").addEventListener("click", () => printForm(true, "print"));
       $("lapTglLaporan").value = todayJakarta();
       document.addEventListener("kas:auth", () => { report = null; load(); });
