@@ -435,6 +435,83 @@
     resetPenerimaForm();
     await loadPenerima(true);
   }
+  /* ---------- Import Excel penerima ---------- */
+  const XLSX_URLS = ["https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js", "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"];
+  async function ensureXlsx() {
+    if (window.XLSX) return true;
+    for (const src of XLSX_URLS) { if (await loadScript(src) && window.XLSX) return true; }
+    return false;
+  }
+  function normKelompok(v) {
+    const t = String(v || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!t) return "";
+    if (t.startsWith("PESERTA")) return "PESERTA";
+    if (t.startsWith("PANITIA")) return "PANITIA";
+    const m = /(013|014|015|016)/.exec(t);
+    if (m) return "RT" + m[1];
+    if (t.startsWith("WARGA")) return "WARGA";
+    return "";
+  }
+  async function downloadTemplatePenerima() {
+    if (!(await ensureXlsx())) { toast("Komponen Excel gagal dimuat. Periksa koneksi internet."); return; }
+    const ws = XLSX.utils.aoa_to_sheet([
+      ["Nama", "Kelompok", "Jumlah Paket"],
+      ["Contoh Nama Penerima", "Warga RT 013", 1],
+      ["Contoh Peserta", "Peserta", 2]
+    ]);
+    ws["!cols"] = [{ wch: 34 }, { wch: 18 }, { wch: 14 }];
+    const ws2 = XLSX.utils.aoa_to_sheet([["Isi kolom Kelompok dengan salah satu:"], ["Peserta"], ["Panitia"], ["Warga RT 013"], ["Warga RT 014"], ["Warga RT 015"], ["Warga RT 016"]]);
+    ws2["!cols"] = [{ wch: 40 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Penerima");
+    XLSX.utils.book_append_sheet(wb, ws2, "Petunjuk");
+    XLSX.writeFile(wb, "Template-Penerima-Qurban.xlsx");
+  }
+  async function importPenerima(file) {
+    const c = ctx();
+    if (!file || !c.canQurban) return;
+    setMsg("qnImportMsg", "Membaca file...");
+    try {
+      if (!(await ensureXlsx())) { setMsg("qnImportMsg", "Komponen Excel gagal dimuat. Periksa koneksi internet lalu coba lagi."); return; }
+      const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "", raw: false });
+      if (!rows.length) { setMsg("qnImportMsg", "File kosong."); return; }
+      const key = (x) => String(x || "").toLowerCase().replace(/[^a-z]/g, "");
+      const hdr = rows[0].map(key);
+      const iNama = hdr.findIndex((h) => h === "nama" || h === "namapenerima");
+      const iKel = hdr.findIndex((h) => h.startsWith("kelompok"));
+      const iPkt = hdr.findIndex((h) => h.startsWith("jumlah") || h === "paket");
+      if (iNama < 0 || iKel < 0) { setMsg("qnImportMsg", "Judul kolom tidak sesuai. Gunakan kolom: Nama, Kelompok, Jumlah Paket (lihat Template Excel)."); return; }
+      const existing = new Set(penerima.map((r) => (r.nama || "").trim().toLowerCase() + "|" + r.kelompok));
+      const toAdd = [], bad = [];
+      let dup = 0;
+      rows.slice(1).forEach((r, i) => {
+        const nama = String(r[iNama] || "").trim();
+        if (!nama && !String(r[iKel] || "").trim()) return; // baris kosong
+        const kel = normKelompok(r[iKel]);
+        if (!nama || !kel) { bad.push(i + 2); return; }
+        const k = nama.toLowerCase() + "|" + kel;
+        if (existing.has(k)) { dup++; return; }
+        existing.add(k);
+        toAdd.push({ tahun_hijriah: activeYear(), nama: nama.slice(0, 160), kelompok: kel, jumlah_paket: Math.max(1, parseInt(iPkt >= 0 ? r[iPkt] : 1, 10) || 1) });
+      });
+      if (!toAdd.length) { setMsg("qnImportMsg", `Tidak ada data baru untuk diimpor.${dup ? " " + dup + " baris sudah ada." : ""}${bad.length ? " Baris bermasalah: " + bad.slice(0, 10).join(", ") + "." : ""}`); return; }
+      const ringkas = `Impor ${toAdd.length} penerima ke periode ${activeYear()} H?` + (dup ? `\n${dup} baris dilewati (nama & kelompok sudah ada).` : "") + (bad.length ? `\n${bad.length} baris dilewati karena nama/kelompok tidak valid (baris ${bad.slice(0, 10).join(", ")}).` : "");
+      if (!window.confirm(ringkas)) { setMsg("qnImportMsg", "Impor dibatalkan."); return; }
+      setMsg("qnImportMsg", "Mengimpor...");
+      for (let i = 0; i < toAdd.length; i += 200) {
+        const { error } = await c.client.from("qurban_penerima").insert(toAdd.slice(i, i + 200));
+        if (error) { console.error(error); setMsg("qnImportMsg", "Gagal mengimpor: " + error.message); await loadPenerima(true); return; }
+      }
+      setMsg("qnImportMsg", `${toAdd.length} penerima berhasil diimpor.${dup + bad.length ? " " + (dup + bad.length) + " baris dilewati." : ""}`, true);
+      await loadPenerima(true);
+    } catch (err) {
+      console.error("Import penerima:", err);
+      setMsg("qnImportMsg", "File tidak bisa dibaca. Pastikan formatnya .xlsx, .xls, atau .csv.");
+    } finally {
+      $("qnImportFile").value = "";
+    }
+  }
   async function deletePenerima(id) {
     const r = penerima.find((x) => x.id === id);
     if (!r || !window.confirm(`Hapus penerima ${r.nama}?`)) return;
@@ -1251,6 +1328,9 @@
     $("qnCancelBtn").addEventListener("click", resetPenerimaForm);
     $("qnSearch").addEventListener("input", renderPenerima);
     $("qnFilter").addEventListener("change", renderPenerima);
+    $("qnImportBtn").addEventListener("click", () => $("qnImportFile").click());
+    $("qnImportFile").addEventListener("change", (e) => importPenerima(e.target.files[0]));
+    $("qnTemplateBtn").addEventListener("click", downloadTemplatePenerima);
     $("qnTerbitAllBtn").addEventListener("click", () => terbitkan(penerima.filter((r) => !r.kupon_no).map((r) => r.id)));
     $("qnPdfBtn").addEventListener("click", () => kuponPdf(filteredPenerima(), "save"));
     $("qnCetakBtn").addEventListener("click", () => kuponPdf(filteredPenerima(), "print"));

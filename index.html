@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="sapaan-dashboard.css?v=sapaan-20261205a">
   <link rel="stylesheet" href="tv-mode.css?v=tv-20261205a">
   <link rel="stylesheet" href="jadwal-satu-layar.css?v=satulayar-20261206a">
-  <link rel="stylesheet" href="profil-baru.css?v=profil-20261206a">
+  <link rel="stylesheet" href="profil-baru.css?v=profil-20261209a">
   <link rel="stylesheet" href="header-baru.css?v=header-20261206a">
   <link rel="stylesheet" href="login-baru.css?v=login-20261206a">
   <link rel="stylesheet" href="qurban.css?v=qurban-20261207o">
@@ -683,6 +683,9 @@
         <div class="upz-head">
           <div><p class="eyebrow green">DAFTAR PENERIMA</p><h3 id="qnListTitle">Penerima Daging Qurban</h3></div>
           <div class="report-actions">
+            <button id="qnImportBtn" class="btn btn-outline" type="button">Import Excel</button>
+            <button id="qnTemplateBtn" class="btn btn-outline" type="button">Template Excel</button>
+            <input id="qnImportFile" type="file" accept=".xlsx,.xls,.csv" hidden>
             <button id="qnTerbitAllBtn" class="btn btn-primary" type="button">Terbitkan Semua Kupon</button>
             <button id="qnPdfBtn" class="btn btn-outline" type="button">Unduh Kupon (PDF)</button>
             <button id="qnCetakBtn" class="btn btn-outline" type="button">Cetak Kupon</button>
@@ -692,6 +695,7 @@
           <label class="qr-grow">Cari nama<input id="qnSearch" type="search" placeholder="Ketik nama penerima"></label>
           <label>Kelompok<select id="qnFilter"><option value="all">Semua</option><option value="PESERTA">Peserta</option><option value="PANITIA">Panitia</option><option value="WARGA">Warga</option><option value="RT013">Warga RT 013</option><option value="RT014">Warga RT 014</option><option value="RT015">Warga RT 015</option><option value="RT016">Warga RT 016</option></select></label>
         </div>
+        <p id="qnImportMsg" class="form-message" role="status"></p>
         <p id="qnSummary" class="qr-line"></p>
         <div id="qnList"><p class="empty-state">Memuat data...</p></div>
       </section>
@@ -1066,9 +1070,9 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="share-jadwal.js?v=share-20261204b"></script>
   <script src="share-jadwal-bulanan.js?v=bulanan-20261206a"></script>
-  <script src="app.js?v=sesi-20261208a"></script>
+  <script src="app.js?v=sesi-20261209a"></script>
   <script src="upz.js?v=upz-20261130d"></script>
-  <script src="qurban.js?v=qurban-20261209b"></script>
+  <script src="qurban.js?v=imp1-qurban-20261209b"></script>
   <script src="tampilan-baru.js?v=ui-20261201b"></script>
   <script src="tv-mode.js?v=tv-20261205a"></script>
   <script src="login-baru.js?v=login-20261206a"></script>
