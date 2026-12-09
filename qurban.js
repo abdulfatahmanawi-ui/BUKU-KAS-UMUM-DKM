@@ -11,9 +11,9 @@
   const KELOMPOK = { PESERTA: "Peserta", PANITIA: "Panitia", WARGA: "Warga", RT013: "Warga RT 013", RT014: "Warga RT 014", RT015: "Warga RT 015", RT016: "Warga RT 016" };
   const HEWAN = { SAPI: "Sapi", KAMBING: "Kambing" };
   const PER_SAPI = 7;          // 1 ekor sapi = 7 peserta
-  // Periode peserta. Nilai 1 dan 2 tetap (data lama aman): 1 = Tahun Sekarang, 2 = Tahun Depan; 3 = Tahun Lalu.
+  // Periode peserta. Nilai 1 dan 2 tetap (data lama aman): 1 = Tahun Sekarang, 2 = Tahun Depan; 3 = Tahun Kemarin.
   const PERIODE = [
-    { v: 3, label: "Tahun Lalu" },
+    { v: 3, label: "Tahun Kemarin" },
     { v: 1, label: "Tahun Sekarang" },
     { v: 2, label: "Tahun Depan" }
   ];
