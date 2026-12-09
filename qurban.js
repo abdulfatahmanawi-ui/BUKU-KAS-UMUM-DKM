@@ -972,8 +972,8 @@
           ...grid, startY: y,
           head: [["No", "Kelompok", "Penerima", "Paket", "Sudah Diambil"]],
           body: rows.length ? rows : [[{ content: "Belum ada data penerima.", colSpan: 5, styles: { halign: "center" } }]],
-          foot: rows.length ? [[{ content: "Jumlah", colSpan: 2, styles: { halign: "right" } }, nf.format(pen), nf.format(paket), nf.format(ambil)]] : undefined,
-          columnStyles: { 0: { cellWidth: 10, halign: "center" }, 2: { halign: "right" }, 3: { halign: "right" }, 4: { halign: "right" } }
+          foot: rows.length ? [[{ content: "Jumlah", colSpan: 2, styles: { halign: "center" } }, { content: nf.format(pen), styles: { halign: "center" } }, { content: nf.format(paket), styles: { halign: "center" } }, { content: nf.format(ambil), styles: { halign: "center" } }]] : undefined,
+          columnStyles: { 0: { cellWidth: 10, halign: "center" }, 2: { halign: "center" }, 3: { halign: "center" }, 4: { halign: "center" } }
         });
         after();
       }
