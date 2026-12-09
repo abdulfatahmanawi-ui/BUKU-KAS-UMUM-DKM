@@ -10,6 +10,7 @@
   const page = () => window.location.hash.slice(1);
   // Tambahan margin atas (mm) untuk laporan Qurban. Ubah angka ini bila perlu.
   const MARGIN_ATAS_TAMBAHAN = 8;
+  const MARGIN_ATAS_LAPORAN = 10; // jarak (mm) tepi atas kertas ke isi laporan Qurban
   const KELOMPOK = { PESERTA: "Peserta", PANITIA: "Panitia", WARGA: "Warga", RT013: "Warga RT 013", RT014: "Warga RT 014", RT015: "Warga RT 015", RT016: "Warga RT 016" };
   const HEWAN = { SAPI: "Sapi", KAMBING: "Kambing", DOMBA: "Domba" };
   // Teks ringkas jumlah hewan: sapi dihitung per ekor (7 peserta), kambing & domba per peserta
@@ -976,7 +977,8 @@
 
       // Kop surat DKM (kop.jpeg 1600x350) dengan baris pertama diganti.
       const kop = await c.loadImageAsPngDataUrl("kop.jpeg", 1800);
-      const hy = 7.5 + MARGIN_ATAS_TAMBAHAN, hw = cw, hh = hw * (350 / 1600);
+      // kop.jpeg punya ruang putih 104px di bagian atas, jadi dikurangkan.
+      const hw = cw, hh = hw * (350 / 1600), hy = MARGIN_ATAS_LAPORAN - hw * (104 / 1600);
       if (kop) {
         doc.addImage(kop, "PNG", margin, hy, hw, hh, undefined, "FAST");
         const px = hw / 1600;
@@ -1017,11 +1019,11 @@
         headStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], fontStyle: "bold", halign: "center", ...line },
         bodyStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], ...line },
         footStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], fontStyle: "bold", ...line },
-        margin: { left: margin, right: margin, top: 12 + MARGIN_ATAS_TAMBAHAN, bottom: 18 }
+        margin: { left: margin, right: margin, top: MARGIN_ATAS_LAPORAN, bottom: 18 }
       };
       let letter = 0;
       const heading = (text) => {
-        if (y > ph - 40) { doc.addPage(); y = 18 + MARGIN_ATAS_TAMBAHAN; }
+        if (y > ph - 40) { doc.addPage(); y = MARGIN_ATAS_LAPORAN + 6; }
         doc.setFont("helvetica", "bold"); doc.setFontSize(9.5); doc.setTextColor(0, 0, 0);
         doc.text(text, margin, y);
         y += 2.5;
@@ -1156,7 +1158,7 @@
       const [yy, mm, dd] = ql("Tgl").value.split("-").map(Number);
       const tglCetak = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(yy, mm - 1, dd)));
       const desa = String(c.profile?.village || "Kawunganten").replace(/^desa\s+/i, "").trim() || "Kawunganten";
-      if (y + 47 > ph - 15) { doc.addPage(); y = 18 + MARGIN_ATAS_TAMBAHAN; }
+      if (y + 47 > ph - 15) { doc.addPage(); y = MARGIN_ATAS_LAPORAN + 6; }
       const lc = pw * 0.27, rc = pw * 0.73, ry = y + 8;
       doc.setTextColor(0, 0, 0);
       doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
