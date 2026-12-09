@@ -97,6 +97,7 @@
 
   // Tambahan margin atas (mm) untuk semua cetakan: laporan kas dan kwitansi. Ubah angka ini bila perlu.
   const MARGIN_ATAS_TAMBAHAN = 8;
+  const MARGIN_ATAS_LAPORAN = 10; // jarak (mm) tepi atas kertas ke isi laporan kas
 
   const rupiah = (value) => new Intl.NumberFormat("id-ID", {
     style: "currency", currency: "IDR", maximumFractionDigits: 0
@@ -1828,8 +1829,9 @@
     // Kembalikan kop surat resmi DKM (logo, identitas, alamat, dan QR code).
     // File kop.jpeg tersedia di folder utama aplikasi.
     const letterheadData = await loadImageAsPngDataUrl("kop.jpeg", 1800);
-    const headerY = 7.5 + MARGIN_ATAS_TAMBAHAN;
     const headerWidth = contentWidth;
+    // kop.jpeg punya ruang putih 104px di bagian atas (dari 1600px lebar), jadi dikurangkan.
+    const headerY = MARGIN_ATAS_LAPORAN - headerWidth * (104 / 1600);
     const headerHeight = headerWidth * (350 / 1600);
 
     if (letterheadData) {
@@ -1965,7 +1967,7 @@
         bodyStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], ...line },
         footStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], fontStyle: "bold", halign: "right", ...line }
       };
-      const tableMargin = { left: margin, right: margin, top: 12 + MARGIN_ATAS_TAMBAHAN, bottom: 18 };
+      const tableMargin = { left: margin, right: margin, top: MARGIN_ATAS_LAPORAN, bottom: 18 };
       const toRows = (type) => monthItems
         .filter((item) => item.type === type)
         .map((item, index) => [index + 1, formatNumericDate(item.transaction_date), item.category || "", detailText(item), rupiah(Number(item.amount || 0))]);
@@ -1986,7 +1988,7 @@
       const drawSection = (title, rowsData, footLabel, footValue) => {
         if (sectionY + 26 > pageHeight - 18) {
           doc.addPage();
-          sectionY = 18 + MARGIN_ATAS_TAMBAHAN;
+          sectionY = MARGIN_ATAS_LAPORAN + 6;
         }
         sectionTitle(title, sectionY);
         doc.autoTable({
@@ -2011,7 +2013,7 @@
       drawSection("B. PENGELUARAN", toRows("KELUAR"), "Total Pengeluaran", totals.expense);
       if (sectionY + 34 > pageHeight - 18) {
         doc.addPage();
-        sectionY = 18 + MARGIN_ATAS_TAMBAHAN;
+        sectionY = MARGIN_ATAS_LAPORAN + 6;
       }
       sectionTitle("C. REKAPITULASI", sectionY);
       doc.autoTable({
@@ -2030,7 +2032,7 @@
     } else if (typeof doc.autoTable === "function") {
       doc.autoTable({
         startY: tableStartY,
-        margin: { left: margin, right: margin, top: 12 + MARGIN_ATAS_TAMBAHAN, bottom: 18 },
+        margin: { left: margin, right: margin, top: MARGIN_ATAS_LAPORAN, bottom: 18 },
         tableWidth: contentWidth,
         head: [["No.", "Tanggal", "Kategori", "Uraian", "Pemasukan", "Pengeluaran", "Sisa"]],
         body: rows,
@@ -2103,7 +2105,7 @@
     const signatureBlockHeight = 47;
     if (signY + signatureBlockHeight > pageHeight - 15) {
       doc.addPage();
-      signY = 18 + MARGIN_ATAS_TAMBAHAN;
+      signY = MARGIN_ATAS_LAPORAN + 6;
     }
 
     const leftCenter = pageWidth * 0.27;
