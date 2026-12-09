@@ -915,6 +915,10 @@
     if (error) { toast("Gagal membatalkan: " + error.message); return; }
     await loadPenerima(true);
   }
+  // Urutkan menurut nomor kupon dari yang terkecil (QRB-001, QRB-002, ... QRB-010).
+  const nomorKupon = (r) => { const m = /(\d+)\s*$/.exec(r.kupon_no || ""); return m ? parseInt(m[1], 10) : Infinity; };
+  const urutKupon = (a, b) => nomorKupon(a) - nomorKupon(b) || String(a.kupon_no || "").localeCompare(String(b.kupon_no || ""));
+
   function renderScan() {
     if (!$("qsList")) return;
     $("qsListTitle").textContent = `Rekap Penerimaan Daging Qurban Tahun ${activeYear()} H`;
@@ -925,7 +929,7 @@
     $("qsPaket").textContent = nf.format(done.reduce((t, r) => t + num(r.jumlah_paket), 0)) + " / " + nf.format(issued.reduce((t, r) => t + num(r.jumlah_paket), 0));
     const f = $("qsFilter").value;
     let list = f === "done" ? done : f === "pending" ? issued.filter((r) => !r.diambil_at) : issued;
-    if (f === "done") list = [...list].sort((a, b) => String(b.diambil_at).localeCompare(String(a.diambil_at)));
+    list = [...list].sort(urutKupon);
     if (!list.length) {
       $("qsList").innerHTML = `<p class="empty-state">${issued.length ? "Tidak ada data." : "Belum ada kupon yang diterbitkan."}</p>`;
       return;
@@ -1084,8 +1088,8 @@
 
       if (secS) {
         const K = N.filter((r) => r.kupon_no);
-        const sudahK = K.filter((r) => r.diambil_at).sort((a, b) => String(a.diambil_at).localeCompare(String(b.diambil_at)));
-        const belumK = K.filter((r) => !r.diambil_at);
+        const sudahK = K.filter((r) => r.diambil_at).sort(urutKupon);
+        const belumK = K.filter((r) => !r.diambil_at).sort(urutKupon);
         const pkt = (a) => a.reduce((t, r) => t + num(r.jumlah_paket), 0);
         const namaKel = (k) => KELOMPOK[k] || k;
         // Lebar kolom seragam untuk kedua daftar kupon (sudah & belum diambil)

@@ -1,0 +1,4 @@
+URUTAN KUPON QURBAN
+Timpa qurban.js di folder utama repo, lalu Ctrl+F5. Tidak ada SQL baru.
+Sub menu Scan Kupon (rekap penerimaan) dan laporan Rekap Kupon (daftar sudah/belum diambil) kini urut nomor kupon dari terkecil.
+Catatan: file ini memuat juga pembagian halaman dari zip sebelumnya; pasang bersama halaman-daftar.js (ada di Pembaruan-Halaman-dan-Hijriah.zip).
