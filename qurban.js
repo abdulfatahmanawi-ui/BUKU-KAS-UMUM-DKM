@@ -8,6 +8,8 @@
   const rp = (v) => "Rp " + nf.format(num(v));
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const page = () => window.location.hash.slice(1);
+  // Tambahan margin atas (mm) untuk laporan Qurban. Ubah angka ini bila perlu.
+  const MARGIN_ATAS_TAMBAHAN = 8;
   const KELOMPOK = { PESERTA: "Peserta", PANITIA: "Panitia", WARGA: "Warga", RT013: "Warga RT 013", RT014: "Warga RT 014", RT015: "Warga RT 015", RT016: "Warga RT 016" };
   const HEWAN = { SAPI: "Sapi", KAMBING: "Kambing", DOMBA: "Domba" };
   // Teks ringkas jumlah hewan: sapi dihitung per ekor (7 peserta), kambing & domba per peserta
@@ -974,7 +976,7 @@
 
       // Kop surat DKM (kop.jpeg 1600x350) dengan baris pertama diganti.
       const kop = await c.loadImageAsPngDataUrl("kop.jpeg", 1800);
-      const hy = 7.5, hw = cw, hh = hw * (350 / 1600);
+      const hy = 7.5 + MARGIN_ATAS_TAMBAHAN, hw = cw, hh = hw * (350 / 1600);
       if (kop) {
         doc.addImage(kop, "PNG", margin, hy, hw, hh, undefined, "FAST");
         const px = hw / 1600;
@@ -990,14 +992,14 @@
       } else {
         doc.setTextColor(0, 0, 0);
         doc.setFont("helvetica", "bold"); doc.setFontSize(11);
-        doc.text("PANITIA PEMOTONGAN HEWAN QURBAN", pw / 2, 16, { align: "center" });
+        doc.text("PANITIA PEMOTONGAN HEWAN QURBAN", pw / 2, 16 + MARGIN_ATAS_TAMBAHAN, { align: "center" });
         doc.setFontSize(13);
-        doc.text("MASJID JAMI' AL-IKHLAS DUSUN POKEK", pw / 2, 23, { align: "center" });
+        doc.text("MASJID JAMI' AL-IKHLAS DUSUN POKEK", pw / 2, 23 + MARGIN_ATAS_TAMBAHAN, { align: "center" });
         doc.setFont("helvetica", "normal"); doc.setFontSize(8);
-        doc.text("Dusun Pokek RT 016/004 Desa Kawunganten, Kec. Cikaum - Subang - Jawa Barat 41266", pw / 2, 29, { align: "center", maxWidth: cw });
-        doc.setDrawColor(0, 0, 0); doc.setLineWidth(0.6); doc.line(margin, 34, pw - margin, 34);
+        doc.text("Dusun Pokek RT 016/004 Desa Kawunganten, Kec. Cikaum - Subang - Jawa Barat 41266", pw / 2, 29 + MARGIN_ATAS_TAMBAHAN, { align: "center", maxWidth: cw });
+        doc.setDrawColor(0, 0, 0); doc.setLineWidth(0.6); doc.line(margin, 34 + MARGIN_ATAS_TAMBAHAN, pw - margin, 34 + MARGIN_ATAS_TAMBAHAN);
       }
-      let y = (kop ? hy + hh : 34) + 7;
+      let y = (kop ? hy + hh : 34 + MARGIN_ATAS_TAMBAHAN) + 7;
 
       // Judul
       doc.setTextColor(0, 0, 0);
@@ -1015,11 +1017,11 @@
         headStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], fontStyle: "bold", halign: "center", ...line },
         bodyStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], ...line },
         footStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], fontStyle: "bold", ...line },
-        margin: { left: margin, right: margin, top: 12, bottom: 18 }
+        margin: { left: margin, right: margin, top: 12 + MARGIN_ATAS_TAMBAHAN, bottom: 18 }
       };
       let letter = 0;
       const heading = (text) => {
-        if (y > ph - 40) { doc.addPage(); y = 18; }
+        if (y > ph - 40) { doc.addPage(); y = 18 + MARGIN_ATAS_TAMBAHAN; }
         doc.setFont("helvetica", "bold"); doc.setFontSize(9.5); doc.setTextColor(0, 0, 0);
         doc.text(text, margin, y);
         y += 2.5;
@@ -1154,7 +1156,7 @@
       const [yy, mm, dd] = ql("Tgl").value.split("-").map(Number);
       const tglCetak = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(yy, mm - 1, dd)));
       const desa = String(c.profile?.village || "Kawunganten").replace(/^desa\s+/i, "").trim() || "Kawunganten";
-      if (y + 47 > ph - 15) { doc.addPage(); y = 18; }
+      if (y + 47 > ph - 15) { doc.addPage(); y = 18 + MARGIN_ATAS_TAMBAHAN; }
       const lc = pw * 0.27, rc = pw * 0.73, ry = y + 8;
       doc.setTextColor(0, 0, 0);
       doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);

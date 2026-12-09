@@ -1,0 +1,6 @@
+MARGIN ATAS CETAKAN +8 mm
+Timpa app.js dan qurban.js di folder utama repo, lalu Ctrl+F5. Tidak ada SQL baru.
+app.js    - laporan kas (A4) dan kwitansi digeser ke bawah 8 mm
+qurban.js - laporan Qurban (A4) digeser 8 mm; juga memuat urutan kupon dan pembagian halaman
+Ubah angka MARGIN_ATAS_TAMBAHAN (di dekat bagian atas masing-masing file) untuk menambah/mengurangi.
+Kupon (potongan 98x70 mm) tidak diubah.

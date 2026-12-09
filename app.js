@@ -95,6 +95,9 @@
   ];
   let officers = officerDefaults.map((item) => ({ ...item, name: "" }));
 
+  // Tambahan margin atas (mm) untuk semua cetakan: laporan kas dan kwitansi. Ubah angka ini bila perlu.
+  const MARGIN_ATAS_TAMBAHAN = 8;
+
   const rupiah = (value) => new Intl.NumberFormat("id-ID", {
     style: "currency", currency: "IDR", maximumFractionDigits: 0
   }).format(Number(value || 0));
@@ -1491,9 +1494,11 @@
 
       const { jsPDF } = window.jspdf;
       // Format landscape khusus agar kwitansi tetap lebar dan mudah dibaca.
-      const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: [260, 162] });
+      // Halaman dibuat lebih tinggi sebesar margin atas tambahan, lalu seluruh isi digeser ke bawah.
+      const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: [260, 162 + MARGIN_ATAS_TAMBAHAN] });
+      doc.internal.write("1 0 0 1 0 " + (-MARGIN_ATAS_TAMBAHAN * doc.internal.scaleFactor).toFixed(3) + " cm");
       const pageWidth = doc.internal.pageSize.getWidth();
-      const pageHeight = doc.internal.pageSize.getHeight();
+      const pageHeight = 162;
       const incoming = item.type === "MASUK";
       const receiptDate = String(item.transaction_date || "").replace(/-/g, "");
       const idSuffix = String(item.id || "").replace(/-/g, "").slice(-8).toUpperCase();
@@ -1823,7 +1828,7 @@
     // Kembalikan kop surat resmi DKM (logo, identitas, alamat, dan QR code).
     // File kop.jpeg tersedia di folder utama aplikasi.
     const letterheadData = await loadImageAsPngDataUrl("kop.jpeg", 1800);
-    const headerY = 7.5;
+    const headerY = 7.5 + MARGIN_ATAS_TAMBAHAN;
     const headerWidth = contentWidth;
     const headerHeight = headerWidth * (350 / 1600);
 
@@ -1843,18 +1848,18 @@
       doc.setTextColor(0, 0, 0);
       doc.setFont("helvetica", "bold");
       doc.setFontSize(11);
-      doc.text(fundLetterheadTitles[fund] || fundLetterheadTitles.DKM, pageWidth / 2, 16, { align: "center" });
+      doc.text(fundLetterheadTitles[fund] || fundLetterheadTitles.DKM, pageWidth / 2, 16 + MARGIN_ATAS_TAMBAHAN, { align: "center" });
       doc.setFontSize(13);
-      doc.text("MASJID JAMI' AL-IKHLAS DUSUN POKEK", pageWidth / 2, 23, { align: "center" });
+      doc.text("MASJID JAMI' AL-IKHLAS DUSUN POKEK", pageWidth / 2, 23 + MARGIN_ATAS_TAMBAHAN, { align: "center" });
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8);
-      doc.text("Dusun Pokek RT 016/004 Desa Kawunganten, Kec. Cikaum - Subang - Jawa Barat 41266", pageWidth / 2, 29, {
+      doc.text("Dusun Pokek RT 016/004 Desa Kawunganten, Kec. Cikaum - Subang - Jawa Barat 41266", pageWidth / 2, 29 + MARGIN_ATAS_TAMBAHAN, {
         align: "center",
         maxWidth: contentWidth
       });
       doc.setDrawColor(0, 0, 0);
       doc.setLineWidth(0.6);
-      doc.line(margin, 34, pageWidth - margin, 34);
+      doc.line(margin, 34 + MARGIN_ATAS_TAMBAHAN, pageWidth - margin, 34 + MARGIN_ATAS_TAMBAHAN);
     }
 
     const letterheadTitle = fundLetterheadTitles[fund] || fundLetterheadTitles.DKM;
@@ -1960,7 +1965,7 @@
         bodyStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], ...line },
         footStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], fontStyle: "bold", halign: "right", ...line }
       };
-      const tableMargin = { left: margin, right: margin, top: 12, bottom: 18 };
+      const tableMargin = { left: margin, right: margin, top: 12 + MARGIN_ATAS_TAMBAHAN, bottom: 18 };
       const toRows = (type) => monthItems
         .filter((item) => item.type === type)
         .map((item, index) => [index + 1, formatNumericDate(item.transaction_date), item.category || "", detailText(item), rupiah(Number(item.amount || 0))]);
@@ -1981,7 +1986,7 @@
       const drawSection = (title, rowsData, footLabel, footValue) => {
         if (sectionY + 26 > pageHeight - 18) {
           doc.addPage();
-          sectionY = 18;
+          sectionY = 18 + MARGIN_ATAS_TAMBAHAN;
         }
         sectionTitle(title, sectionY);
         doc.autoTable({
@@ -2006,7 +2011,7 @@
       drawSection("B. PENGELUARAN", toRows("KELUAR"), "Total Pengeluaran", totals.expense);
       if (sectionY + 34 > pageHeight - 18) {
         doc.addPage();
-        sectionY = 18;
+        sectionY = 18 + MARGIN_ATAS_TAMBAHAN;
       }
       sectionTitle("C. REKAPITULASI", sectionY);
       doc.autoTable({
@@ -2025,7 +2030,7 @@
     } else if (typeof doc.autoTable === "function") {
       doc.autoTable({
         startY: tableStartY,
-        margin: { left: margin, right: margin, top: 12, bottom: 18 },
+        margin: { left: margin, right: margin, top: 12 + MARGIN_ATAS_TAMBAHAN, bottom: 18 },
         tableWidth: contentWidth,
         head: [["No.", "Tanggal", "Kategori", "Uraian", "Pemasukan", "Pengeluaran", "Sisa"]],
         body: rows,
@@ -2098,7 +2103,7 @@
     const signatureBlockHeight = 47;
     if (signY + signatureBlockHeight > pageHeight - 15) {
       doc.addPage();
-      signY = 18;
+      signY = 18 + MARGIN_ATAS_TAMBAHAN;
     }
 
     const leftCenter = pageWidth * 0.27;
