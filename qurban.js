@@ -839,13 +839,13 @@
   const loadKetua = () => { try { return localStorage.getItem(KETUA_KEY) || ""; } catch (e) { return ""; } };
   const saveKetua = (v) => { try { localStorage.setItem(KETUA_KEY, v); } catch (e) { /* abaikan */ } };
 
-  const LAPORAN = { R: "Ringkasan", P: "Peserta", N: "Penerima" };
+  const LAPORAN = { R: "Ringkasan", P: "Peserta", N: "Penerima", S: "Kupon" };
   async function laporanPdf(mode, key) {
     const ql = (suffix) => $("ql" + key + suffix);
     const c = ctx();
     if (!c.canQurban || !c.client) return;
     if (!window.jspdf?.jsPDF) { toast("Komponen PDF belum termuat. Muat ulang aplikasi."); return; }
-    const secR = key === "R", secP = key === "P", secN = key === "N";
+    const secR = key === "R", secP = key === "P", secN = key === "N", secS = key === "S";
     if (!ql("Tgl").value) { setMsg("ql" + key + "Msg", "Pilih tanggal cetak terlebih dahulu."); return; }
     const th = activeYear();
     setMsg("ql" + key + "Msg", "Menyiapkan laporan...");
@@ -1000,6 +1000,62 @@
           body: rows.length ? rows : [[{ content: "Belum ada data penerima.", colSpan: 5, styles: { halign: "center" } }]],
           foot: rows.length ? [[{ content: "Jumlah", colSpan: 2, styles: { halign: "right" } }, nf.format(pen), nf.format(paket), nf.format(ambil)]] : undefined,
           columnStyles: { 0: { cellWidth: 10, halign: "center" }, 2: { halign: "right" }, 3: { halign: "right" }, 4: { halign: "right" } }
+        });
+        after();
+      }
+
+      if (secS) {
+        const K = N.filter((r) => r.kupon_no);
+        const sudahK = K.filter((r) => r.diambil_at).sort((a, b) => String(a.diambil_at).localeCompare(String(b.diambil_at)));
+        const belumK = K.filter((r) => !r.diambil_at);
+        const pkt = (a) => a.reduce((t, r) => t + num(r.jumlah_paket), 0);
+        const namaKel = (k) => KELOMPOK[k] || k;
+        heading("Ringkasan Kupon");
+        doc.autoTable({
+          ...grid, startY: y, body: [
+            ["Kupon diterbitkan", `${nf.format(K.length)} kupon · ${nf.format(pkt(K))} paket`],
+            ["Sudah diambil", `${nf.format(sudahK.length)} kupon · ${nf.format(pkt(sudahK))} paket`],
+            ["Belum diambil", `${nf.format(belumK.length)} kupon · ${nf.format(pkt(belumK))} paket`]
+          ],
+          columnStyles: { 0: { cellWidth: 60 } }
+        });
+        after();
+
+        heading("Rekap per Kelompok");
+        const kelKeys = [...new Set(K.map((r) => r.kelompok))].sort((a, b) => {
+          const ia = Object.keys(KELOMPOK).indexOf(a), ib = Object.keys(KELOMPOK).indexOf(b);
+          return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+        });
+        const kelRows = kelKeys.map((k, i) => {
+          const g = K.filter((r) => r.kelompok === k), d = g.filter((r) => r.diambil_at);
+          return [i + 1, namaKel(k), g.length, d.length, g.length - d.length, pkt(d)];
+        });
+        doc.autoTable({
+          ...grid, startY: y,
+          head: [["No", "Kelompok", "Kupon", "Sudah Diambil", "Belum Diambil", "Paket Tersalurkan"]],
+          body: kelRows.length ? kelRows : [[{ content: "Belum ada kupon yang diterbitkan.", colSpan: 6, styles: { halign: "center" } }]],
+          foot: kelRows.length ? [[{ content: "Jumlah", colSpan: 2, styles: { halign: "right" } }, nf.format(K.length), nf.format(sudahK.length), nf.format(belumK.length), nf.format(pkt(sudahK))]] : undefined,
+          columnStyles: { 0: { cellWidth: 10, halign: "center" }, 2: { halign: "right" }, 3: { halign: "right" }, 4: { halign: "right" }, 5: { halign: "right" } }
+        });
+        after();
+
+        heading(`Daftar Kupon Sudah Diambil (${sudahK.length})`);
+        doc.autoTable({
+          ...grid, startY: y,
+          head: [["No", "Nama", "Kelompok", "No Kupon", "Paket", "Waktu Diambil"]],
+          body: sudahK.length ? sudahK.map((r, i) => [i + 1, r.nama, namaKel(r.kelompok), r.kupon_no, nf.format(num(r.jumlah_paket)), fmtWaktu(r.diambil_at)])
+            : [[{ content: "Belum ada kupon yang diambil.", colSpan: 6, styles: { halign: "center", fontStyle: "italic" } }]],
+          columnStyles: { 0: { cellWidth: 10, halign: "center" }, 3: { halign: "center" }, 4: { halign: "right" } }
+        });
+        after();
+
+        heading(`Daftar Kupon Belum Diambil (${belumK.length})`);
+        doc.autoTable({
+          ...grid, startY: y,
+          head: [["No", "Nama", "Kelompok", "No Kupon", "Paket"]],
+          body: belumK.length ? belumK.map((r, i) => [i + 1, r.nama, namaKel(r.kelompok), r.kupon_no, nf.format(num(r.jumlah_paket))])
+            : [[{ content: "Semua kupon sudah diambil.", colSpan: 5, styles: { halign: "center", fontStyle: "italic" } }]],
+          columnStyles: { 0: { cellWidth: 10, halign: "center" }, 3: { halign: "center" }, 4: { halign: "right" } }
         });
         after();
       }

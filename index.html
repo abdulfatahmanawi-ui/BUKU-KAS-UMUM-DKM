@@ -733,6 +733,18 @@
         </div>
         <div id="qsList"><p class="empty-state">Memuat data...</p></div>
       </section>
+      <section id="qlSPanel" class="panel">
+        <div class="upz-head"><div><p class="eyebrow green">LAPORAN</p><h3>Cetak Rekap Kupon</h3></div></div>
+        <p class="help-text">Berisi ringkasan kupon, rekap per kelompok, daftar kupon yang sudah diambil beserta waktunya, dan daftar yang belum diambil. Laporan memuat kop surat DKM, titimangsa, dan tanda tangan. Nama Ketua DKM diambil dari menu Profil.</p>
+        <div class="qr-tools">
+          <label class="qr-grow">Nama Ketua Panitia<input id="qlSKetua" type="text" maxlength="120" placeholder="Ketik nama ketua panitia qurban" autocomplete="off"></label>
+          <label>Tanggal Cetak<input id="qlSTgl" type="date"></label>
+        </div>
+        <div class="report-actions">
+          <button id="qlSPreviewBtn" class="btn btn-outline" type="button">Pratinjau Laporan</button>
+          <span id="qlSMsg" class="form-message" role="status"></span>
+        </div>
+      </section>
     </div>
     </div>
 
