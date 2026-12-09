@@ -1262,3 +1262,20 @@ input,select,textarea{border-radius:10px}.table-wrap{border-radius:13px}.toast{b
   .panel { padding: 28px; }
   .upz-page .upz-stat > b { font-size: 24px; }
 }
+
+/* Pagination riwayat transaksi */
+.pager { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-top:14px; }
+.pager.hidden { display:none; }
+.pager-info { color:var(--muted); font-size:11px; }
+.pager-nav { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.pager-btn { min-width:32px; height:32px; padding:0 9px; border:1px solid #dce4dd; background:#fff; color:#405349; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; transition:.15s ease; }
+.pager-btn:hover:not(:disabled):not(.active) { background:var(--green-100); border-color:#b9cdbf; }
+.pager-btn.active { background:var(--green-800); border-color:var(--green-800); color:#fff; cursor:default; }
+.pager-btn:disabled { opacity:.4; cursor:not-allowed; }
+.pager-gap { color:var(--muted); padding:0 3px; font-size:12px; }
+@media (max-width:640px) {
+  .pager-text { display:none; }
+  .pager { justify-content:center; }
+  .pager-info { width:100%; text-align:center; }
+  .pager-btn { min-width:34px; height:34px; }
+}

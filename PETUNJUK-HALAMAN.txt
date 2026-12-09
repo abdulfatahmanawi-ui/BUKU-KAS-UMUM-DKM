@@ -1,0 +1,6 @@
+RIWAYAT TRANSAKSI PER HALAMAN (10 BARIS)
+Ganti 3 file berikut di folder utama repo (timpa file lama), lalu muat ulang aplikasi (Ctrl+F5):
+1. index.html - wadah nomor halaman di bawah tabel riwayat
+2. app.js     - logika 10 baris per halaman
+3. style.css  - gaya tombol halaman
+Tidak ada SQL baru. Laporan PDF tetap memuat semua transaksi sesuai filter.

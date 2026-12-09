@@ -975,6 +975,36 @@
     }
   }
 
+  const TRANSACTION_PAGE_SIZE = 10;
+  let transactionPage = 1;
+  let transactionFilterKey = "";
+
+  function pageWindow(current, total) {
+    if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+    const set = new Set([1, total, current - 1, current, current + 1]);
+    if (current <= 3) [2, 3, 4].forEach((p) => set.add(p));
+    if (current >= total - 2) [total - 3, total - 2, total - 1].forEach((p) => set.add(p));
+    const list = [...set].filter((p) => p >= 1 && p <= total).sort((x, y) => x - y);
+    const out = [];
+    list.forEach((p, i) => { if (i && p - list[i - 1] > 1) out.push("…"); out.push(p); });
+    return out;
+  }
+
+  function renderTransactionPager(total) {
+    const pager = $("transactionPager");
+    if (!pager) return;
+    pager.classList.toggle("hidden", total <= 1);
+    if (total <= 1) { pager.innerHTML = ""; return; }
+    const page = transactionPage;
+    pager.innerHTML = `<span class="pager-info">Halaman ${page} dari ${total}</span>
+      <nav class="pager-nav" aria-label="Halaman riwayat transaksi">
+        <button type="button" class="pager-btn" data-page="${page - 1}" ${page === 1 ? "disabled" : ""} aria-label="Halaman sebelumnya">‹<span class="pager-text"> Sebelumnya</span></button>
+        ${pageWindow(page, total).map((p) => p === "…" ? '<span class="pager-gap">…</span>' :
+          `<button type="button" class="pager-btn ${p === page ? "active" : ""}" data-page="${p}" ${p === page ? 'aria-current="page"' : ""}>${p}</button>`).join("")}
+        <button type="button" class="pager-btn" data-page="${page + 1}" ${page === total ? "disabled" : ""} aria-label="Halaman berikutnya"><span class="pager-text">Berikutnya </span>›</button>
+      </nav>`;
+  }
+
   function renderTable() {
     updatePhbiControls();
     populateMonthFilter();
@@ -982,7 +1012,17 @@
     const summary = calculate(items);
     const colspan = isAdmin ? 6 : 5;
 
-    $("recordCount").textContent = `${items.length} transaksi`;
+    const filterKey = [$("fundFilter").value, $("monthFilter").value, $("typeFilter").value, $("searchInput").value, activePhbiEvent].join("|");
+    if (filterKey !== transactionFilterKey) { transactionFilterKey = filterKey; transactionPage = 1; }
+    const totalPages = Math.max(1, Math.ceil(items.length / TRANSACTION_PAGE_SIZE));
+    if (transactionPage > totalPages) transactionPage = totalPages;
+    const startIndex = (transactionPage - 1) * TRANSACTION_PAGE_SIZE;
+    const pageItems = items.slice(startIndex, startIndex + TRANSACTION_PAGE_SIZE);
+
+    $("recordCount").textContent = items.length
+      ? `Menampilkan ${startIndex + 1}–${startIndex + pageItems.length} dari ${items.length} transaksi`
+      : "0 transaksi";
+    renderTransactionPager(totalPages);
     $("periodSummary").textContent =
       `Periode terpilih — Masuk: ${rupiah(summary.income)} · Keluar: ${rupiah(summary.expense)} · Selisih: ${rupiah(summary.balance)}`;
 
@@ -992,7 +1032,7 @@
       return;
     }
 
-    $("transactionTableBody").innerHTML = items.map((item) => {
+    $("transactionTableBody").innerHTML = pageItems.map((item) => {
       const incoming = item.type === "MASUK";
       const knownType = item.type === "MASUK" || item.type === "KELUAR";
       const typeLabel = item.type === "MASUK" ? "Pemasukan" :
@@ -2542,6 +2582,13 @@
         if (!$("transactionId").value) $("transactionFund").value = link.dataset.kas;
         renderTable();
       });
+    });
+    $("transactionPager").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-page]");
+      if (!button || button.disabled) return;
+      transactionPage = Number(button.dataset.page) || 1;
+      renderTable();
+      $("transactionPageTitle").scrollIntoView({ behavior: "smooth", block: "start" });
     });
     $("monthFilter").addEventListener("change", renderTable);
     $("typeFilter").addEventListener("change", renderTable);
