@@ -384,7 +384,7 @@
     const body = list.map((r, i) => {
       const kupon = r.kupon_no ? `<span class="qr-no">${esc(r.kupon_no)}</span>` : `<span class="muted">Belum terbit</span>`;
       const act = r.kupon_no
-        ? `<button class="btn btn-primary" type="button" data-ncetak="${r.id}">Cetak</button>`
+        ? `<button class="btn btn-primary" type="button" data-ncetak="${r.id}">Kupon</button>`
         : `<button class="btn btn-primary" type="button" data-nterbit="${r.id}">Terbitkan</button>`;
       return `<tr><td>${i + 1}</td><td>${esc(r.nama)}</td><td data-label="Kelompok">${KELOMPOK[r.kelompok] || esc(r.kelompok)}</td>
         <td class="qr-num" data-label="Paket">${nf.format(num(r.jumlah_paket))}</td><td data-label="Kupon">${kupon}</td><td data-label="Status">${statusAmbil(r)}</td>
@@ -481,7 +481,11 @@
     const job = c.startPdfJob ? c.startPdfJob(mode) : null;
     try {
       const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      // Pratinjau satu kupon: halaman seukuran kupon saja (bukan A4). Cetak banyak kupon tetap A4.
+      const single = mode === "preview" && rows.length === 1;
+      const doc = single
+        ? new jsPDF({ orientation: "landscape", unit: "mm", format: [98, 70] })
+        : new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
       const th = activeYear();
       const logo = await c.loadImageAsPngDataUrl?.("logo-masjid.png", 400).catch(() => null);
       // Tulisan kepala kupon (ubah di sini bila perlu)
@@ -489,7 +493,7 @@
       const HEAD2 = "DEWAN KEMAKMURAN MASJID (DKM)";
       const HEAD3 = "MASJID JAMI' AL-IKHLAS";
       const HEAD4 = "Dsn. Pokek RW. 004 Ds. Kawunganten Kec. Cikaum Kab. Subang";
-      const W = 96, H = 68, GX = 4, GY = 4, MX = 7, MY = 6, PER_PAGE = 8, HD = 19;
+      const W = 96, H = 68, GX = 4, GY = 4, MX = single ? 1 : 7, MY = single ? 1 : 6, PER_PAGE = single ? 1 : 8, HD = 19;
       const fit = (txt, size, maxW, style) => {
         doc.setFont("helvetica", style); doc.setFontSize(size);
         while (size > 4 && doc.getTextWidth(txt) > maxW) { size -= 0.25; doc.setFontSize(size); }
@@ -1260,7 +1264,7 @@
       if (terbit) terbitkan([terbit.dataset.nterbit]);
       if (cetak) {
         const r = penerima.find((x) => x.id === cetak.dataset.ncetak);
-        if (r) kuponPdf([r], "print", r.kupon_no);
+        if (r) kuponPdf([r], "preview", r.kupon_no);
       }
     });
 
