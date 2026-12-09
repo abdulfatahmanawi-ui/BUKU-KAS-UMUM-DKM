@@ -243,8 +243,9 @@
       renderSrc("Pub", all);
       if (!list.length) { el("PubList").innerHTML = `<p class="empty-state">${cfg.emptyText}</p>`; return; }
       const f = (v) => (num(v) ? nf.format(num(v)) : "-");
-      const body = list.map((r, i) => `<tr><td>${i + 1}</td><td>${r.rt || r.rw ? `${esc(r.rt || "-")}/${esc(r.rw || "-")}` : "-"}</td><td>${f(r.jumlah_jiwa)}</td><td>${f(r.zakat_fitrah_uang)}</td><td>${num(r.zakat_fitrah_beras) ? nf1.format(num(r.zakat_fitrah_beras)) : "-"}</td><td>${f(r.bis_ramadhan)}</td><td>${f(r.zakat_mal)}</td><td>${f(r.infak_umum)}</td><td>${f(r.fidyah)}</td><td><b>${nf.format(total(r))}</b></td></tr>`).join("");
-      el("PubList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table"><thead><tr><th>No</th><th>RT/RW</th><th>Jiwa</th><th>Fitrah (Rp)</th><th>Beras (kg)</th><th>BIS (Rp)</th><th>Zakat Mal (Rp)</th><th>Infak (Rp)</th><th>Fidyah (Rp)</th><th>Jumlah (Rp)</th></tr></thead><tbody>${body}</tbody></table></div>`;
+      const pg = Pager.view(cfg.page + "Pub", list, "", () => renderPublic(d));
+      const body = pg.rows.map((r, i) => `<tr><td>${pg.offset + i + 1}</td><td>${r.rt || r.rw ? `${esc(r.rt || "-")}/${esc(r.rw || "-")}` : "-"}</td><td>${f(r.jumlah_jiwa)}</td><td>${f(r.zakat_fitrah_uang)}</td><td>${num(r.zakat_fitrah_beras) ? nf1.format(num(r.zakat_fitrah_beras)) : "-"}</td><td>${f(r.bis_ramadhan)}</td><td>${f(r.zakat_mal)}</td><td>${f(r.infak_umum)}</td><td>${f(r.fidyah)}</td><td><b>${nf.format(total(r))}</b></td></tr>`).join("");
+      el("PubList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table"><thead><tr><th>No</th><th>RT/RW</th><th>Jiwa</th><th>Fitrah (Rp)</th><th>Beras (kg)</th><th>BIS (Rp)</th><th>Zakat Mal (Rp)</th><th>Infak (Rp)</th><th>Fidyah (Rp)</th><th>Jumlah (Rp)</th></tr></thead><tbody>${body}</tbody></table></div>${pg.html}`;
     }
 
     function filtered() {
@@ -271,7 +272,8 @@
         return;
       }
       const chip = (label, value, cls = "") => num(value) ? `<span class="upz-chip ${cls}">${label} ${nf.format(num(value))}</span>` : "";
-      box.innerHTML = list.map((r) => {
+      const pg = Pager.view(cfg.page + "List", list, el("Search").value + "|" + settings.tahun_hijriah, render);
+      box.innerHTML = pg.rows.map((r) => {
         const addr = [r.alamat, (r.rt || r.rw) ? `RT ${r.rt || "-"}/RW ${r.rw || "-"}` : "", num(r.jumlah_jiwa) ? `${nf.format(num(r.jumlah_jiwa))} jiwa` : ""].filter(Boolean).join(" · ");
         const chips = [
           chip("Fitrah", r.zakat_fitrah_uang, "upz-chip-main"),
@@ -284,7 +286,7 @@
           <div class="upz-chips">${chips || '<span class="upz-chip">Belum ada nominal</span>'}</div>
           <div class="upz-item-actions"><button class="btn btn-outline" type="button" data-edit="${r.id}">Edit</button><button class="btn btn-muted" type="button" data-del="${r.id}">Hapus</button></div>
         </article>`;
-      }).join("");
+      }).join("") + pg.html;
     }
 
     function updateJumlah() {

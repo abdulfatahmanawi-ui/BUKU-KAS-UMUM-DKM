@@ -1,0 +1,10 @@
+PEMBARUAN: HALAMAN 10 BARIS + HIJRIAH NU
+Timpa file lama di folder utama repo dan tambahkan 2 file baru (BARU), lalu Ctrl+F5. Tidak ada SQL baru.
+
+1. halaman-daftar.js (BARU) - pembagi halaman Qurban dan UPZ
+2. hijri-nu.js (BARU)       - tanggal Hijriah mengikuti LF PBNU (tambah baris tiap ada ikhbar awal bulan)
+3. index.html               - memuat dua file baru + wadah halaman riwayat
+4. app.js, style.css        - riwayat transaksi 10 baris per halaman; gaya tombol halaman
+5. qurban.js                - Penerima dan Scan Kupon per halaman
+6. upz.js                   - Perhimpunan dan Pendistribusian per halaman
+7. share-jadwal.js, share-jadwal-bulanan.js, tv-mode.js - Hijriah NU di jadwal sholat

@@ -330,6 +330,7 @@
   }
   /* Daftar penerima untuk pengunjung (tanpa kupon, status, dan tombol kelola) */
   let guestPenerimaBusy = false;
+  let guestRows = [];
   async function loadPenerimaPublik() {
     const c = ctx();
     if (guestPenerimaBusy) return;
@@ -348,18 +349,27 @@
         $("qnGuestList").innerHTML = $("qsGuestList").innerHTML = '<p class="empty-state">Belum ada data penerima.</p>';
         return;
       }
-      const kel = (r) => KELOMPOK[r.kelompok] || esc(r.kelompok);
-      const head = (extra) => `<thead><tr><th>No</th><th>Nama</th><th>Kelompok</th><th class="qr-num">Paket</th>${extra}</tr></thead>`;
-      const bodyN = rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.nama)}</td><td data-label="Kelompok">${kel(r)}</td><td class="qr-num" data-label="Paket">${nf.format(num(r.paket))}</td></tr>`).join("");
-      const bodyS = rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.nama)}</td><td data-label="Kelompok">${kel(r)}</td><td class="qr-num" data-label="Paket">${nf.format(num(r.paket))}</td><td data-label="Status">${r.diambil ? '<span class="qr-ok">Sudah diambil</span>' : '<span class="muted">Belum diambil</span>'}</td></tr>`).join("");
-      $("qnGuestList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table">${head("")}<tbody>${bodyN}</tbody></table></div>`;
-      $("qsGuestList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table">${head("<th>Status</th>")}<tbody>${bodyS}</tbody></table></div>`;
+      guestRows = rows;
+      renderGuestPenerima();
     } catch (err) {
       console.error("Qurban penerima publik:", err);
       const msg = '<p class="empty-state">Data belum dapat dimuat. Jalankan supabase-migration-qurban-penerima-publik.sql di Supabase terlebih dahulu.</p>';
       $("qnGuestList").innerHTML = $("qsGuestList").innerHTML = msg;
     } finally {
       guestPenerimaBusy = false;
+    }
+  }
+  function renderGuestPenerima() {
+    {
+      const rows = guestRows;
+      const kel = (r) => KELOMPOK[r.kelompok] || esc(r.kelompok);
+      const head = (extra) => `<thead><tr><th>No</th><th>Nama</th><th>Kelompok</th><th class="qr-num">Paket</th>${extra}</tr></thead>`;
+      const pn = Pager.view("qnGuest", rows, "", renderGuestPenerima);
+      const ps = Pager.view("qsGuest", rows, "", renderGuestPenerima);
+      const bodyN = pn.rows.map((r, i) => `<tr><td>${pn.offset + i + 1}</td><td>${esc(r.nama)}</td><td data-label="Kelompok">${kel(r)}</td><td class="qr-num" data-label="Paket">${nf.format(num(r.paket))}</td></tr>`).join("");
+      const bodyS = ps.rows.map((r, i) => `<tr><td>${ps.offset + i + 1}</td><td>${esc(r.nama)}</td><td data-label="Kelompok">${kel(r)}</td><td class="qr-num" data-label="Paket">${nf.format(num(r.paket))}</td><td data-label="Status">${r.diambil ? '<span class="qr-ok">Sudah diambil</span>' : '<span class="muted">Belum diambil</span>'}</td></tr>`).join("");
+      $("qnGuestList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table">${head("")}<tbody>${bodyN}</tbody></table></div>${pn.html}`;
+      $("qsGuestList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table">${head("<th>Status</th>")}<tbody>${bodyS}</tbody></table></div>${ps.html}`;
     }
   }
   function filteredPenerima() {
@@ -381,16 +391,17 @@
       $("qnList").innerHTML = `<p class="empty-state">${penerima.length ? "Tidak ada data yang cocok." : "Belum ada penerima untuk tahun ini."}</p>`;
       return;
     }
-    const body = list.map((r, i) => {
+    const pg = Pager.view("qnList", list, [$("qnSearch").value, $("qnFilter").value, activeYear()].join("|"), renderPenerima);
+    const body = pg.rows.map((r, i) => {
       const kupon = r.kupon_no ? `<span class="qr-no">${esc(r.kupon_no)}</span>` : `<span class="muted">Belum terbit</span>`;
       const act = r.kupon_no
         ? `<button class="btn btn-primary" type="button" data-ncetak="${r.id}">Kupon</button>`
         : `<button class="btn btn-primary" type="button" data-nterbit="${r.id}">Terbitkan</button>`;
-      return `<tr><td>${i + 1}</td><td>${esc(r.nama)}</td><td data-label="Kelompok">${KELOMPOK[r.kelompok] || esc(r.kelompok)}</td>
+      return `<tr><td>${pg.offset + i + 1}</td><td>${esc(r.nama)}</td><td data-label="Kelompok">${KELOMPOK[r.kelompok] || esc(r.kelompok)}</td>
         <td class="qr-num" data-label="Paket">${nf.format(num(r.jumlah_paket))}</td><td data-label="Kupon">${kupon}</td><td data-label="Status">${statusAmbil(r)}</td>
         <td><div class="qr-act">${act}<button class="btn btn-outline" type="button" data-nedit="${r.id}">Edit</button><button class="btn btn-muted" type="button" data-ndel="${r.id}">Hapus</button></div></td></tr>`;
     }).join("");
-    $("qnList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table qr-cards"><thead><tr><th>No</th><th>Nama</th><th>Kelompok</th><th class="qr-num">Paket</th><th>Kupon</th><th>Status</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
+    $("qnList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table qr-cards"><thead><tr><th>No</th><th>Nama</th><th>Kelompok</th><th class="qr-num">Paket</th><th>Kupon</th><th>Status</th><th></th></tr></thead><tbody>${body}</tbody></table></div>${pg.html}`;
   }
   function resetPenerimaForm() {
     $("qnForm").reset();
@@ -919,10 +930,11 @@
       $("qsList").innerHTML = `<p class="empty-state">${issued.length ? "Tidak ada data." : "Belum ada kupon yang diterbitkan."}</p>`;
       return;
     }
-    const body = list.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.nama)}</td><td data-label="Kelompok">${KELOMPOK[r.kelompok] || esc(r.kelompok)}</td>
+    const pg = Pager.view("qsList", list, [f, activeYear()].join("|"), renderScan);
+    const body = pg.rows.map((r, i) => `<tr><td>${pg.offset + i + 1}</td><td>${esc(r.nama)}</td><td data-label="Kelompok">${KELOMPOK[r.kelompok] || esc(r.kelompok)}</td>
       <td class="qr-num" data-label="Paket">${nf.format(num(r.jumlah_paket))}</td><td data-label="Kupon"><span class="qr-no">${esc(r.kupon_no)}</span></td><td data-label="Status">${statusAmbil(r)}</td>
       <td>${r.diambil_at ? `<button class="btn btn-muted" type="button" data-sbatal="${r.id}">Batalkan</button>` : ""}</td></tr>`).join("");
-    $("qsList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table qr-cards"><thead><tr><th>No</th><th>Nama</th><th>Kelompok</th><th class="qr-num">Paket</th><th>Kupon</th><th>Status</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
+    $("qsList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table qr-cards"><thead><tr><th>No</th><th>Nama</th><th>Kelompok</th><th class="qr-num">Paket</th><th>Kupon</th><th>Status</th><th></th></tr></thead><tbody>${body}</tbody></table></div>${pg.html}`;
   }
 
   /* ---------- Laporan Qurban (PDF) ---------- */
