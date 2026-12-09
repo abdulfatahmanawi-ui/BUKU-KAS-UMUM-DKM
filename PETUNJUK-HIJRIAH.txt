@@ -1,0 +1,10 @@
+HIJRIAH MENGIKUTI NU (LF PBNU) + RIWAYAT PER HALAMAN
+Timpa file berikut di folder utama repo, tambahkan hijri-nu.js, lalu Ctrl+F5:
+1. hijri-nu.js (BARU)      - tabel awal bulan Hijriah menurut LF PBNU
+2. index.html              - memuat hijri-nu.js, Hijriah jadwal salat, wadah halaman riwayat
+3. share-jadwal.js, share-jadwal-bulanan.js, tv-mode.js - memakai tabel NU
+4. app.js, style.css       - riwayat transaksi 10 baris per halaman (zip sebelumnya)
+Zip ini sudah mencakup pembaruan zip sebelumnya.
+
+MEMPERBARUI TANGGAL: tiap LF PBNU mengumumkan awal bulan, tambah satu baris di AWAL_BULAN_NU pada hijri-nu.js.
+Tanggal di luar tabel otomatis memakai perhitungan lama (Umm al-Qura).

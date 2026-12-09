@@ -162,6 +162,7 @@
   const BULAN_H = ["Muharram", "Safar", "Rabiulawal", "Rabiulakhir", "Jumadilawal", "Jumadilakhir", "Rajab", "Syaban", "Ramadan", "Syawal", "Zulkaidah", "Zulhijah"];
   function hijriOf(p) {
     // Angka saja dari Intl; nama bulan ditulis sendiri karena sebagian browser HP tidak punya nama bulan Hijriyah berbahasa Indonesia.
+    if (window.HijriNU) { const h = window.HijriNU.of(p.year, p.month, p.day); if (h) return `${h.d} ${BULAN_H[h.m - 1]} ${h.y} H`; }
     const dt = new Date(Date.UTC(p.year, p.month - 1, p.day, 12));
     for (const cal of ["islamic-umalqura", "islamic"]) {
       try {

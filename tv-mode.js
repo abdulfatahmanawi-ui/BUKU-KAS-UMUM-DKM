@@ -75,6 +75,7 @@
 
   /* ---------- Hijriah (sama dengan share-jadwal.js) ---------- */
   function hijri() {
+    if (window.HijriNU) { var hn = window.HijriNU.today(); if (hn) return hn.d + " " + BULAN_H[hn.m - 1] + " " + hn.y + " H"; }
     var cals = ["islamic-umalqura", "islamic"];
     for (var i = 0; i < cals.length; i++) {
       try {

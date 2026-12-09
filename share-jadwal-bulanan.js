@@ -22,6 +22,7 @@
   const ym = (y, m) => `${y}-${String(m).padStart(2, "0")}`;
 
   function hijriOf(y, m, d) {
+    if (window.HijriNU) { const h = window.HijriNU.of(y, m, d); if (h) return { m: h.m, y: h.y }; }
     const dt = new Date(Date.UTC(y, m - 1, d, 12));
     for (const cal of ["islamic-umalqura", "islamic"]) {
       try {

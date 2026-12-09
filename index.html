@@ -1069,13 +1069,14 @@
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="share-jadwal.js?v=share-20261204b"></script>
-  <script src="share-jadwal-bulanan.js?v=bulanan-20261206a"></script>
+  <script src="hijri-nu.js?v=hijrinu-20261210a"></script>
+  <script src="share-jadwal.js?v=share-20261210a"></script>
+  <script src="share-jadwal-bulanan.js?v=bulanan-20261210a"></script>
   <script src="app.js?v=halaman-20261210a"></script>
   <script src="upz.js?v=upz-20261130d"></script>
   <script src="qurban.js?v=imp1-qurban-20261209b"></script>
   <script src="tampilan-baru.js?v=ui-20261201b"></script>
-  <script src="tv-mode.js?v=tv-20261205a"></script>
+  <script src="tv-mode.js?v=tv-20261210a"></script>
   <script src="login-baru.js?v=login-20261206a"></script>
   <script src="popup-form.js?v=popup-20261209a"></script>
   <script>
@@ -1116,7 +1117,9 @@
         // Angka dari Intl, nama bulan ditulis sendiri (nama bulan & era "SM" dari browser HP tidak konsisten).
         const BULAN_H = ["Muharram", "Safar", "Rabiulawal", "Rabiulakhir", "Jumadilawal", "Jumadilakhir", "Rajab", "Syaban", "Ramadan", "Syawal", "Zulkaidah", "Zulhijah"];
         let teks = "";
-        for (const cal of ["islamic-umalqura", "islamic"]) {
+        const nu = window.HijriNU && window.HijriNU.today();
+        if (nu) teks = nu.d + " " + BULAN_H[nu.m - 1] + " " + nu.y + " H";
+        if (!teks) for (const cal of ["islamic-umalqura", "islamic"]) {
           try {
             const v = Object.fromEntries(new Intl.DateTimeFormat("en-u-ca-" + cal + "-nu-latn", {
               day: "numeric", month: "numeric", year: "numeric", timeZone: "Asia/Jakarta"
