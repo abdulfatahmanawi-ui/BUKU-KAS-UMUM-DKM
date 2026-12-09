@@ -11,7 +11,7 @@
   const KELOMPOK = { PESERTA: "Peserta", PANITIA: "Panitia", WARGA: "Warga", RT013: "Warga RT 013", RT014: "Warga RT 014", RT015: "Warga RT 015", RT016: "Warga RT 016" };
   const HEWAN = { SAPI: "Sapi", KAMBING: "Kambing" };
   const PER_SAPI = 7;          // 1 ekor sapi = 7 peserta
-  const MAX_PERIODE = 2;       // jumlah periode penyembelihan
+  const MAX_PERIODE = 2;       // jumlah periode pemotongan
   const SQL_PERIODE = "supabase-migration-qurban-periode.sql";
   const ekorSapi = (n) => Math.ceil(num(n) / PER_SAPI);
   const SQL = "supabase-migration-qurban.sql";
@@ -945,7 +945,7 @@
         after();
       }
       if (secP) {
-        // Satu tabel: No, Nama Peserta, Jenis Hewan Qurban, Periode Penyembelihan, Ket.
+        // Satu tabel: No, Nama Peserta, Jenis Hewan Qurban, Periode Pemotongan, Ket.
         doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(0, 0, 0);
         doc.text("Rekap Peserta Qurban", margin + 4, y);
         y += 4;
@@ -954,10 +954,10 @@
         doc.autoTable({
           ...grid, startY: y,
           styles: { ...grid.styles, fontSize: 9.5, cellPadding: 2.6, minCellHeight: 8, halign: "left" },
-          head: [["No.", "Nama Peserta", "Jenis Hewan Qurban", "Periode Penyembelihan", "Ket"]],
+          head: [["No.", "Nama Peserta", "Jenis Hewan Qurban", "Periode Pemotongan", "Ket"]],
           body: urut.length ? urut.map((r, i) => [i + 1, r.nama, HEWAN[r.jenis_hewan] || r.jenis_hewan, periodeTxt(r), ""])
             : [[{ content: "Belum ada peserta qurban.", colSpan: 5, styles: { halign: "center" } }]],
-          columnStyles: { 0: { cellWidth: 14 }, 2: { cellWidth: 40 }, 3: { cellWidth: 44 }, 4: { cellWidth: 24 } }
+          columnStyles: { 0: { cellWidth: 14, halign: "center" }, 2: { cellWidth: 40, halign: "center" }, 3: { cellWidth: 44, halign: "center" }, 4: { cellWidth: 24 } }
         });
         after();
       }
