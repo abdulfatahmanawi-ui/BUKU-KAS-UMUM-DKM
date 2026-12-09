@@ -1238,7 +1238,7 @@
       const ed = e.target.closest("[data-pedit]");
       const del = e.target.closest("[data-pdel]");
       const cert = e.target.closest("[data-pcert]");
-      if (cert) { const r = peserta.find((x) => x.id === cert.dataset.pcert); if (r) sertifikatPdf([r], "save"); }
+      if (cert) { const r = peserta.find((x) => x.id === cert.dataset.pcert); if (r) sertifikatPdf([r], "preview"); }
       if (ed) beginEditPeserta(ed.dataset.pedit);
       if (del) deletePeserta(del.dataset.pdel);
     });
