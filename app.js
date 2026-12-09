@@ -1001,7 +1001,6 @@
         <td class="action-col">
           <div class="row-actions">
             <button class="mini-btn receipt" type="button" data-receipt="${escapeHtml(item.id)}">Kwitansi</button>
-            <button class="mini-btn receipt" type="button" data-receipt-print="${escapeHtml(item.id)}">Cetak</button>
             <button class="mini-btn" type="button" data-edit="${escapeHtml(item.id)}">Edit</button>
             <button class="mini-btn delete" type="button" data-delete="${escapeHtml(item.id)}">Hapus</button>
           </div>
@@ -1266,7 +1265,7 @@
     if (job && job.win && !job.sent) { try { job.win.close(); } catch (err) { /* abaikan */ } }
   }
   function deliverPdf(doc, filename, job) {
-    if (job && job.mode === "preview") { showPdfPreview(doc, filename); return; }
+    if (job && job.mode === "preview") { showPdfPreview(doc, filename, { share: Boolean(job.share) }); return; }
     if (!job || job.mode !== "print") { doc.save(filename); return; }
     job.sent = true;
     try { doc.setProperties({ title: filename.replace(/\.pdf$/i, "") }); } catch (err) { /* abaikan */ }
@@ -1292,7 +1291,7 @@
   }
 
   // ===== Pratinjau PDF =====
-  // Mode "preview": PDF ditampilkan dalam jendela pratinjau (per halaman) dengan tombol Unduh, Cetak, dan Tutup.
+  // Mode "preview": PDF ditampilkan dalam jendela pratinjau (per halaman) dengan tombol Unduh, Cetak, Share (kwitansi), dan Tutup.
   const PDFJS_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
   const PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   function ensurePdfJs() {
@@ -1324,7 +1323,22 @@
       .pv-msg{color:#fff;text-align:center;padding:24px;font-size:14px}`;
     document.head.appendChild(st);
   }
-  async function showPdfPreview(doc, filename) {
+  // Bagikan PDF lewat menu berbagi perangkat (WhatsApp, dll.). Jika tidak didukung, file diunduh.
+  async function sharePdf(doc, filename) {
+    const title = filename.replace(/\.pdf$/i, "").replace(/_/g, " ");
+    try {
+      const file = new File([doc.output("blob")], filename, { type: "application/pdf" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title, text: title });
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === "AbortError") return; // dibatalkan pengguna
+    }
+    doc.save(filename);
+    showToast("Perangkat ini belum mendukung berbagi file langsung. PDF diunduh, silakan kirim lewat WhatsApp.");
+  }
+  async function showPdfPreview(doc, filename, opts = {}) {
     ensurePreviewStyle();
     const old = document.getElementById("pdfPreviewModal");
     if (old) old.remove();
@@ -1358,6 +1372,7 @@
       title,
       mk("Unduh PDF", "btn-primary", () => doc.save(filename)),
       mk("Cetak", "btn-primary", () => deliverPdf(doc, filename, startPdfJob("print"))),
+      ...(opts.share ? [mk("Share", "btn-primary", () => sharePdf(doc, filename))] : []),
       mk("Tutup", "btn-outline", close)
     );
     wrap.append(bar, body);
@@ -1393,6 +1408,7 @@
 
   async function printReceipt(id, mode) {
     const job = startPdfJob(mode);
+    job.share = true;
     try { await printReceiptCore(id, job); } finally { endPdfJob(job); }
   }
   async function exportPdf(mode) {
@@ -2536,11 +2552,9 @@
       const editButton = event.target.closest("[data-edit]");
       const deleteButton = event.target.closest("[data-delete]");
       const receiptButton = event.target.closest("[data-receipt]");
-      const receiptPrintButton = event.target.closest("[data-receipt-print]");
       if (editButton) beginEdit(editButton.dataset.edit);
       if (deleteButton) deleteTransaction(deleteButton.dataset.delete);
-      if (receiptButton) printReceipt(receiptButton.dataset.receipt, "save");
-      if (receiptPrintButton) printReceipt(receiptPrintButton.dataset.receiptPrint, "print");
+      if (receiptButton) printReceipt(receiptButton.dataset.receipt, "preview");
     });
   }
 
