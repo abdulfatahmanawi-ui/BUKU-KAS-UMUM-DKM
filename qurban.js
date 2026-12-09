@@ -984,6 +984,14 @@
         const belumK = K.filter((r) => !r.diambil_at);
         const pkt = (a) => a.reduce((t, r) => t + num(r.jumlah_paket), 0);
         const namaKel = (k) => KELOMPOK[k] || k;
+        // Lebar kolom seragam untuk kedua daftar kupon (sudah & belum diambil)
+        const kolomKupon = {
+          0: { cellWidth: 10, halign: "center" },
+          1: { cellWidth: 52 },
+          2: { cellWidth: 38 },
+          3: { cellWidth: 32, halign: "center" },
+          4: { cellWidth: 20, halign: "center" }
+        };
         heading("Ringkasan Kupon");
         doc.autoTable({
           ...grid, startY: y, body: [
@@ -1008,8 +1016,8 @@
           ...grid, startY: y,
           head: [["No", "Kelompok", "Kupon", "Sudah Diambil", "Belum Diambil", "Paket Tersalurkan"]],
           body: kelRows.length ? kelRows : [[{ content: "Belum ada kupon yang diterbitkan.", colSpan: 6, styles: { halign: "center" } }]],
-          foot: kelRows.length ? [[{ content: "Jumlah", colSpan: 2, styles: { halign: "right" } }, nf.format(K.length), nf.format(sudahK.length), nf.format(belumK.length), nf.format(pkt(sudahK))]] : undefined,
-          columnStyles: { 0: { cellWidth: 10, halign: "center" }, 2: { halign: "right" }, 3: { halign: "right" }, 4: { halign: "right" }, 5: { halign: "right" } }
+          foot: kelRows.length ? [[{ content: "Jumlah", colSpan: 2, styles: { halign: "center" } }, ...[K.length, sudahK.length, belumK.length, pkt(sudahK)].map((v) => ({ content: nf.format(v), styles: { halign: "center" } }))]] : undefined,
+          columnStyles: { 0: { cellWidth: 10, halign: "center" }, 2: { halign: "center" }, 3: { halign: "center" }, 4: { halign: "center" }, 5: { halign: "center" } }
         });
         after();
 
@@ -1019,7 +1027,7 @@
           head: [["No", "Nama", "Kelompok", "No Kupon", "Paket", "Waktu Diambil"]],
           body: sudahK.length ? sudahK.map((r, i) => [i + 1, r.nama, namaKel(r.kelompok), r.kupon_no, nf.format(num(r.jumlah_paket)), fmtWaktu(r.diambil_at)])
             : [[{ content: "Belum ada kupon yang diambil.", colSpan: 6, styles: { halign: "center", fontStyle: "italic" } }]],
-          columnStyles: { 0: { cellWidth: 10, halign: "center" }, 3: { halign: "center" }, 4: { halign: "right" } }
+          columnStyles: kolomKupon
         });
         after();
 
@@ -1029,7 +1037,7 @@
           head: [["No", "Nama", "Kelompok", "No Kupon", "Paket"]],
           body: belumK.length ? belumK.map((r, i) => [i + 1, r.nama, namaKel(r.kelompok), r.kupon_no, nf.format(num(r.jumlah_paket))])
             : [[{ content: "Semua kupon sudah diambil.", colSpan: 5, styles: { halign: "center", fontStyle: "italic" } }]],
-          columnStyles: { 0: { cellWidth: 10, halign: "center" }, 3: { halign: "center" }, 4: { halign: "right" } }
+          columnStyles: kolomKupon
         });
         after();
       }
