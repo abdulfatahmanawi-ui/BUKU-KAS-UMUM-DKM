@@ -11,7 +11,14 @@
   const KELOMPOK = { PESERTA: "Peserta", PANITIA: "Panitia", WARGA: "Warga", RT013: "Warga RT 013", RT014: "Warga RT 014", RT015: "Warga RT 015", RT016: "Warga RT 016" };
   const HEWAN = { SAPI: "Sapi", KAMBING: "Kambing" };
   const PER_SAPI = 7;          // 1 ekor sapi = 7 peserta
-  const MAX_PERIODE = 2;       // jumlah periode pemotongan
+  // Periode peserta. Nilai 1 dan 2 tetap (data lama aman): 1 = Tahun Sekarang, 2 = Tahun Depan; 3 = Tahun Lalu.
+  const PERIODE = [
+    { v: 3, label: "Tahun Lalu" },
+    { v: 1, label: "Tahun Sekarang" },
+    { v: 2, label: "Tahun Depan" }
+  ];
+  const periodeLabel = (v) => (PERIODE.find((p) => p.v === num(v)) || {}).label || "";
+  const periodeUrut = (v) => { const i = PERIODE.findIndex((p) => p.v === num(v)); return i < 0 ? 99 : i; };
   const SQL_PERIODE = "supabase-migration-qurban-periode.sql";
   const ekorSapi = (n) => Math.ceil(num(n) / PER_SAPI);
   const SQL = "supabase-migration-qurban.sql";
@@ -155,24 +162,24 @@
       const s = sisaOf(r);
       return `<tr><td>${i + 1}</td><td>${esc(r.nama)}</td>
         <td data-label="Jenis Hewan">${HEWAN[r.jenis_hewan] || esc(r.jenis_hewan)}</td>
-        <td data-label="Tahap"><select class="qr-periode-sel" data-pperiode="${r.id}" aria-label="Tahap ${esc(r.nama)}">${periodeOptions(r.periode)}</select></td>
+        <td data-label="Periode"><select class="qr-periode-sel" data-pperiode="${r.id}" aria-label="Periode ${esc(r.nama)}">${periodeOptions(r.periode)}</select></td>
         <td class="qr-num" data-label="Masuk">${rp(r.masuk)}</td>
         <td class="qr-num ${s ? "qr-due" : "qr-ok"}" data-label="Sisa">${s ? rp(s) : "Lunas"}</td>
         <td><div class="qr-act"><button class="btn btn-primary" type="button" data-pcert="${r.id}">Sertifikat</button><button class="btn btn-outline" type="button" data-pedit="${r.id}">Edit</button><button class="btn btn-muted" type="button" data-pdel="${r.id}">Hapus</button></div></td></tr>`;
     }).join("");
-    $("qpList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table qr-cards"><thead><tr><th>No</th><th>Nama</th><th>Jenis Hewan</th><th>Tahap</th><th class="qr-num">Masuk</th><th class="qr-num">Sisa</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
+    $("qpList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table qr-cards"><thead><tr><th>No</th><th>Nama</th><th>Jenis Hewan</th><th>Periode</th><th class="qr-num">Masuk</th><th class="qr-num">Sisa</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
   }
   function periodeOptions(sel) {
     let h = `<option value=""${sel ? "" : " selected"}>Belum ditentukan</option>`;
-    for (let p = 1; p <= MAX_PERIODE; p++) h += `<option value="${p}"${num(sel) === p ? " selected" : ""}>Tahap ${p}</option>`;
+    PERIODE.forEach((p) => { h += `<option value="${p.v}"${num(sel) === p.v ? " selected" : ""}>${p.label}</option>`; });
     return h;
   }
   function fillPeriodeControls() {
     if ($("qpPeriode") && !$("qpPeriode").options.length) $("qpPeriode").innerHTML = periodeOptions(null);
     const f = $("qpFilterPeriode");
     if (f && !f.options.length) {
-      let h = '<option value="all">Semua tahap</option>';
-      for (let p = 1; p <= MAX_PERIODE; p++) h += `<option value="${p}">Tahap ${p}</option>`;
+      let h = '<option value="all">Semua periode</option>';
+      PERIODE.forEach((p) => { h += `<option value="${p.v}">${p.label}</option>`; });
       h += '<option value="none">Belum ditentukan</option>';
       f.innerHTML = h;
     }
@@ -181,14 +188,14 @@
     const el = $("qpPeriodeInfo");
     if (!el) return;
     const parts = [], warn = [];
-    for (let p = 1; p <= MAX_PERIODE; p++) {
+    for (const { v: p, label } of PERIODE) {
       const g = peserta.filter((r) => num(r.periode) === p);
       const sapi = g.filter((r) => r.jenis_hewan === "SAPI").length;
       const kam = g.length - sapi;
       const masuk = g.reduce((t, r) => t + num(r.masuk), 0);
       const hewan = [sapi ? `${ekorSapi(sapi)} sapi` : "", kam ? `${kam} kambing` : ""].filter(Boolean).join(" + ") || "0 hewan";
-      parts.push(`Tahap ${p}: ${g.length} peserta (${hewan}) · Masuk ${rp(masuk)}`);
-      if (sapi > PER_SAPI) warn.push(`Tahap ${p} berisi ${sapi} peserta sapi, melebihi ${PER_SAPI} orang per ekor.`);
+      parts.push(`${label}: ${g.length} peserta (${hewan}) · Masuk ${rp(masuk)}`);
+      if (sapi > PER_SAPI) warn.push(`${label} berisi ${sapi} peserta sapi, melebihi ${PER_SAPI} orang per ekor.`);
     }
     const belum = peserta.filter((r) => !num(r.periode)).length;
     if (belum) parts.push(`Belum ditentukan: ${belum} peserta`);
@@ -200,13 +207,13 @@
     const val = value ? parseInt(value, 10) : null;
     const { error } = await ctx().client.from("qurban_peserta").update({ periode: val }).eq("id", id);
     if (error) {
-      toast(error.message && /periode/i.test(error.message) ? `Kolom tahap belum ada. Jalankan ${SQL_PERIODE} di Supabase.` : "Gagal mengubah tahap: " + error.message);
+      toast(error.message && /periode/i.test(error.message) ? `Kolom periode belum ada atau belum diperbarui. Jalankan ${SQL_PERIODE} di Supabase.` : "Gagal mengubah periode: " + error.message);
       renderPeserta();
       return;
     }
     r.periode = val;
     renderPeserta();
-    toast(val ? `${r.nama} dipindah ke Tahap ${val}.` : `${r.nama}: tahap dikosongkan.`);
+    toast(val ? `${r.nama} dipindah ke ${periodeLabel(val)}.` : `${r.nama}: periode dikosongkan.`);
   }
   function updateSisa() {
     const s = Math.max(0, num($("qpHarga").value) - num($("qpMasuk").value));
@@ -273,7 +280,7 @@
     $("qpSaveBtn").disabled = false;
     if (error) {
       console.error(error);
-      setMsg("qpMsg", /periode/i.test(error.message || "") ? `Kolom tahap belum ada. Jalankan ${SQL_PERIODE} di Supabase.` : "Gagal menyimpan: " + error.message);
+      setMsg("qpMsg", /periode/i.test(error.message || "") ? `Kolom periode belum ada atau belum diperbarui. Jalankan ${SQL_PERIODE} di Supabase.` : "Gagal menyimpan: " + error.message);
       return;
     }
     const savedYear = payload.tahun_hijriah;
@@ -949,8 +956,8 @@
         doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(0, 0, 0);
         doc.text("Rekap Peserta Qurban", margin + 4, y);
         y += 4;
-        const urut = [...P].sort((a, b) => (num(a.periode) || 99) - (num(b.periode) || 99));
-        const periodeTxt = (r) => (num(r.periode) ? `Tahap ${num(r.periode)}` : "-");
+        const urut = [...P].sort((a, b) => periodeUrut(a.periode) - periodeUrut(b.periode));
+        const periodeTxt = (r) => (periodeLabel(r.periode) || "-");
         doc.autoTable({
           ...grid, startY: y,
           styles: { ...grid.styles, fontSize: 9.5, cellPadding: 2.6, minCellHeight: 8, halign: "left" },

@@ -604,7 +604,7 @@
     <div id="qpAdmin" class="hidden">
       <section id="qlPPanel" class="panel">
         <div class="upz-head"><div><p class="eyebrow green">LAPORAN</p><h3>Cetak Rekap Peserta</h3></div></div>
-        <p class="help-text">Berisi daftar peserta dibagi Tahap 1 dan Tahap 2, lengkap dengan jumlah masuk dan sisa. Laporan memuat kop surat DKM, titimangsa, dan tanda tangan. Nama Ketua DKM diambil dari menu Profil.</p>
+        <p class="help-text">Berisi daftar peserta dibagi Tahun Lalu, Tahun Sekarang, dan Tahun Depan, lengkap dengan jumlah masuk dan sisa. Laporan memuat kop surat DKM, titimangsa, dan tanda tangan. Nama Ketua DKM diambil dari menu Profil.</p>
         <div class="qr-tools">
           <label class="qr-grow">Nama Ketua Panitia<input id="qlPKetua" type="text" maxlength="120" placeholder="Ketik nama ketua panitia qurban" autocomplete="off"></label>
           <label>Tanggal Cetak<input id="qlPTgl" type="date"></label>
@@ -614,7 +614,7 @@
           <span id="qlPMsg" class="form-message" role="status"></span>
         </div>
       </section>
-      <section class="panel qr-year-panel"><div class="qr-tools"><label>Tahun Terpilih (Hijriah)<select id="qpTahun"></select></label><p class="help-text qr-grow">Pilih tahun untuk melihat atau menambah data tahun lain. Peserta pada tiap tahun dibagi menjadi Tahap 1 dan Tahap 2. Data tiap tahun terpisah.</p></div></section>
+      <section class="panel qr-year-panel"><div class="qr-tools"><label>Tahun Terpilih (Hijriah)<select id="qpTahun"></select></label><p class="help-text qr-grow">Pilih tahun untuk melihat atau menambah data tahun lain. Peserta pada tiap tahun dibagi menjadi Tahun Lalu, Tahun Sekarang, dan Tahun Depan. Data tiap tahun terpisah.</p></div></section>
       <section class="panel admin-panel">
         <div class="upz-head"><div><p class="eyebrow green">INPUT DATA</p><h3 id="qpFormTitle">Tambah Peserta</h3></div></div>
         <form id="qpForm" class="upz-form">
@@ -622,7 +622,7 @@
           <label class="upz-wide">Nama Peserta<input id="qpNama" type="text" maxlength="160" required></label>
           <label>Jenis Hewan<select id="qpHewan"><option value="SAPI">Sapi</option><option value="KAMBING">Kambing</option></select></label>
           <label>Tahun Qurban (Hijriah)<select id="qpFormTahun"></select></label>
-          <label>Tahap Pemotongan<select id="qpPeriode"></select></label>
+          <label>Periode Pemotongan<select id="qpPeriode"></select></label>
           <label>Biaya (Rp)<input id="qpHarga" type="number" min="0" step="1" value="0"></label>
           <label>Masuk (Rp)<input id="qpMasuk" type="number" min="0" step="1" value="0"></label>
           <label>Sisa<input id="qpSisa" type="text" readonly></label>
@@ -636,7 +636,7 @@
       </section>
       <section class="panel">
         <div class="upz-head"><div><p class="eyebrow green">DAFTAR PESERTA</p><h3 id="qpListTitle">Peserta Qurban</h3></div></div>
-        <div class="qr-tools"><label class="qr-grow">Cari nama<input id="qpSearch" type="search" placeholder="Ketik nama peserta"></label><label>Tahap<select id="qpFilterPeriode"></select></label><label>Tanggal Sertifikat<input id="qpCertTgl" type="date"></label><button id="qpCertAllBtn" class="btn btn-outline" type="button" disabled>Unduh Semua Sertifikat</button></div>
+        <div class="qr-tools"><label class="qr-grow">Cari nama<input id="qpSearch" type="search" placeholder="Ketik nama peserta"></label><label>Periode<select id="qpFilterPeriode"></select></label><label>Tanggal Sertifikat<input id="qpCertTgl" type="date"></label><button id="qpCertAllBtn" class="btn btn-outline" type="button" disabled>Unduh Semua Sertifikat</button></div>
         <p id="qpSummary" class="qr-line"></p>
         <p id="qpPeriodeInfo" class="qr-line"></p>
         <div id="qpList"><p class="empty-state">Memuat data...</p></div>
