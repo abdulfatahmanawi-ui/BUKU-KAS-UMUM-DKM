@@ -9,7 +9,9 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const page = () => window.location.hash.slice(1);
   const KELOMPOK = { PESERTA: "Peserta", PANITIA: "Panitia", WARGA: "Warga", RT013: "Warga RT 013", RT014: "Warga RT 014", RT015: "Warga RT 015", RT016: "Warga RT 016" };
-  const HEWAN = { SAPI: "Sapi", KAMBING: "Kambing" };
+  const HEWAN = { SAPI: "Sapi", KAMBING: "Kambing", DOMBA: "Domba" };
+  // Teks ringkas jumlah hewan: sapi dihitung per ekor (7 peserta), kambing & domba per peserta
+  const hewanText = (sapi, kam, domba, sep) => [sapi ? `${nf.format(ekorSapi(sapi))} sapi` : "", kam ? `${nf.format(kam)} kambing` : "", domba ? `${nf.format(domba)} domba` : ""].filter(Boolean).join(sep) || "0 hewan";
   const PER_SAPI = 7;          // 1 ekor sapi = 7 peserta
   // Periode peserta. Nilai 1 dan 2 tetap (data lama aman): 1 = Tahun Sekarang, 2 = Tahun Depan; 3 = Tahun Kemarin.
   const PERIODE = [
@@ -84,7 +86,7 @@
     $("qrNote").textContent = th ? "" : "Belum ada data qurban.";
     if (ctx().canQurban) $("qrTahun").value = activeYear();
     $("qrPeserta").textContent = nf.format(num(d.peserta));
-    $("qrHewan").textContent = `${nf.format(ekorSapi(d.sapi))} sapi · ${nf.format(num(d.kambing))} kambing`;
+    $("qrHewan").textContent = num(d.domba) ? `${nf.format(ekorSapi(d.sapi))} sapi · ${nf.format(num(d.kambing))} kambing · ${nf.format(num(d.domba))} domba` : `${nf.format(ekorSapi(d.sapi))} sapi · ${nf.format(num(d.kambing))} kambing`;
     $("qrMasuk").textContent = rp(d.masuk);
     $("qrSisa").textContent = rp(d.sisa);
     $("qrPenerima").textContent = `${nf.format(num(d.penerima))} (${nf.format(num(d.paket))} paket)`;
@@ -191,9 +193,10 @@
     for (const { v: p, label } of PERIODE) {
       const g = peserta.filter((r) => num(r.periode) === p);
       const sapi = g.filter((r) => r.jenis_hewan === "SAPI").length;
-      const kam = g.length - sapi;
+      const domba = g.filter((r) => r.jenis_hewan === "DOMBA").length;
+      const kam = g.length - sapi - domba;
       const masuk = g.reduce((t, r) => t + num(r.masuk), 0);
-      const hewan = [sapi ? `${ekorSapi(sapi)} sapi` : "", kam ? `${kam} kambing` : ""].filter(Boolean).join(" + ") || "0 hewan";
+      const hewan = hewanText(sapi, kam, domba, " + ");
       parts.push(`${label}: ${g.length} peserta (${hewan}) · Masuk ${rp(masuk)}`);
       if (sapi > PER_SAPI) warn.push(`${label} berisi ${sapi} peserta sapi, melebihi ${PER_SAPI} orang per ekor.`);
     }
@@ -930,7 +933,8 @@
       const target = P.reduce((t, r) => t + num(r.harga), 0);
       const sisa = P.reduce((t, r) => t + sisaOf(r), 0);
       const sapi = P.filter((r) => r.jenis_hewan === "SAPI").length;
-      const kam = P.length - sapi;
+      const domba = P.filter((r) => r.jenis_hewan === "DOMBA").length;
+      const kam = P.length - sapi - domba;
       const pen = N.length, paket = N.reduce((t, r) => t + num(r.jumlah_paket), 0);
       const ambil = N.filter((r) => r.diambil_at).reduce((t, r) => t + num(r.jumlah_paket), 0);
 
@@ -940,7 +944,7 @@
         doc.autoTable({
           ...grid, startY: y, body: [
             ["Jumlah peserta", `${nf.format(P.length)} orang`],
-            ["Hewan qurban", `${nf.format(ekorSapi(sapi))} sapi · ${nf.format(kam)} kambing`],
+            ["Hewan qurban", hewanText(sapi, kam, domba, " · ")],
             ["Target biaya", rp(target)],
             ["Uang masuk", rp(masuk) + pct],
             ["Sisa tagihan", rp(sisa)],
