@@ -1,0 +1,8 @@
+UPDATE TAMPILAN RIWAYAT TRANSAKSI (dikelompokkan per hari + ikon)
+Timpa 4 file berikut di folder utama repo, lalu Ctrl+F5. Tidak ada SQL baru.
+1. index.html         - daftar riwayat menjadi kartu, bukan tabel
+2. app.js             - pengelompokan per hari + subtotal harian, 10 baris per halaman
+3. style.css          - gaya kartu, ikon, dan tombol halaman
+4. tampilan-baru.js   - kotak Total pemasukan/pengeluaran/selisih kini menghitung SEMUA transaksi hasil filter (bukan hanya 10 baris di halaman)
+Catatan: file ini sudah mencakup perubahan dari Pembaruan-Halaman-dan-Hijriah.zip untuk 3 file yang sama. Pasang zip itu juga bila belum.
+Laporan PDF tidak berubah.

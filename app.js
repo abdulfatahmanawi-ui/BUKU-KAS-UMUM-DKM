@@ -172,7 +172,7 @@
     $("jamaahBadge").classList.toggle("hidden", isAdmin || isQurbanStaff);
     $("loginOpenBtn").classList.toggle("hidden", Boolean(currentUser));
     $("logoutBtn").classList.toggle("hidden", !currentUser);
-    $("actionHeader").classList.toggle("hidden", !isAdmin);
+    if ($("actionHeader")) $("actionHeader").classList.toggle("hidden", !isAdmin);
     $("profilePanel").classList.toggle("hidden", !isAdmin);
     $("officersAdminPanel").classList.toggle("hidden", !isAdmin);
     $("profileSubnav").classList.toggle("hidden", !isAdmin);
@@ -878,7 +878,7 @@
       console.error(error);
       setConnection("Database bermasalah", "error");
       $("transactionTableBody").innerHTML =
-        `<tr><td colspan="${isAdmin ? 6 : 5}" class="empty-state">Data belum dapat dimuat. Periksa konfigurasi Supabase dan kebijakan RLS.</td></tr>`;
+        `<p class="empty-state">Data belum dapat dimuat. Periksa konfigurasi Supabase dan kebijakan RLS.</p>`;
       showToast("Gagal mengambil data transaksi dari Supabase.");
       return;
     }
@@ -1023,37 +1023,54 @@
       ? `Menampilkan ${startIndex + 1}–${startIndex + pageItems.length} dari ${items.length} transaksi`
       : "0 transaksi";
     renderTransactionPager(totalPages);
+    $("transactionTableBody").dataset.totalIn = summary.income;
+    $("transactionTableBody").dataset.totalOut = summary.expense;
     $("periodSummary").textContent =
       `Periode terpilih — Masuk: ${rupiah(summary.income)} · Keluar: ${rupiah(summary.expense)} · Selisih: ${rupiah(summary.balance)}`;
 
     if (!items.length) {
       $("transactionTableBody").innerHTML =
-        `<tr><td colspan="${colspan}" class="empty-state">Belum ada transaksi untuk filter yang dipilih.</td></tr>`;
+        `<p class="empty-state">Belum ada transaksi untuk filter yang dipilih.</p>`;
       return;
     }
 
+    const dayTotals = {};
+    items.forEach((item) => {
+      const t = dayTotals[item.transaction_date] || (dayTotals[item.transaction_date] = { in: 0, out: 0 });
+      if (item.type === "MASUK") t.in += Number(item.amount || 0);
+      else if (item.type === "KELUAR") t.out += Number(item.amount || 0);
+    });
+    const dayLabel = (iso) => {
+      const d = new Date(String(iso) + "T12:00:00Z");
+      return isNaN(d) ? String(iso || "Tanpa tanggal") :
+        new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+    };
+    let lastDay = null;
     $("transactionTableBody").innerHTML = pageItems.map((item) => {
       const incoming = item.type === "MASUK";
       const knownType = item.type === "MASUK" || item.type === "KELUAR";
-      const typeLabel = item.type === "MASUK" ? "Pemasukan" :
-        item.type === "KELUAR" ? "Pengeluaran" : `Jenis tidak dikenal (${escapeHtml(item.kind)})`;
+      let head = "";
+      if (item.transaction_date !== lastDay) {
+        lastDay = item.transaction_date;
+        const t = dayTotals[lastDay] || { in: 0, out: 0 };
+        head = `<div class="trx-day"><b>${escapeHtml(dayLabel(lastDay))}</b>
+          <small>Masuk <span class="in">${escapeHtml(rupiah(t.in))}</span> · Keluar <span class="out">${escapeHtml(rupiah(t.out))}</span></small></div>`;
+      }
       const action = isAdmin ? `
-        <td class="action-col">
-          <div class="row-actions">
-            <button class="mini-btn receipt" type="button" data-receipt="${escapeHtml(item.id)}">Kwitansi</button>
-            <button class="mini-btn" type="button" data-edit="${escapeHtml(item.id)}">Edit</button>
-            <button class="mini-btn delete" type="button" data-delete="${escapeHtml(item.id)}">Hapus</button>
-          </div>
-        </td>` : "";
-
-      return `<tr>
-        <td>${escapeHtml(formatDate(item.transaction_date))}</td>
-        <td>${escapeHtml(item.category)}</td>
-        <td>${escapeHtml(item.description)}${item.fund === "PHBI" && item.phbi_event_date ? `<small class="event-date-tag">Kegiatan: ${escapeHtml(formatDate(item.phbi_event_date))}</small>` : ""}</td>
-        <td><span class="type-tag ${incoming ? "tag-in" : "tag-out"}">${typeLabel}</span></td>
-        <td class="number ${incoming ? "amount-in" : "amount-out"}">${incoming ? "+" : "−"} ${escapeHtml(rupiah(item.amount))}</td>
+        <div class="trx-act row-actions">
+          <button class="mini-btn receipt" type="button" data-receipt="${escapeHtml(item.id)}">Kwitansi</button>
+          <button class="mini-btn" type="button" data-edit="${escapeHtml(item.id)}">Edit</button>
+          <button class="mini-btn delete" type="button" data-delete="${escapeHtml(item.id)}">Hapus</button>
+        </div>` : "";
+      const note = knownType ? "" : `<small class="event-date-tag">Jenis tidak dikenal (${escapeHtml(item.kind)})</small>`;
+      const event = item.fund === "PHBI" && item.phbi_event_date ? `<small class="event-date-tag">Kegiatan: ${escapeHtml(formatDate(item.phbi_event_date))}</small>` : "";
+      return `${head}<div class="trx${isAdmin ? " has-act" : ""}">
+        <span class="trx-ico ${incoming ? "in" : "out"}" aria-hidden="true">${incoming ? "↙" : "↗"}</span>
+        <span class="trx-cat">${escapeHtml(item.category)}</span>
+        <span class="trx-desc">${escapeHtml(item.description)}${event}${note}</span>
+        <span class="trx-amt ${incoming ? "amount-in" : "amount-out"}">${incoming ? "+" : "−"} ${escapeHtml(rupiah(item.amount))}</span>
         ${action}
-      </tr>`;
+      </div>`;
     }).join("");
   }
 
@@ -2652,7 +2669,7 @@
       setConnection("Konfigurasi diperlukan", "error");
       $("fundStatus").textContent = "Konfigurasi Supabase diperlukan.";
       $("transactionTableBody").innerHTML =
-        `<tr><td colspan="6" class="empty-state">Isi SUPABASE_URL dan SUPABASE_ANON_KEY pada file config.js untuk menghubungkan database.</td></tr>`;
+        `<p class="empty-state">Isi SUPABASE_URL dan SUPABASE_ANON_KEY pada file config.js untuk menghubungkan database.</p>`;
       return;
     }
 

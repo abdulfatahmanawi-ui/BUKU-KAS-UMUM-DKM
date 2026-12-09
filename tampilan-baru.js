@@ -125,13 +125,8 @@
         '<div><span>Selisih (sesuai filter)</span><b id="uiKasNet">Rp 0</b></div>';
       anchor.parentNode.insertBefore(box, anchor);
     }
-    var inc = 0, out = 0;
-    tb.querySelectorAll("tr").forEach(function (tr) {
-      var a = tr.querySelector("td.amount-in, td.amount-out");
-      if (!a) return;
-      var v = parseInt((a.textContent || "").replace(/[^0-9]/g, ""), 10) || 0;
-      if (a.classList.contains("amount-in")) inc += v; else out += v;
-    });
+    // Total diambil dari seluruh transaksi hasil filter (bukan hanya baris di halaman ini).
+    var inc = parseFloat(tb.dataset.totalIn) || 0, out = parseFloat(tb.dataset.totalOut) || 0;
     el("uiKasIn").textContent = rp(inc);
     el("uiKasOut").textContent = rp(out);
     el("uiKasNet").textContent = (inc - out < 0 ? "− " : "") + rp(Math.abs(inc - out));
