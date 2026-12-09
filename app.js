@@ -2417,7 +2417,6 @@
       $("transactionPageTitle").textContent = "Riwayat " + label;
       if (!$("transactionId").value) $("transactionForm").classList.add("hidden");
       $("formTitle").textContent = "Tambah Transaksi " + label;
-      $("exportPdfBtn").textContent = "Unduh PDF " + fundNames[activeFund];
       renderTable();
     }
     if (requested !== "tv") rememberPage(selected === "transaksi" ? requested : selected);
@@ -2510,8 +2509,6 @@
     });
     $("cancelEditBtn").addEventListener("click", resetTransactionForm);
     function updateReportButton() {
-      const name = fundNames[$("fundFilter").value];
-      $("exportPdfBtn").textContent = name ? "Unduh PDF " + name : "Unduh PDF per Kas";
       updatePhbiControls();
     }
     $("phbiNotice").addEventListener("click", (event) => {
@@ -2533,8 +2530,6 @@
     $("monthFilter").addEventListener("change", renderTable);
     $("typeFilter").addEventListener("change", renderTable);
     $("searchInput").addEventListener("input", renderTable);
-    $("exportPdfBtn").addEventListener("click", () => exportPdf("save"));
-    $("exportPrintBtn").addEventListener("click", () => exportPdf("print"));
     $("exportPreviewBtn").addEventListener("click", () => exportPdf("preview"));
 
     $("transactionTableBody").addEventListener("click", (event) => {
