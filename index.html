@@ -561,6 +561,18 @@
 
     </div>
     <div id="qurban-ringkasan" class="upz-page" data-page hidden>
+    <section id="qlRPanel" class="panel hidden">
+      <div class="upz-head"><div><p class="eyebrow green">LAPORAN</p><h3>Cetak Rekap Ringkasan</h3></div></div>
+      <p class="help-text">Berisi ringkasan jumlah peserta, hewan, uang masuk, dan paket daging. Laporan memuat kop surat DKM, titimangsa, dan tanda tangan. Nama Ketua DKM diambil dari menu Profil.</p>
+      <div class="qr-tools">
+        <label class="qr-grow">Nama Ketua Panitia<input id="qlRKetua" type="text" maxlength="120" placeholder="Ketik nama ketua panitia qurban" autocomplete="off"></label>
+        <label>Tanggal Cetak<input id="qlRTgl" type="date"></label>
+      </div>
+      <div class="report-actions">
+        <button id="qlRPreviewBtn" class="btn btn-outline" type="button">Pratinjau Laporan</button>
+        <span id="qlRMsg" class="form-message" role="status"></span>
+      </div>
+    </section>
     <section class="panel">
       <div class="upz-head">
         <div><p class="eyebrow green">QURBAN</p><h3 id="qrTitle">Ringkasan Qurban</h3></div>
@@ -580,18 +592,6 @@
       <div class="qr-progress" aria-hidden="true"><div id="qrBar"></div></div>
       <p id="qrPct" class="help-text"></p>
     </section>
-    <section id="qlRPanel" class="panel hidden">
-      <div class="upz-head"><div><p class="eyebrow green">LAPORAN</p><h3>Cetak Rekap Ringkasan</h3></div></div>
-      <p class="help-text">Berisi ringkasan jumlah peserta, hewan, uang masuk, dan paket daging. Laporan memuat kop surat DKM, titimangsa, dan tanda tangan. Nama Ketua DKM diambil dari menu Profil.</p>
-      <div class="qr-tools">
-        <label class="qr-grow">Nama Ketua Panitia<input id="qlRKetua" type="text" maxlength="120" placeholder="Ketik nama ketua panitia qurban" autocomplete="off"></label>
-        <label>Tanggal Cetak<input id="qlRTgl" type="date"></label>
-      </div>
-      <div class="report-actions">
-        <button id="qlRPreviewBtn" class="btn btn-outline" type="button">Pratinjau Laporan</button>
-        <span id="qlRMsg" class="form-message" role="status"></span>
-      </div>
-    </section>
     </div>
 
     <div id="qurban-peserta" class="upz-page" data-page hidden>
@@ -602,6 +602,18 @@
       <p class="help-text">Hanya nama peserta yang ditampilkan. Data lain hanya dapat dilihat oleh pengurus.</p>
     </section>
     <div id="qpAdmin" class="hidden">
+      <section id="qlPPanel" class="panel">
+        <div class="upz-head"><div><p class="eyebrow green">LAPORAN</p><h3>Cetak Rekap Peserta</h3></div></div>
+        <p class="help-text">Berisi daftar peserta dibagi Tahap 1 dan Tahap 2, lengkap dengan jumlah masuk dan sisa. Laporan memuat kop surat DKM, titimangsa, dan tanda tangan. Nama Ketua DKM diambil dari menu Profil.</p>
+        <div class="qr-tools">
+          <label class="qr-grow">Nama Ketua Panitia<input id="qlPKetua" type="text" maxlength="120" placeholder="Ketik nama ketua panitia qurban" autocomplete="off"></label>
+          <label>Tanggal Cetak<input id="qlPTgl" type="date"></label>
+        </div>
+        <div class="report-actions">
+          <button id="qlPPreviewBtn" class="btn btn-outline" type="button">Pratinjau Laporan</button>
+          <span id="qlPMsg" class="form-message" role="status"></span>
+        </div>
+      </section>
       <section class="panel qr-year-panel"><div class="qr-tools"><label>Tahun Terpilih (Hijriah)<select id="qpTahun"></select></label><p class="help-text qr-grow">Pilih tahun untuk melihat atau menambah data tahun lain. Peserta pada tiap tahun dibagi menjadi Tahap 1 dan Tahap 2. Data tiap tahun terpisah.</p></div></section>
       <section class="panel admin-panel">
         <div class="upz-head"><div><p class="eyebrow green">INPUT DATA</p><h3 id="qpFormTitle">Tambah Peserta</h3></div></div>
@@ -629,18 +641,6 @@
         <p id="qpPeriodeInfo" class="qr-line"></p>
         <div id="qpList"><p class="empty-state">Memuat data...</p></div>
       </section>
-      <section id="qlPPanel" class="panel">
-        <div class="upz-head"><div><p class="eyebrow green">LAPORAN</p><h3>Cetak Rekap Peserta</h3></div></div>
-        <p class="help-text">Berisi daftar peserta dibagi Tahap 1 dan Tahap 2, lengkap dengan jumlah masuk dan sisa. Laporan memuat kop surat DKM, titimangsa, dan tanda tangan. Nama Ketua DKM diambil dari menu Profil.</p>
-        <div class="qr-tools">
-          <label class="qr-grow">Nama Ketua Panitia<input id="qlPKetua" type="text" maxlength="120" placeholder="Ketik nama ketua panitia qurban" autocomplete="off"></label>
-          <label>Tanggal Cetak<input id="qlPTgl" type="date"></label>
-        </div>
-        <div class="report-actions">
-          <button id="qlPPreviewBtn" class="btn btn-outline" type="button">Pratinjau Laporan</button>
-          <span id="qlPMsg" class="form-message" role="status"></span>
-        </div>
-      </section>
     </div>
     </div>
 
@@ -652,6 +652,18 @@
       <p class="help-text">Hanya daftar penerima yang ditampilkan. Kupon dan pengelolaan data hanya untuk pengurus.</p>
     </section>
     <div id="qnAdmin" class="hidden">
+      <section id="qlNPanel" class="panel">
+        <div class="upz-head"><div><p class="eyebrow green">LAPORAN</p><h3>Cetak Rekap Penerima</h3></div></div>
+        <p class="help-text">Berisi rekap penerima daging per kelompok beserta paket yang sudah diambil. Laporan memuat kop surat DKM, titimangsa, dan tanda tangan. Nama Ketua DKM diambil dari menu Profil.</p>
+        <div class="qr-tools">
+          <label class="qr-grow">Nama Ketua Panitia<input id="qlNKetua" type="text" maxlength="120" placeholder="Ketik nama ketua panitia qurban" autocomplete="off"></label>
+          <label>Tanggal Cetak<input id="qlNTgl" type="date"></label>
+        </div>
+        <div class="report-actions">
+          <button id="qlNPreviewBtn" class="btn btn-outline" type="button">Pratinjau Laporan</button>
+          <span id="qlNMsg" class="form-message" role="status"></span>
+        </div>
+      </section>
       <section class="panel qr-year-panel"><div class="qr-tools"><label>Tahun Periode (Hijriah)<select id="qnTahun"></select></label><p class="help-text qr-grow">Pilih tahun untuk melihat atau menambah data periode lain. Data tiap tahun terpisah.</p></div></section>
       <section class="panel admin-panel">
         <div class="upz-head"><div><p class="eyebrow green">INPUT DATA</p><h3 id="qnFormTitle">Tambah Penerima</h3></div></div>
@@ -683,18 +695,6 @@
         <p id="qnSummary" class="qr-line"></p>
         <div id="qnList"><p class="empty-state">Memuat data...</p></div>
       </section>
-      <section id="qlNPanel" class="panel">
-        <div class="upz-head"><div><p class="eyebrow green">LAPORAN</p><h3>Cetak Rekap Penerima</h3></div></div>
-        <p class="help-text">Berisi rekap penerima daging per kelompok beserta paket yang sudah diambil. Laporan memuat kop surat DKM, titimangsa, dan tanda tangan. Nama Ketua DKM diambil dari menu Profil.</p>
-        <div class="qr-tools">
-          <label class="qr-grow">Nama Ketua Panitia<input id="qlNKetua" type="text" maxlength="120" placeholder="Ketik nama ketua panitia qurban" autocomplete="off"></label>
-          <label>Tanggal Cetak<input id="qlNTgl" type="date"></label>
-        </div>
-        <div class="report-actions">
-          <button id="qlNPreviewBtn" class="btn btn-outline" type="button">Pratinjau Laporan</button>
-          <span id="qlNMsg" class="form-message" role="status"></span>
-        </div>
-      </section>
     </div>
     </div>
 
@@ -706,6 +706,18 @@
       <p class="help-text">Hanya daftar penerima yang ditampilkan. Scan kupon hanya dapat dilakukan oleh pengurus.</p>
     </section>
     <div id="qsAdmin" class="hidden">
+      <section id="qlSPanel" class="panel">
+        <div class="upz-head"><div><p class="eyebrow green">LAPORAN</p><h3>Cetak Rekap Kupon</h3></div></div>
+        <p class="help-text">Berisi ringkasan kupon, rekap per kelompok, daftar kupon yang sudah diambil beserta waktunya, dan daftar yang belum diambil. Laporan memuat kop surat DKM, titimangsa, dan tanda tangan. Nama Ketua DKM diambil dari menu Profil.</p>
+        <div class="qr-tools">
+          <label class="qr-grow">Nama Ketua Panitia<input id="qlSKetua" type="text" maxlength="120" placeholder="Ketik nama ketua panitia qurban" autocomplete="off"></label>
+          <label>Tanggal Cetak<input id="qlSTgl" type="date"></label>
+        </div>
+        <div class="report-actions">
+          <button id="qlSPreviewBtn" class="btn btn-outline" type="button">Pratinjau Laporan</button>
+          <span id="qlSMsg" class="form-message" role="status"></span>
+        </div>
+      </section>
       <section class="panel qr-year-panel"><div class="qr-tools"><label>Tahun Periode (Hijriah)<select id="qsTahun"></select></label><p class="help-text qr-grow">Kupon dari tahun lain akan ditolak saat di-scan.</p></div></section>
       <section class="panel admin-panel">
         <div class="upz-head"><div><p class="eyebrow green">PENGAMBILAN DAGING</p><h3>Scan Kupon</h3></div></div>
@@ -732,18 +744,6 @@
           <label>Tampilkan<select id="qsFilter"><option value="done">Sudah diambil</option><option value="pending">Belum diambil</option><option value="all">Semua</option></select></label>
         </div>
         <div id="qsList"><p class="empty-state">Memuat data...</p></div>
-      </section>
-      <section id="qlSPanel" class="panel">
-        <div class="upz-head"><div><p class="eyebrow green">LAPORAN</p><h3>Cetak Rekap Kupon</h3></div></div>
-        <p class="help-text">Berisi ringkasan kupon, rekap per kelompok, daftar kupon yang sudah diambil beserta waktunya, dan daftar yang belum diambil. Laporan memuat kop surat DKM, titimangsa, dan tanda tangan. Nama Ketua DKM diambil dari menu Profil.</p>
-        <div class="qr-tools">
-          <label class="qr-grow">Nama Ketua Panitia<input id="qlSKetua" type="text" maxlength="120" placeholder="Ketik nama ketua panitia qurban" autocomplete="off"></label>
-          <label>Tanggal Cetak<input id="qlSTgl" type="date"></label>
-        </div>
-        <div class="report-actions">
-          <button id="qlSPreviewBtn" class="btn btn-outline" type="button">Pratinjau Laporan</button>
-          <span id="qlSMsg" class="form-message" role="status"></span>
-        </div>
       </section>
     </div>
     </div>
