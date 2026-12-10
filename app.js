@@ -1009,6 +1009,53 @@
       </nav>`;
   }
 
+  // Pop up rincian saat riwayat transaksi ditekan.
+  function showTransactionDetail(id) {
+    const item = transactions.find((x) => String(x.id) === String(id));
+    if (!item) return;
+    let dialog = $("trxDetailDialog");
+    if (!dialog) {
+      dialog = document.createElement("dialog");
+      dialog.id = "trxDetailDialog";
+      dialog.className = "trx-detail";
+      // Ketuk area gelap di luar kotak untuk menutup.
+      dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+      document.body.appendChild(dialog);
+    }
+    const incoming = item.type === "MASUK";
+    const typeLabel = incoming ? "Pemasukan" : item.type === "KELUAR" ? "Pengeluaran" : "Tidak dikenal";
+    const date = new Date(item.transaction_date + "T12:00:00Z");
+    const dateLabel = isNaN(date) ? "-" : new Intl.DateTimeFormat("id-ID",
+      { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+    const rows = [
+      ["Tanggal", dateLabel],
+      ["Kas", fundNames[item.fund] || item.fund],
+      ["Jenis", typeLabel],
+      ["Kategori", item.category || "-"],
+      ["Uraian", item.description || "-"]
+    ];
+    if (item.party_name) rows.push([incoming ? "Nama penyetor" : "Nama penerima", item.party_name]);
+    if (item.fund === "PHBI" && item.phbi_event_date) rows.push(["Tanggal kegiatan", formatDate(item.phbi_event_date)]);
+    dialog.innerHTML = `
+      <div class="trx-detail-head ${incoming ? "in" : "out"}">
+        <small>Rincian Transaksi</small>
+        <b>${incoming ? "+" : "−"} ${escapeHtml(rupiah(item.amount))}</b>
+      </div>
+      <dl>${rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>
+      <form method="dialog"><button class="btn btn-outline" type="submit">Tutup</button></form>`;
+    dialog.showModal();
+  }
+
+  $("transactionTableBody").addEventListener("click", (event) => {
+    const row = event.target.closest("[data-detail]");
+    if (row && !event.target.closest("button")) showTransactionDetail(row.dataset.detail);
+  });
+  $("transactionTableBody").addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || !event.target.matches("[data-detail]")) return;
+    event.preventDefault();
+    showTransactionDetail(event.target.dataset.detail);
+  });
+
   function renderTable() {
     updatePhbiControls();
     populateMonthFilter();
@@ -1068,7 +1115,7 @@
         </div>` : "";
       const note = knownType ? "" : `<small class="event-date-tag">Jenis tidak dikenal (${escapeHtml(item.kind)})</small>`;
       const event = item.fund === "PHBI" && item.phbi_event_date ? `<small class="event-date-tag">Kegiatan: ${escapeHtml(formatDate(item.phbi_event_date))}</small>` : "";
-      return `${head}<div class="trx${isAdmin ? " has-act" : ""}">
+      return `${head}<div class="trx${isAdmin ? " has-act" : ""}" data-detail="${escapeHtml(item.id)}" tabindex="0">
         <span class="trx-ico ${incoming ? "in" : "out"}" aria-hidden="true">${incoming ? "↙" : "↗"}</span>
         <span class="trx-cat">${escapeHtml(item.category)}</span>
         <span class="trx-desc">${escapeHtml(item.description)}${event}${note}</span>
