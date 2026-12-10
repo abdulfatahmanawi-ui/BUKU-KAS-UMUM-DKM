@@ -2551,6 +2551,7 @@
     ["kasTabs", "kasSubLinks"].forEach((id) => $(id).classList.toggle("hidden", !activeFund));
     ["qurbanTabs", "qurbanSubLinks"].forEach((id) => $(id).classList.toggle("hidden", !requested.startsWith("qurban-")));
     ["upzTabs", "upzSubLinks"].forEach((id) => $(id).classList.toggle("hidden", !requested.startsWith("upz-")));
+    $("jadwalSubLinks").classList.toggle("hidden", requested !== "jadwal-sholat");
 
     document.querySelectorAll("[data-page]").forEach((page) => {
       page.hidden = page.id !== selected;

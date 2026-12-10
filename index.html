@@ -170,14 +170,19 @@
   /* Induk yang punya submenu: panah, dan warna lembut saat terbuka */
   main.container > .section-nav > a[data-kas-menu]::after,
   main.container > .section-nav > a[data-qurban]::after,
-  main.container > .section-nav > a[data-upz]::after {
+  main.container > .section-nav > a[data-upz]::after,
+  main.container > .section-nav > a[data-jadwal]::after {
     content: ""; flex: 0 0 auto; width: 7px; height: 7px; margin-left: auto; margin-right: 3px;
     border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; opacity: .45;
     transform: rotate(-45deg); transition: transform .2s ease, opacity .2s ease;
   }
-  main.container > .section-nav > a.is-parent { background: var(--mn-open); color: #17402f; font-weight: 700; }
-  main.container > .section-nav > a.is-parent > i, main.container > .section-nav > a.is-parent > svg { color: #1f7050; }
-  main.container > .section-nav > a.is-parent::after { transform: rotate(45deg) translate(-1px, -1px); opacity: .7; }
+  main.container > .section-nav > a.is-parent,
+  main.container > .section-nav > a[data-jadwal][aria-current="page"] { background: var(--mn-open); color: #17402f; font-weight: 700; box-shadow: none; }
+  main.container > .section-nav > a.is-parent > i, main.container > .section-nav > a.is-parent > svg,
+  main.container > .section-nav > a[data-jadwal][aria-current="page"] > i, main.container > .section-nav > a[data-jadwal][aria-current="page"] > svg { color: #1f7050; }
+  main.container > .section-nav > a.is-parent::after,
+  main.container > .section-nav > a[data-jadwal][aria-current="page"]::after { transform: rotate(45deg) translate(-1px, -1px); opacity: .7; }
+  main.container > .section-nav > a[data-jadwal][aria-current="page"]::before { content: none; }
 
   /* --- Submenu --- */
   main.container > .section-nav .phbi-sub-links:not(.hidden) {
@@ -272,7 +277,10 @@
     <nav class="section-nav" aria-label="Menu utama">
       <a href="#dashboard" aria-current="page"><i data-lucide="layout-dashboard" aria-hidden="true"></i><span>Dashboard</span></a>
       <a href="#profil"><i data-lucide="landmark" aria-hidden="true"></i><span>Profil</span></a>
-      <a href="#jadwal-sholat"><i data-lucide="clock-3" aria-hidden="true"></i><span>Jadwal Sholat</span></a>
+      <a href="#jadwal-sholat" data-jadwal="1"><i data-lucide="clock-3" aria-hidden="true"></i><span>Jadwal</span></a>
+      <div id="jadwalSubLinks" class="phbi-sub-links hidden" aria-label="Menu Jadwal">
+        <a href="#jadwal-sholat"><span>Jadwal Sholat</span></a>
+      </div>
       <a href="#kas-dkm" data-kas-menu="1"><i data-lucide="wallet" aria-hidden="true"></i><span>Kas</span></a>
       <div id="kasSubLinks" class="phbi-sub-links hidden" aria-label="Menu Kas">
         <a href="#kas-dkm" data-kas="DKM"><span>Kas DKM</span></a>
