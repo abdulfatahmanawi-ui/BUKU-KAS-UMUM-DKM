@@ -247,7 +247,7 @@
 
   // ===== Ingat halaman terakhir agar reload tidak kembali ke dashboard =====
   const LAST_PAGE_KEY = "kas:lastPage";
-  const RESTORABLE_PAGES = /^(profil|jadwal-sholat|kas-dkm|kas-pembangunan|kas-phbi-maulid|kas-phbi-isro|qurban-(ringkasan|peserta|penerima|scan)|upz-(perhimpunan|pendistribusian|laporan))$/;
+  const RESTORABLE_PAGES = /^(profil|jadwal-sholat|jadwal-jumat|kas-dkm|kas-pembangunan|kas-phbi-maulid|kas-phbi-isro|qurban-(ringkasan|peserta|penerima|scan)|upz-(perhimpunan|pendistribusian|laporan))$/;
   function rememberPage(page) {
     try {
       if (RESTORABLE_PAGES.test(page)) localStorage.setItem(LAST_PAGE_KEY, page);
@@ -2535,7 +2535,7 @@
     const fundRoutes = { "kas-dkm": "DKM", "kas-pembangunan": "PEMBANGUNAN", "kas-phbi-maulid": "PHBI", "kas-phbi-isro": "PHBI" };
     const activeFund = fundRoutes[requested];
     const selected = activeFund ? "transaksi" :
-      (["dashboard", "jadwal-sholat", "profil", "qurban-ringkasan", "qurban-peserta", "qurban-penerima", "qurban-scan", "upz-perhimpunan", "upz-pendistribusian", "upz-laporan"].includes(requested) ? requested : "dashboard");
+      (["dashboard", "jadwal-sholat", "jadwal-jumat", "profil", "qurban-ringkasan", "qurban-peserta", "qurban-penerima", "qurban-scan", "upz-perhimpunan", "upz-pendistribusian", "upz-laporan"].includes(requested) ? requested : "dashboard");
 
     if (activeFund) {
       const label = fundLabel(activeFund);
@@ -2551,7 +2551,7 @@
     ["kasTabs", "kasSubLinks"].forEach((id) => $(id).classList.toggle("hidden", !activeFund));
     ["qurbanTabs", "qurbanSubLinks"].forEach((id) => $(id).classList.toggle("hidden", !requested.startsWith("qurban-")));
     ["upzTabs", "upzSubLinks"].forEach((id) => $(id).classList.toggle("hidden", !requested.startsWith("upz-")));
-    $("jadwalSubLinks").classList.toggle("hidden", requested !== "jadwal-sholat");
+    $("jadwalSubLinks").classList.toggle("hidden", !(requested === "jadwal-sholat" || requested === "jadwal-jumat"));
 
     document.querySelectorAll("[data-page]").forEach((page) => {
       page.hidden = page.id !== selected;
@@ -2572,6 +2572,10 @@
       if (link.dataset.qurban) {
         link.classList.toggle("is-parent", requested.startsWith("qurban-"));
         link.removeAttribute("aria-current");
+      }
+      if (link.dataset.jadwal) {
+        link.classList.toggle("is-parent", requested === "jadwal-jumat");
+        if (requested === "jadwal-jumat") link.setAttribute("aria-current", "page");
       }
       if (link.dataset.upz) {
         link.classList.toggle("is-parent", requested.startsWith("upz-"));
