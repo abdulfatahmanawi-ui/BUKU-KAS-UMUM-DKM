@@ -211,7 +211,7 @@
     if (j) {
       var role = function (l, v) { return '<article class="tvm-jrole"><small>' + l + "</small><b>" + (v ? esc(v) : "—") + "</b></article>"; };
       $("tvmS3").innerHTML = '<div class="tvm-jhero"><small>' + (j.hariIni ? "HARI INI" : "JUMAT BERIKUTNYA") + "</small><div class=\"tvm-jdate\">" + esc(j.label) + "</div></div>" +
-        '<div class="tvm-jroles">' + role("KHATIB", j.khatib) + role("IMAM", j.imam) + role("MUADZIN / BILAL", j.muadzin) + "</div>";
+        '<div class="tvm-jroles">' + role("IMAM & KHATIB", (j.khatib && j.imam && j.khatib.toLowerCase() !== j.imam.toLowerCase()) ? j.khatib + " / " + j.imam : (j.khatib || j.imam)) + role("MUADZIN & BILAL", j.muadzin) + "</div>";
     }
   }
   function jumat() { try { return window.JadwalJumat ? window.JadwalJumat.next() : null; } catch (e) { return null; } }

@@ -1,0 +1,24 @@
+PAKET JADWAL SHOLAT JUMAT: KARTU JUMAT INI + JADWAL SEBULAN
+Upload ke GitHub, di folder yang sama dengan index.html (timpa file lama):
+
+BARU (2 file):
+1. jadwal-jumat-bulanan.js   (kartu A4 semua Jumat dalam sebulan: PNG / PDF / Bagikan)
+2. jadwal-jumat-harian.js    (kartu Jumat terdekat/hari ini: PNG / Bagikan)
+
+TIMPA (4 file):
+3. index.html         (2 tombol baru, kolom form jadi "Imam & Khatib" dan "Muadzin & Bilal", 2 script baru)
+4. jadwal-jumat.js
+5. jadwal-jumat.css
+6. tv-mode.js         (panel Jumat di Mode TV ikut jadi 2 petugas)
+
+File lain (app.js, style.css, gambar, SQL) TIDAK diubah. Tanpa SQL baru.
+Setelah unggah: refresh keras (Ctrl+F5).
+
+Yang berubah:
+- Halaman Jadwal Sholat Jumat: tombol "Bagikan Jumat Ini" dan "Jadwal Sebulan".
+- Petugas jadi 2: Imam & Khatib, Muadzin & Bilal (tampilan daftar, kartu, dan Mode TV).
+- Form admin: satu isian "Imam & Khatib" (tersimpan ke kolom khatib dan imam yang lama).
+- Data lama yang khatib dan imamnya berbeda tampil "Khatib / Imam".
+
+Cara membatalkan: kembalikan index.html, jadwal-jumat.js, jadwal-jumat.css, tv-mode.js
+yang lama dan hapus 2 file baru.

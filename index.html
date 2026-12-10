@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="qurban.css?v=qurban-20261207o">
   <link rel="stylesheet" href="navbar-bawah.css?v=nav-20261208a">
   <link rel="stylesheet" href="popup-form.css?v=popup-20261209a">
-  <link rel="stylesheet" href="jadwal-jumat.css?v=jumat-20261210a">
+  <link rel="stylesheet" href="jadwal-jumat.css?v=jumat-20261210b">
   <style id="perbaikan-desktop">
 /* ==== desktop-laptop.css ==== */
 /* ===== Perbaikan tampilan LAPTOP & DESKTOP (layar >= 901px) =====
@@ -455,14 +455,14 @@
       </div>
     </section>
     <section id="jjNext" class="jj-next" aria-live="polite"></section>
+    <div class="jj-share-row"><button id="jjHariIniBtn" class="btn btn-primary" type="button">Bagikan Jumat Ini</button><button id="jjBulanBtn" class="btn btn-outline" type="button">Jadwal Sebulan</button></div>
     <section id="jjAdminPanel" class="panel admin-panel hidden">
       <div class="section-heading"><div><p class="eyebrow green">KHUSUS PENGURUS</p><h2>Atur Jadwal Jumat</h2></div></div>
       <form id="jjForm" class="jj-form">
         <input id="jjId" type="hidden">
         <label>Tanggal (hari Jumat)<input id="jjTanggal" type="date" required></label>
-        <label>Khatib<input id="jjKhatib" type="text" maxlength="120" placeholder="Nama khatib"></label>
-        <label>Imam<input id="jjImam" type="text" maxlength="120" placeholder="Nama imam"></label>
-        <label>Muadzin / Bilal<input id="jjMuadzin" type="text" maxlength="120" placeholder="Nama muadzin"></label>
+        <label>Imam &amp; Khatib<input id="jjKhatib" type="text" maxlength="120" placeholder="Nama imam / khatib"></label>
+        <label>Muadzin &amp; Bilal<input id="jjMuadzin" type="text" maxlength="120" placeholder="Nama muadzin / bilal"></label>
         <div class="form-actions">
           <button id="jjSubmit" class="btn btn-primary" type="submit">Simpan Jadwal</button>
           <button id="jjCancel" class="btn btn-outline hidden" type="button">Batal</button>
@@ -1138,7 +1138,9 @@
   <script src="tv-mode.js?v=tv-20261210a"></script>
   <script src="login-baru.js?v=login-20261206a"></script>
   <script src="popup-form.js?v=popup-20261209a"></script>
-  <script src="jadwal-jumat.js?v=jumat-20261210a"></script>
+  <script src="jadwal-jumat-bulanan.js?v=jumat-20261210b"></script>
+  <script src="jadwal-jumat-harian.js?v=jumat-20261210b"></script>
+  <script src="jadwal-jumat.js?v=jumat-20261210b"></script>
   <script>
     /* Alamat header: 2 baris (dusun + RW + desa / kecamatan + kabupaten) */
     (function () {

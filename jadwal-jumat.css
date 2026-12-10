@@ -3,18 +3,19 @@
   background: radial-gradient(circle at 92% 0, rgba(218,194,135,.22), transparent 16rem), linear-gradient(125deg, #123528, #1d6042); }
 #jadwal-jumat .jj-next small { color: #e5d3a2; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; }
 #jadwal-jumat .jj-next h3 { margin: 0; font: 700 22px "Playfair Display", Georgia, serif; }
-#jadwal-jumat .jj-next-roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 18px; margin-top: 10px; }
+#jadwal-jumat .jj-next-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin-top: 10px; }
 #jadwal-jumat .jj-next-roles span { display: block; color: rgba(255,255,255,.7); font-size: 11px; }
 #jadwal-jumat .jj-next-roles b { display: block; margin-top: 2px; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
 #jadwal-jumat .jj-next-empty { margin: 6px 0 0; color: rgba(255,255,255,.8); font-size: 13px; }
 
-#jadwal-jumat .jj-form { display: grid; grid-template-columns: 170px repeat(3, minmax(0, 1fr)); gap: 13px; }
+#jadwal-jumat .jj-form { display: grid; grid-template-columns: 170px repeat(2, minmax(0, 1fr)); gap: 13px; }
 #jadwal-jumat .jj-form .form-actions { grid-column: 1 / -1; }
 
+#jadwal-jumat .jj-share-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; }
 #jadwal-jumat .jj-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; flex-wrap: wrap; }
 #jadwal-jumat .jj-tools label { flex-direction: row; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; }
 #jadwal-jumat .jj-tools input[type="checkbox"] { width: 16px; height: 16px; }
-#jadwal-jumat .jj-head, #jadwal-jumat .jj-row { display: grid; grid-template-columns: 190px repeat(3, minmax(0, 1fr)) auto; gap: 12px; align-items: center; padding: 12px 14px; }
+#jadwal-jumat .jj-head, #jadwal-jumat .jj-row { display: grid; grid-template-columns: 190px repeat(2, minmax(0, 1fr)) auto; gap: 12px; align-items: center; padding: 12px 14px; }
 #jadwal-jumat .jj-head { color: #829087; font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; border-bottom: 1px solid var(--line); }
 #jadwal-jumat .jj-row { border-bottom: 1px solid #edf1ed; font-size: 14px; overflow-wrap: anywhere; }
 #jadwal-jumat .jj-row:last-child { border-bottom: 0; }

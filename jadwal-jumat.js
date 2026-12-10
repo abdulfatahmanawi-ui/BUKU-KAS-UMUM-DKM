@@ -13,6 +13,8 @@
   const fmt = (iso) => new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(toUtc(iso));
   const isFriday = (iso) => toUtc(iso).getUTCDay() === 5;
   const nextFridayFrom = (iso) => { const d = toUtc(iso); d.setUTCDate(d.getUTCDate() + ((5 - d.getUTCDay() + 7) % 7)); return d.toISOString().slice(0, 10); };
+  // Imam & khatib satu kolom: data lama yang beda orang tampil "Khatib / Imam".
+  const gabung = (a, b) => { const x = String(a || "").trim(), y = String(b || "").trim(); return x && y && x.toLowerCase() !== y.toLowerCase() ? `${x} / ${y}` : x || y; };
   const dash = (v) => (v && String(v).trim() ? esc(v) : "—");
 
   function setMsg(text, ok) {
@@ -28,7 +30,7 @@
     const nextRow = rows.find((r) => r.tanggal === nextIso);
 
     $("jjNext").innerHTML = `<small>JUMAT BERIKUTNYA</small><h3>${esc(fmt(nextIso))}</h3>` + (nextRow
-      ? `<div class="jj-next-roles"><div><span>Khatib</span><b>${dash(nextRow.khatib)}</b></div><div><span>Imam</span><b>${dash(nextRow.imam)}</b></div><div><span>Muadzin</span><b>${dash(nextRow.muadzin)}</b></div></div>`
+      ? `<div class="jj-next-roles"><div><span>Imam &amp; Khatib</span><b>${dash(gabung(nextRow.khatib, nextRow.imam))}</b></div><div><span>Muadzin &amp; Bilal</span><b>${dash(nextRow.muadzin)}</b></div></div>`
       : `<p class="jj-next-empty">${failed ? "Jadwal belum dapat dimuat." : loaded ? "Petugas belum dijadwalkan." : "Memuat jadwal…"}</p>`);
 
     const showPast = $("jjShowPast").checked;
@@ -36,10 +38,10 @@
     const box = $("jjList");
     if (failed) { box.innerHTML = `<p class="jj-empty">${esc(failed)}</p>`; return; }
     if (!list.length) { box.innerHTML = `<p class="jj-empty">${loaded ? "Belum ada jadwal Jumat." : "Memuat jadwal…"}</p>`; return; }
-    box.innerHTML = `<div class="jj-head"><span>Tanggal</span><span>Khatib</span><span>Imam</span><span>Muadzin</span><span>${admin ? "Aksi" : ""}</span></div>` +
+    box.innerHTML = `<div class="jj-head"><span>Tanggal</span><span>Imam &amp; Khatib</span><span>Muadzin &amp; Bilal</span><span>${admin ? "Aksi" : ""}</span></div>` +
       list.map((r) => `<div class="jj-row${r.tanggal === nextIso ? " is-next" : ""}${r.tanggal < today ? " is-past" : ""}">
         <span class="jj-date">${esc(fmt(r.tanggal))}${r.tanggal === nextIso ? '<span class="jj-tag">Berikutnya</span>' : ""}</span>
-        <span data-l="Khatib">${dash(r.khatib)}</span><span data-l="Imam">${dash(r.imam)}</span><span data-l="Muadzin">${dash(r.muadzin)}</span>
+        <span data-l="Imam &amp; Khatib">${dash(gabung(r.khatib, r.imam))}</span><span data-l="Muadzin &amp; Bilal">${dash(r.muadzin)}</span>
         <span class="jj-actions">${admin ? `<button class="btn btn-outline" type="button" data-jj-edit="${esc(r.id)}">Ubah</button><button class="btn btn-outline" type="button" data-jj-del="${esc(r.id)}">Hapus</button>` : ""}</span>
       </div>`).join("");
   }
@@ -77,7 +79,7 @@
   async function save(event) {
     event.preventDefault();
     if (!ctx().isAdmin) return;
-    const payload = { tanggal: $("jjTanggal").value, khatib: $("jjKhatib").value.trim(), imam: $("jjImam").value.trim(), muadzin: $("jjMuadzin").value.trim() };
+    const payload = { tanggal: $("jjTanggal").value, khatib: $("jjKhatib").value.trim(), imam: $("jjKhatib").value.trim(), muadzin: $("jjMuadzin").value.trim() };
     if (!payload.tanggal) return setMsg("Tanggal wajib diisi.");
     if (!isFriday(payload.tanggal)) return setMsg("Tanggal yang dipilih bukan hari Jumat.");
     const id = $("jjId").value;
@@ -105,7 +107,7 @@
       if (dl) return del(dl.dataset.jjDel);
       if (ed) {
         const r = rows.find((x) => x.id === ed.dataset.jjEdit); if (!r) return;
-        $("jjId").value = r.id; $("jjTanggal").value = r.tanggal; $("jjKhatib").value = r.khatib || ""; $("jjImam").value = r.imam || ""; $("jjMuadzin").value = r.muadzin || "";
+        $("jjId").value = r.id; $("jjTanggal").value = r.tanggal; $("jjKhatib").value = gabung(r.khatib, r.imam); $("jjMuadzin").value = r.muadzin || "";
         $("jjSubmit").textContent = "Perbarui Jadwal"; $("jjCancel").classList.remove("hidden"); setMsg("");
         $("jjAdminPanel").scrollIntoView({ behavior: "smooth", block: "center" });
       }
@@ -114,6 +116,10 @@
     document.addEventListener("kas:page", () => { load(); if (window.location.hash === "#jadwal-jumat") render(); });
     resetForm(); render();
     load();
+    const toast = (m) => ctx().showToast?.(m);
+    const rowOf = (iso) => rows.find((x) => x.tanggal === iso) || null;
+    if (window.JadwalJumatHarian) window.JadwalJumatHarian.init({ getProfile: () => ctx().profile, getRow: rowOf, toast, triggerId: "jjHariIniBtn" });
+    if (window.JadwalJumatBulanan) window.JadwalJumatBulanan.init({ getProfile: () => ctx().profile, getRows: (ym) => rows.filter((x) => String(x.tanggal).startsWith(ym)), toast, triggerId: "jjBulanBtn" });
   }
   document.addEventListener("DOMContentLoaded", bind);
 })();
