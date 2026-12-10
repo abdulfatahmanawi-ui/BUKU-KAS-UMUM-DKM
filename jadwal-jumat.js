@@ -57,7 +57,16 @@
       rows = [];
     } else { failed = ""; rows = data || []; loaded = true; }
     render();
+    document.dispatchEvent(new CustomEvent("jumat:data"));
   }
+
+  /* Dipakai Mode TV: petugas untuk Jumat terdekat (hari ini jika Jumat), atau null. */
+  window.JadwalJumat = {
+    next() {
+      const today = todayJakarta(), iso = nextFridayFrom(today), r = rows.find((x) => x.tanggal === iso);
+      return r ? { tanggal: iso, label: fmt(iso), hariIni: iso === today, khatib: r.khatib || "", imam: r.imam || "", muadzin: r.muadzin || "" } : null;
+    }
+  };
 
   function resetForm() {
     $("jjId").value = ""; $("jjForm").reset();
@@ -102,9 +111,9 @@
       }
     });
     document.addEventListener("kas:auth", () => { render(); load(true); });
-    document.addEventListener("kas:page", (e) => { if (window.location.hash === "#jadwal-jumat") { render(); load(); } });
+    document.addEventListener("kas:page", () => { load(); if (window.location.hash === "#jadwal-jumat") render(); });
     resetForm(); render();
-    if (window.location.hash === "#jadwal-jumat") load();
+    load();
   }
   document.addEventListener("DOMContentLoaded", bind);
 })();

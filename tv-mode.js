@@ -16,7 +16,7 @@
 
   var FUNDS = [["DKM", "DANA OPERASIONAL", "Kas DKM"], ["PEMBANGUNAN", "DANA INFRASTRUKTUR", "Kas Pembangunan"], ["PHBI", "KEGIATAN KEAGAMAAN", "Kas PHBI"]];
   var ROWS = [["Imsak", "imsak", 1], ["Subuh", "subuh"], ["Terbit", "terbit", 1], ["Duha", "duha", 1], ["Dzuhur", "dzuhur"], ["Ashar", "ashar"], ["Maghrib", "maghrib"], ["Isya", "isya"]];
-  var HEAD = [["TRANSPARANSI", "Ringkasan Kas"], ["ANALISIS KAS", "Arus Kas 6 Bulan Terakhir"], ["TRANSPARANSI", "Transaksi Terbaru"]];
+  var HEAD = [["TRANSPARANSI", "Ringkasan Kas"], ["ANALISIS KAS", "Arus Kas 6 Bulan Terakhir"], ["TRANSPARANSI", "Transaksi Terbaru"], ["WAKTU IBADAH", "Petugas Sholat Jumat"]];
   var BULAN_H = ["Muharram", "Safar", "Rabiulawal", "Rabiulakhir", "Jumadilawal", "Jumadilakhir", "Rajab", "Syaban", "Ramadan", "Syawal", "Zulkaidah", "Zulhijah"];
   var ARROW_IN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></svg>';
   var ARROW_OUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>';
@@ -43,8 +43,8 @@
       '<div class="tvm-row"><span class="tvm-nm" id="tvmNxName">—</span><span class="tvm-tm" id="tvmNxTime">--:--</span></div>' +
       '<div class="tvm-cd">Menuju salat · <b id="tvmNxCd">--:--:--</b></div></div><div class="tvm-times" id="tvmTimes"></div></section>' +
       '<section class="tvm-right" aria-label="Informasi keuangan"><div class="tvm-rh"><div><p class="tvm-eyebrow" id="tvmEye"></p><h3 id="tvmTitle"></h3></div>' +
-      '<div class="tvm-dots" id="tvmDots"><i></i><i></i><i></i></div></div>' +
-      '<div class="tvm-scenes"><div class="tvm-scene" id="tvmS0"></div><div class="tvm-scene" id="tvmS1"></div><div class="tvm-scene" id="tvmS2"></div></div>' +
+      '<div class="tvm-dots" id="tvmDots"><i></i><i></i><i></i><i hidden></i></div></div>' +
+      '<div class="tvm-scenes"><div class="tvm-scene" id="tvmS0"></div><div class="tvm-scene" id="tvmS1"></div><div class="tvm-scene" id="tvmS2"></div><div class="tvm-scene" id="tvmS3"></div></div>' +
       '<div class="tvm-prog" id="tvmProg"></div></section></div>' +
       '<footer class="tvm-ticker"><div class="tvm-tag">INFO</div><div class="tvm-run"><div id="tvmTick"></div></div></footer></div>' +
       '<div class="tvm-close"><button type="button" id="tvmFs">Layar penuh (F)</button><button type="button" id="tvmX">Keluar (Esc)</button></div>';
@@ -204,14 +204,28 @@
         "<div><strong>" + esc(a ? a.textContent : "") + "</strong><small>" + esc(b ? b.textContent : "") + '</small></div><span class="tvm-amt ' + (inc ? "in" : "out") + '">' + esc(c ? c.textContent : "") + "</span></div>";
     });
     $("tvmS2").innerHTML = list.length ? '<div class="tvm-txs">' + list.join("") + "</div>" : '<div class="tvm-empty">Belum ada transaksi yang tercatat.</div>';
+
+    // Panel 4: petugas sholat Jumat (hanya tampil bila sudah dijadwalkan di halaman Jadwal Sholat Jumat)
+    var j = jumat();
+    $("tvmDots").children[3].hidden = !j;
+    if (j) {
+      var role = function (l, v) { return '<article class="tvm-jrole"><small>' + l + "</small><b>" + (v ? esc(v) : "—") + "</b></article>"; };
+      $("tvmS3").innerHTML = '<div class="tvm-jhero"><small>' + (j.hariIni ? "HARI INI" : "JUMAT BERIKUTNYA") + "</small><div class=\"tvm-jdate\">" + esc(j.label) + "</div></div>" +
+        '<div class="tvm-jroles">' + role("KHATIB", j.khatib) + role("IMAM", j.imam) + role("MUADZIN / BILAL", j.muadzin) + "</div>";
+    }
   }
+  function jumat() { try { return window.JadwalJumat ? window.JadwalJumat.next() : null; } catch (e) { return null; } }
+  function sceneOrder() { return jumat() ? [0, 1, 2, 3] : [0, 1, 2]; }
 
   /* ---------- Panel bergantian ---------- */
   function show(i) {
-    cur = (i + 3) % 3;
-    for (var k = 0; k < 3; k++) $("tvmS" + k).classList.toggle("on", k === cur);
-    Array.prototype.forEach.call($("tvmDots").children, function (d, k) { d.classList.toggle("on", k === cur); });
-    $("tvmEye").textContent = HEAD[cur][0]; $("tvmTitle").textContent = HEAD[cur][1];
+    var order = sceneOrder();
+    cur = (i + order.length) % order.length;
+    var sc = order[cur];
+    renderData();
+    for (var k = 0; k < 4; k++) $("tvmS" + k).classList.toggle("on", k === sc);
+    Array.prototype.forEach.call($("tvmDots").children, function (d, k) { d.classList.toggle("on", k === sc); });
+    $("tvmEye").textContent = HEAD[sc][0]; $("tvmTitle").textContent = HEAD[sc][1];
     var p = $("tvmProg"); p.classList.remove("run"); void p.offsetWidth;
     p.style.setProperty("--dur", DETIK_PER_PANEL + "s"); p.classList.add("run");
     clearTimeout(timer);
