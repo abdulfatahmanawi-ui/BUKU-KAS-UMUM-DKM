@@ -102,7 +102,7 @@
     if (d.hijri) { y += 34; c.fillStyle = "rgba(255,255,255,.85)"; font(c, 24, 400); c.fillText(d.hijri, cx, y); }
 
     // Daftar kartu per Jumat
-    const n = d.items.length, gap = 18, area0 = y + 36, areaH = H - 24 - 96 - area0;
+    const n = d.items.length, gap = 18, area0 = y + 36, vH = 252, vTop = H - 92 - vH, areaH = vTop - 20 - area0;
     const rowH = Math.min(300, Math.floor((areaH - gap * (n - 1)) / n)), x0 = 60, w0 = W - 120, dateW = 210;
     const colW = (w0 - dateW - 24) / 2;
     d.items.forEach((it, i) => {
@@ -134,6 +134,9 @@
         lines.forEach((ln, j) => c.fillText(ln, mid, startY + j * lh));
       });
     });
+
+    // Ayat: QS. Al-Jumu'ah 9 (font Amiri Quran, sama dengan kartu Jadwal Sholat Harian)
+    if (window.AyatCard) window.AyatCard.draw(c, { x: x0, y: vTop, w: w0, h: vH, cx, fill: "rgba(4,50,38,.82)", maxAr: 44, maxIdLines: 2 });
 
     // Catatan
     c.textAlign = "center"; c.fillStyle = "rgba(255,255,255,.9)"; font(c, 20, 400);
@@ -187,6 +190,7 @@
         return { day, imamKhatib: gabung(r.khatib, r.imam), muadzin: r.muadzin || "" };
       });
       const logo = (await loadImg("logo-masjid.png")) || (await loadImg(p.logo_url));
+      if (window.AyatCard) await window.AyatCard.loadFont();
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
       const label = `${BULAN[m - 1]} ${y}`;
       draw(canvas, { profile: p, items, label, bulanNama: BULAN[m - 1], hijri: hijriRange(y, m), logo });

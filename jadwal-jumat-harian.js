@@ -110,7 +110,7 @@
     if (d.hijri) { y += 42; c.fillStyle = "rgba(255,255,255,.8)"; font(c, 28, 400); c.fillText(d.hijri, cx, y); }
 
     // Tiga petugas
-    y += 40; const ch = 380, gap = 28;
+    y += 36; const ch = 224, gap = 18;
     [["Imam & Khatib", d.imamKhatib], ["Muadzin & Bilal", d.muadzin]].forEach(([label, val], i) => {
       const top = y + i * (ch + gap);
       c.fillStyle = "rgba(6,34,26,.52)"; rrect(c, 90, top, W - 180, ch, 22); c.fill();
@@ -118,18 +118,22 @@
       c.fillStyle = GOLD; rrect(c, 90, top + 28, 6, ch - 56, 3); c.fill();
       c.textAlign = "left"; c.fillStyle = GOLD; font(c, 26, 700);
       if ("letterSpacing" in c) c.letterSpacing = "5px";
-      c.fillText(label.toUpperCase(), 130, top + 62);
+      c.fillText(label.toUpperCase(), 130, top + 58);
       if ("letterSpacing" in c) c.letterSpacing = "0px";
       const has = val && String(val).trim(), mw = W - 180 - 80;
-      if (!has) { c.fillStyle = "rgba(255,255,255,.45)"; font(c, 48, 700); c.fillText("Belum dijadwalkan", 130, top + ch / 2 + 62); return; }
-      c.fillStyle = "#fff"; font(c, fit(c, val, mw, 60, 800), 800);
-      let size = 60; font(c, size, 800);
+      if (!has) { c.fillStyle = "rgba(255,255,255,.45)"; font(c, 44, 700); c.fillText("Belum dijadwalkan", 130, top + ch / 2 + 40); return; }
+      c.fillStyle = "#fff";
+      let size = 56; font(c, size, 800);
       let lines = wrap(c, val, mw, 2);
-      if (lines.length > 1) { size = 48; font(c, size, 800); lines = wrap(c, val, mw, 2); }
-      const lh = size + 8, sy = top + 62 + (ch - 62 - lines.length * lh) / 2 + size * 0.85;
+      if (lines.length > 1) { size = 44; font(c, size, 800); lines = wrap(c, val, mw, 2); }
+      const lh = size + 8, sy = top + 58 + (ch - 58 - lines.length * lh) / 2 + size * 0.85;
       lines.forEach((l, j) => c.fillText(l, 130, sy + j * lh));
     });
     c.textAlign = "center";
+
+    // Ayat: QS. Al-Jumu'ah 9 (font Amiri Quran, sama dengan kartu Jadwal Sholat Harian)
+    const vTop = y + 2 * ch + gap + 22, vBot = H - 92;
+    if (window.AyatCard) window.AyatCard.draw(c, { x: 90, y: vTop, w: W - 180, h: vBot - vTop, cx, maxAr: 46, maxIdLines: 3 });
 
     c.fillStyle = "rgba(255,255,255,.78)"; font(c, 21, 400);
     c.fillText("Jadwal dapat berubah sewaktu-waktu", cx, H - 62);
@@ -179,9 +183,10 @@
       const r = deps.getRow(iso) || {}, label = dateLabel(iso);
       const logo = (await loadImg("logo-masjid.png")) || (await loadImg(p.logo_url));
       const photo = (await loadImg(p.banner_url)) || (await loadImg("banner-masjid.jpg"));
+      if (window.AyatCard) await window.AyatCard.loadFont();
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
       draw(canvas, { profile: p, dateLabel: label, hijri: hijriOf(iso), logo, photo, imamKhatib: gabung(r.khatib, r.imam), muadzin: r.muadzin });
-      caption = `Jadwal Sholat Jumat ${p.name || "Masjid"}\n${label}\nImam & Khatib: ${gabung(r.khatib, r.imam) || "-"}\nMuadzin & Bilal: ${r.muadzin || "-"}`;
+      caption = `Jadwal Sholat Jumat ${p.name || "Masjid"}\n${label}\nImam & Khatib: ${gabung(r.khatib, r.imam) || "-"}\nMuadzin & Bilal: ${r.muadzin || "-"}\n\n${window.AyatCard ? window.AyatCard.AYAT.jumuah9.ar + "\n" + window.AyatCard.AYAT.jumuah9.id + " (" + window.AyatCard.AYAT.jumuah9.ref + ")" : ""}`.trim();
     }
     const close = () => { ov.hidden = true; };
     ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
