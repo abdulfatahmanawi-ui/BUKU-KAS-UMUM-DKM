@@ -11,6 +11,11 @@
       ref: "QS. Al-Jumu'ah [62]: 9",
     },
   };
+  AYAT.baqarah43 = {
+    ar: "وَأَقِيمُوا۟ ٱلصَّلَوٰةَ وَءَاتُوا۟ ٱلزَّكَوٰةَ وَٱرْكَعُوا۟ مَعَ ٱلرَّٰكِعِينَ",
+    id: "Dan laksanakanlah salat, tunaikanlah zakat, dan rukuklah beserta orang-orang yang rukuk.",
+    ref: "QS. Al-Baqarah [2]: 43",
+  };
   let fontP = null;
   function loadFont() {
     if (!fontP) {

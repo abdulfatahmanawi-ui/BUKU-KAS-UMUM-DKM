@@ -114,7 +114,8 @@
 
     // ===== Tabel: kartu putih bersih =====
     const n = d.days.length, tx0 = 60, tw0 = W - 120, tTop = y + 22;
-    const rowH = Math.min(46, Math.floor((H - 24 - 80 - tTop) / (n + 1)));
+    const vH = 172, vTop = H - 84 - vH; // kotak ayat di bawah tabel
+    const rowH = Math.min(46, Math.floor((vTop - 16 - tTop) / (n + 1)));
     const th = (n + 1) * rowH, colW = [124, ...Array(8).fill((tw0 - 124) / 8)];
     const xs = colW.reduce((a, w, i) => (a.push(i ? a[i - 1] + colW[i - 1] : tx0), a), []);
     c.save(); c.shadowColor = "rgba(0,30,20,.30)"; c.shadowBlur = 28; c.shadowOffsetY = 10;
@@ -148,6 +149,9 @@
     });
     c.restore();
     c.strokeStyle = "rgba(227,199,125,.8)"; c.lineWidth = 2; rrect(c, tx0, tTop, tw0, th, 18); c.stroke();
+
+    // ===== Ayat: QS. Al-Baqarah 43 (font Amiri Quran, sama dengan kartu Jadwal Sholat Harian) =====
+    if (window.AyatCard) window.AyatCard.draw(c, { x: tx0, y: vTop, w: tw0, h: vH, cx, ayat: window.AyatCard.AYAT.baqarah43, fill: "rgba(4,50,38,.82)", maxAr: 46, maxLines: 1, maxIdLines: 2 });
 
     // ===== Catatan =====
     c.textAlign = "center"; c.fillStyle = "rgba(255,255,255,.88)"; font(c, 19, 400);
@@ -203,10 +207,12 @@
         days.push({ day, dow: dow(y, m, day), times: deps.calc(parts), today: today.year === y && today.month === m && today.day === day });
       }
       const logo = (await loadImg("logo-masjid.png")) || (await loadImg(p.logo_url));
+      if (window.AyatCard) await window.AyatCard.loadFont();
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
       const label = monthLabel(y, m);
       draw(canvas, { profile: p, days, label, hijri: hijriRange(y, m), logo, fmt: deps.fmt });
-      caption = `Jadwal Sholat ${p.name || "Masjid"}\n${label} (WIB)`;
+      const ay = window.AyatCard && window.AyatCard.AYAT.baqarah43;
+      caption = `Jadwal Sholat ${p.name || "Masjid"}\n${label} (WIB)` + (ay ? `\n\n${ay.ar}\n${ay.id} (${ay.ref})` : "");
     }
     const close = () => { ov.hidden = true; };
     ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
