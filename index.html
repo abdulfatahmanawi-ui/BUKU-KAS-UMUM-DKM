@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="navbar-bawah.css?v=nav-20261208a">
   <link rel="stylesheet" href="popup-form.css?v=popup-20261209a">
   <link rel="stylesheet" href="jadwal-jumat.css?v=jumat-20261210b">
+  <link rel="stylesheet" href="kegiatan.css?v=kegiatan-20261210a">
   <style id="perbaikan-desktop">
 /* ==== desktop-laptop.css ==== */
 /* ===== Perbaikan tampilan LAPTOP & DESKTOP (layar >= 901px) =====
@@ -282,6 +283,7 @@
       <div id="jadwalSubLinks" class="phbi-sub-links hidden" aria-label="Menu Jadwal">
         <a href="#jadwal-sholat"><span>Jadwal Sholat</span></a>
         <a href="#jadwal-jumat"><span>Jadwal Sholat Jumat</span></a>
+        <a href="#jadwal-kegiatan"><span>Kegiatan</span></a>
       </div>
       <a href="#kas-dkm" data-kas-menu="1"><i data-lucide="wallet" aria-hidden="true"></i><span>Kas</span></a>
       <div id="kasSubLinks" class="phbi-sub-links hidden" aria-label="Menu Kas">
@@ -399,6 +401,7 @@
     <nav class="phbi-tabs jadwal-tabs" aria-label="Menu Jadwal">
       <a href="#jadwal-sholat">Jadwal Sholat</a>
       <a href="#jadwal-jumat">Sholat Jumat</a>
+      <a href="#jadwal-kegiatan">Kegiatan</a>
     </nav>
     <section class="intro-row">
       <div>
@@ -446,6 +449,7 @@
     <nav class="phbi-tabs jadwal-tabs" aria-label="Menu Jadwal">
       <a href="#jadwal-sholat">Jadwal Sholat</a>
       <a href="#jadwal-jumat">Sholat Jumat</a>
+      <a href="#jadwal-kegiatan">Kegiatan</a>
     </nav>
     <section class="intro-row">
       <div>
@@ -476,6 +480,47 @@
         <label><input id="jjShowPast" type="checkbox"> Tampilkan jadwal yang sudah lewat</label>
       </div>
       <div id="jjList" aria-live="polite"></div>
+    </section>
+    </div>
+    <div id="jadwal-kegiatan" data-page hidden>
+    <nav class="phbi-tabs jadwal-tabs" aria-label="Menu Jadwal">
+      <a href="#jadwal-sholat">Jadwal Sholat</a>
+      <a href="#jadwal-jumat">Sholat Jumat</a>
+      <a href="#jadwal-kegiatan">Kegiatan</a>
+    </nav>
+    <section class="intro-row">
+      <div>
+        <p class="eyebrow green">AGENDA MASJID</p>
+        <h2>Kegiatan</h2>
+        <p class="muted">Agenda kegiatan Masjid Jami Al-Ikhlas. Setiap kegiatan bisa dibagikan sebagai pamflet gambar.</p>
+      </div>
+    </section>
+    <section id="kgNext" class="kg-next" aria-live="polite"></section>
+    <section id="kgAdminPanel" class="panel admin-panel hidden">
+      <div class="section-heading"><div><p class="eyebrow green">KHUSUS PENGURUS</p><h2>Tambah / Ubah Kegiatan</h2></div></div>
+      <form id="kgForm" class="kg-form">
+        <input id="kgId" type="hidden">
+        <label class="kg-full">Nama Kegiatan<input id="kgJudul" type="text" maxlength="160" placeholder="Contoh: Kajian Rutin Ba'da Maghrib" required></label>
+        <label>Tanggal<input id="kgTanggal" type="date" required></label>
+        <label>Jam Mulai<input id="kgMulai" type="time"></label>
+        <label>Jam Selesai (opsional)<input id="kgSelesai" type="time"></label>
+        <label>Pembicara (opsional)<input id="kgPembicara" type="text" maxlength="160" placeholder="Nama ustadz / pemateri"></label>
+        <label class="kg-wide">Tempat<input id="kgTempat" type="text" maxlength="160" placeholder="Lokasi kegiatan"></label>
+        <label class="kg-wide">Kontak / Informasi (opsional)<input id="kgKontak" type="text" maxlength="120" placeholder="Contoh: 0812-xxxx-xxxx (Panitia)"></label>
+        <label class="kg-full">Keterangan (opsional)<textarea id="kgKet" maxlength="600" placeholder="Tema, ajakan, atau catatan singkat yang tampil di pamflet"></textarea></label>
+        <div class="form-actions">
+          <button id="kgSubmit" class="btn btn-primary" type="submit">Simpan Kegiatan</button>
+          <button id="kgCancel" class="btn btn-outline hidden" type="button">Batal</button>
+          <p id="kgMsg" class="form-message" role="status"></p>
+        </div>
+      </form>
+    </section>
+    <section class="panel">
+      <div class="kg-tools">
+        <div class="section-heading" style="margin:0"><div><p class="eyebrow green">DAFTAR KEGIATAN</p><h2>Agenda Kegiatan</h2></div></div>
+        <label><input id="kgShowPast" type="checkbox"> Tampilkan kegiatan yang sudah lewat</label>
+      </div>
+      <div id="kgList" class="kg-list" aria-live="polite"></div>
     </section>
     </div>
     <div id="profil" data-page hidden>
@@ -1142,6 +1187,8 @@
   <script src="jadwal-jumat-bulanan.js?v=jumat-20261210c"></script>
   <script src="jadwal-jumat-harian.js?v=jumat-20261210c"></script>
   <script src="jadwal-jumat.js?v=jumat-20261210b"></script>
+  <script src="pamflet-kegiatan.js?v=kegiatan-20261210a"></script>
+  <script src="kegiatan.js?v=kegiatan-20261210a"></script>
   <script>
     /* Alamat header: 2 baris (dusun + RW + desa / kecamatan + kabupaten) */
     (function () {

@@ -1,0 +1,28 @@
+PAKET MENU JADWAL > KEGIATAN (tambah kegiatan + bagikan pamflet)
+
+LANGKAH 1 - Supabase (sekali saja)
+Buka Supabase > SQL Editor > New Query, tempel isi file supabase-migration-kegiatan.sql, lalu Run.
+File ini hanya MENAMBAH tabel baru "kegiatan" (publik boleh melihat, hanya pengurus yang boleh
+menambah/ubah/hapus). Data lain tidak disentuh.
+
+LANGKAH 2 - Unggah ke GitHub (folder yang sama dengan index.html)
+BARU (4 file):
+1. kegiatan.js            (daftar kegiatan + form pengurus)
+2. kegiatan.css           (tampilan halaman Kegiatan)
+3. pamflet-kegiatan.js    (pamflet gambar PNG: unduh / bagikan)
+4. supabase-migration-kegiatan.sql  (hanya untuk dijalankan di Supabase, tidak dibaca aplikasi)
+
+TIMPA (2 file):
+5. index.html   (submenu + tab "Kegiatan", halaman baru, 3 baris script/css baru)
+6. app.js       (4 baris kecil: halaman "jadwal-kegiatan" dikenali menu)
+
+Setelah unggah: refresh keras (Ctrl+F5).
+
+CARA PAKAI
+- Menu Jadwal > Kegiatan (di HP: tab "Kegiatan" di atas halaman Jadwal).
+- Pengurus (login): isi Nama Kegiatan, Tanggal, Jam, Tempat, Pembicara, Keterangan, Kontak > Simpan Kegiatan.
+- Siapa pun bisa menekan "Bagikan Pamflet" pada kegiatan untuk melihat pamflet, lalu Unduh PNG atau Bagikan.
+- Kegiatan yang sudah lewat disembunyikan; centang "Tampilkan kegiatan yang sudah lewat" untuk melihatnya.
+
+Cara membatalkan: kembalikan index.html dan app.js yang lama, hapus 3 file baru.
+(Tabel "kegiatan" di Supabase boleh dibiarkan.)
