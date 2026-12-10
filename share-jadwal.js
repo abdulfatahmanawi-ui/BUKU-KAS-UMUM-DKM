@@ -6,6 +6,24 @@
   const FONT = "Inter, 'DM Sans', Arial, sans-serif";
   const MAIN = [["Subuh", "subuh"], ["Dzuhur", "dzuhur"], ["Ashar", "ashar"], ["Maghrib", "maghrib"], ["Isya", "isya"]];
   const EXTRA = [["Imsak", "imsak"], ["Terbit", "terbit"], ["Duha", "duha"]];
+  const ARAB = "'Amiri Quran', 'KFGQPC Uthmanic Script HAFS', serif";
+  const AYAT_AR = "وَأَقِيمُوا۟ ٱلصَّلَوٰةَ وَءَاتُوا۟ ٱلزَّكَوٰةَ وَٱرْكَعُوا۟ مَعَ ٱلرَّٰكِعِينَ";
+  const AYAT_ID = "Dan laksanakanlah salat, tunaikanlah zakat, dan rukuklah beserta orang-orang yang rukuk.";
+  const AYAT_REF = "QS. Al-Baqarah [2]: 43";
+
+  // Muat font Amiri Quran (file .woff2 di folder yang sama dengan index.html) agar bisa dipakai di canvas.
+  let fontPromise = null;
+  function loadArabFont() {
+    if (!fontPromise) {
+      fontPromise = (async () => {
+        try {
+          const ff = new FontFace("Amiri Quran", "url(AmiriQuran-Arabic.woff2)");
+          await ff.load(); document.fonts.add(ff);
+        } catch (e) { /* cadangan: font serif bawaan */ }
+      })();
+    }
+    return fontPromise;
+  }
 
   function rrect(c, x, y, w, h, r) {
     c.beginPath();
@@ -27,22 +45,23 @@
     return lines.slice(0, maxLines);
   }
 
-  const HEAD_H = 262; // tinggi header (logo + identitas masjid)
+  const HEAD_H = 196, TOP0 = 24; // tinggi header (sama dengan kartu bulanan)
 
   // Foto banner (sama dengan kolom sapaan) sebagai latar transparan di bawah header.
   function drawPhoto(c, img) {
     if (!img) return;
-    const x = 28, y = HEAD_H + 28, w = W - 56, h = H - 28 - y;
+    const x = 28, y = TOP0 + HEAD_H, w = W - 56, h = H - 28 - y;
     const off = document.createElement("canvas"); off.width = w; off.height = h;
     const o = off.getContext("2d");
-    const s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    const s = Math.min(1, w / img.naturalWidth); // lebar mengikuti kartu, seluruh foto terlihat (tidak diperbesar)
     const iw = img.naturalWidth * s, ih = img.naturalHeight * s;
     o.drawImage(img, (w - iw) / 2, h - ih, iw, ih); // rata bawah, seperti banner sapaan
     // pudarkan bagian atas supaya menyatu dengan header
     o.globalCompositeOperation = "destination-in";
-    const m = o.createLinearGradient(0, 0, 0, h);
+    const t0 = Math.max(0, h - ih), m = o.createLinearGradient(0, t0, 0, h);
     m.addColorStop(0, "rgba(0,0,0,0)"); m.addColorStop(0.28, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,1)");
-    o.fillStyle = m; o.fillRect(0, 0, w, h);
+    o.fillStyle = m; o.fillRect(0, t0, w, h - t0);
+    o.globalCompositeOperation = "destination-out"; o.fillRect(0, 0, w, t0); o.globalCompositeOperation = "source-over";
     c.save();
     rrect(c, x, y - 1, w, h + 1, 0); c.clip();
     c.globalAlpha = 0.32; c.drawImage(off, x, y);
@@ -69,58 +88,43 @@
     // Foto masjid transparan di bawah header
     drawPhoto(c, d.photo);
 
-    // Bingkai
-    c.strokeStyle = "rgba(227,199,125,.65)"; c.lineWidth = 3;
-    rrect(c, 28, 28, W - 56, H - 56, 34); c.stroke();
-
-    // ===== HEADER: logo kiri, identitas masjid kanan =====
-    c.save(); rrect(c, 28, 28, W - 56, HEAD_H, 34); c.clip();
-    const hg = c.createLinearGradient(0, 28, 0, 28 + HEAD_H);
-    hg.addColorStop(0, "rgba(5,26,20,.62)"); hg.addColorStop(1, "rgba(5,26,20,.38)");
-    c.fillStyle = hg; c.fillRect(28, 28, W - 56, HEAD_H);
+    // ===== HEADER (sama dengan kartu Jadwal Sholat Bulanan): emerald tua, logo bercincin emas ganda, identitas DKM =====
+    const top0 = TOP0, hy = top0 + HEAD_H / 2;
+    c.save(); rrect(c, 24, 24, W - 48, H - 48, 30); c.clip();
+    const hg = c.createLinearGradient(0, top0, 0, top0 + HEAD_H);
+    hg.addColorStop(0, "#03241b"); hg.addColorStop(1, "#06432f");
+    c.fillStyle = hg; c.fillRect(24, top0, W - 48, HEAD_H);
+    c.strokeStyle = "rgba(227,199,125,.11)"; c.lineWidth = 2;
+    for (const rot of [0, Math.PI / 4]) { c.save(); c.translate(W - 118, hy); c.rotate(rot); c.strokeRect(-44, -44, 88, 88); c.restore(); }
+    c.beginPath(); c.arc(W - 118, hy, 70, 0, 7); c.stroke();
     c.restore();
-    c.strokeStyle = "rgba(227,199,125,.55)"; c.lineWidth = 2;
-    c.beginPath(); c.moveTo(60, 28 + HEAD_H); c.lineTo(cx - 24, 28 + HEAD_H); c.moveTo(cx + 24, 28 + HEAD_H); c.lineTo(W - 60, 28 + HEAD_H); c.stroke();
-    c.fillStyle = GOLD; c.save(); c.translate(cx, 28 + HEAD_H); c.rotate(Math.PI / 4); c.fillRect(-8, -8, 16, 16); c.restore();
+    c.strokeStyle = GOLD; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(60, top0 + HEAD_H); c.lineTo(cx - 26, top0 + HEAD_H); c.moveTo(cx + 26, top0 + HEAD_H); c.lineTo(W - 60, top0 + HEAD_H); c.stroke();
+    c.fillStyle = "#06432f"; c.beginPath(); c.arc(cx, top0 + HEAD_H, 15, 0, 7); c.fill();
+    c.fillStyle = GOLD; c.beginPath();
+    for (let i = 0; i < 16; i++) { const an = (i * Math.PI) / 8 - Math.PI / 2, rad = i % 2 ? 7 : 14; c[i ? "lineTo" : "moveTo"](cx + rad * Math.cos(an), top0 + HEAD_H + rad * Math.sin(an)); }
+    c.closePath(); c.fill();
 
-    const hy = 28 + HEAD_H / 2, lr = 82, lx = 66 + lr;
-    // Logo bulat: dipotong mengikuti lingkaran agar tidak ada sudut putih persegi di belakangnya.
-    c.save();
-    c.beginPath(); c.arc(lx, hy, lr, 0, Math.PI * 2); c.clip();
+    const lr = 64, lx = 64 + lr;
+    c.save(); c.beginPath(); c.arc(lx, hy, lr, 0, Math.PI * 2); c.clip();
     c.fillStyle = "#fff"; c.fillRect(lx - lr, hy - lr, lr * 2, lr * 2);
-    if (d.logo) {
-      const s = Math.max((lr * 2) / d.logo.naturalWidth, (lr * 2) / d.logo.naturalHeight); // cover
-      const w = d.logo.naturalWidth * s, h = d.logo.naturalHeight * s;
-      c.drawImage(d.logo, lx - w / 2, hy - h / 2, w, h);
-    }
+    if (d.logo) { const k = Math.max((lr * 2) / d.logo.naturalWidth, (lr * 2) / d.logo.naturalHeight), w = d.logo.naturalWidth * k, h = d.logo.naturalHeight * k; c.drawImage(d.logo, lx - w / 2, hy - h / 2, w, h); }
     c.restore();
-    c.strokeStyle = GOLD; c.lineWidth = 4;
-    c.beginPath(); c.arc(lx, hy, lr, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = GOLD; c.lineWidth = 4; c.beginPath(); c.arc(lx, hy, lr, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = "rgba(227,199,125,.45)"; c.lineWidth = 1.5; c.beginPath(); c.arc(lx, hy, lr + 9, 0, Math.PI * 2); c.stroke();
 
-    const tx = lx + lr + 38, tw = W - 66 - tx; // area teks identitas
-    c.textAlign = "left";
-    const name = p.name || "Masjid";
-    font(c, 46, 800);
-    const nSize = fit(c, name, tw, 46, 800); font(c, nSize, 800);
-    let nameLines = wrap(c, name, tw, 2);
-    if (nameLines.length > 1) { font(c, 40, 800); nameLines = wrap(c, name, tw, 2); }
-    const nLH = nameLines.length > 1 ? 46 : 54;
-    font(c, 24, 400);
+    const tx = lx + lr + 44, tw = W - 120 - tx; c.textAlign = "left";
+    const l1 = "DEWAN KEMAKMURAN MASJID (DKM)", l2 = "Masjid Jami' Al-Ikhlas";
     const addr = [p.address, p.village, p.district, p.regency].map((v) => String(v || "").trim()).filter(Boolean).join(", ");
-    const addrLines = wrap(c, addr, tw, 2);
-    const contact = [p.phone && "Telp. " + p.phone, p.email].filter(Boolean).join("  ·  ");
-    const blockH = nameLines.length * nLH + (addrLines.length ? 8 + addrLines.length * 32 : 0) + (contact ? 14 + 28 : 0);
-    let y = hy - blockH / 2 + (nameLines.length > 1 ? 36 : 42);
-    c.fillStyle = "#fff"; font(c, nameLines.length > 1 ? 40 : nSize, 800);
-    nameLines.forEach((l) => { c.fillText(l, tx, y); y += nLH; });
-    y += addrLines.length ? 2 : 0;
-    c.fillStyle = "rgba(255,255,255,.85)"; font(c, 24, 400);
-    addrLines.forEach((l) => { c.fillText(l, tx, y); y += 32; });
-    if (contact) { y += 6; c.fillStyle = GOLD; font(c, fit(c, contact, tw, 23, 500), 500); c.fillText(contact, tx, y); }
+    if ("letterSpacing" in c) c.letterSpacing = "3px";
+    c.fillStyle = GOLD; font(c, fit(c, l1, tw, 24, 700), 700); c.fillText(l1, tx, hy - 38);
+    if ("letterSpacing" in c) c.letterSpacing = "0px";
+    c.fillStyle = "#fff"; font(c, fit(c, l2, tw, 56, 800), 800); c.fillText(l2, tx, hy + 20);
+    if (addr) { c.fillStyle = "rgba(255,255,255,.88)"; font(c, fit(c, addr, tw, 23, 400), 400); c.fillText(addr, tx, hy + 68); }
     c.textAlign = "center";
 
     // ===== Judul + tanggal =====
-    y = 28 + HEAD_H + 64; c.fillStyle = GOLD; font(c, 26, 700);
+    let y = TOP0 + HEAD_H + 64; c.fillStyle = GOLD; font(c, 26, 700);
     if ("letterSpacing" in c) c.letterSpacing = "5px";
     c.fillText("JADWAL SHOLAT HARIAN", cx, y);
     if ("letterSpacing" in c) c.letterSpacing = "0px";
@@ -128,28 +132,60 @@
     if (d.hijri) { y += 42; c.fillStyle = "rgba(255,255,255,.8)"; font(c, 28, 400); c.fillText(d.hijri, cx, y); }
 
     // ===== Lima waktu utama =====
-    y += 36; const ch = 96, gap = 14;
+    y += 30; const ch = 86, gap = 12;
     MAIN.forEach(([label, key], i) => {
       const top = y + i * (ch + gap);
       c.fillStyle = "rgba(6,34,26,.52)"; rrect(c, 90, top, W - 180, ch, 22); c.fill();
       c.strokeStyle = "rgba(227,199,125,.42)"; c.lineWidth = 2; c.stroke();
-      c.fillStyle = GOLD; rrect(c, 90, top + 20, 6, ch - 40, 3); c.fill();
-      c.textAlign = "left"; c.fillStyle = "#fff"; font(c, 40, 700); c.fillText(label, 124, top + 62);
-      c.textAlign = "right"; font(c, 54, 800); c.fillText(d.fmt(d.times[key]), W - 124, top + 65);
+      c.fillStyle = GOLD; rrect(c, 90, top + 18, 6, ch - 36, 3); c.fill();
+      c.textAlign = "left"; c.fillStyle = "#fff"; font(c, 38, 700); c.fillText(label, 124, top + 57);
+      c.textAlign = "right"; font(c, 52, 800); c.fillText(d.fmt(d.times[key]), W - 124, top + 60);
     });
     c.textAlign = "center";
 
     // ===== Waktu tambahan =====
-    const ey = y + 5 * (ch + gap) + 4, bw = (W - 180 - 32) / 3;
+    const ey = y + 5 * (ch + gap) + 2, bw = (W - 180 - 32) / 3;
     EXTRA.forEach(([label, key], i) => {
       const x = 90 + i * (bw + 16);
-      c.fillStyle = "rgba(6,34,26,.52)"; rrect(c, x, ey, bw, 74, 18); c.fill();
-      c.fillStyle = "rgba(255,255,255,.75)"; font(c, 22, 500); c.fillText(label, x + bw / 2, ey + 28);
-      c.fillStyle = GOLD; font(c, 31, 700); c.fillText(d.fmt(d.times[key]), x + bw / 2, ey + 61);
+      c.fillStyle = "rgba(6,34,26,.52)"; rrect(c, x, ey, bw, 70, 18); c.fill();
+      c.fillStyle = "rgba(255,255,255,.75)"; font(c, 22, 500); c.fillText(label, x + bw / 2, ey + 27);
+      c.fillStyle = GOLD; font(c, 31, 700); c.fillText(d.fmt(d.times[key]), x + bw / 2, ey + 58);
     });
+
+    // ===== Ayat: QS. Al-Baqarah 43 (font KFGQPC) =====
+    const vTop = ey + 70 + 22, vBot = H - 92, vH = vBot - vTop, vx = 90, vw = W - 180;
+    c.fillStyle = "rgba(6,34,26,.52)"; rrect(c, vx, vTop, vw, vH, 22); c.fill();
+    c.strokeStyle = "rgba(227,199,125,.42)"; c.lineWidth = 2; c.stroke();
+    const aw = vw - 60; let asz = 56, aLines = [AYAT_AR];
+    c.direction = "rtl";
+    for (; asz > 28; asz -= 2) { c.font = `400 ${asz}px ${ARAB}`; aLines = wrapAr(c, AYAT_AR, aw); if (aLines.length <= 1) break; }
+    if (aLines.length > 1) { asz = 44; c.font = `400 ${asz}px ${ARAB}`; aLines = wrapAr(c, AYAT_AR, aw); }
+    c.direction = "ltr";
+    const alh = Math.round(asz * 1.7), tH = aLines.length * alh;
+    font(c, 20, 400); const idLines = wrap(c, "\u201c" + AYAT_ID + "\u201d", aw, 2);
+    const blockH = tH + 10 + idLines.length * 28 + 10 + 22, bt = vTop + Math.max(8, (vH - blockH) / 2);
+    c.fillStyle = "#fff"; c.textAlign = "center";
+    c.direction = "rtl"; c.font = `400 ${asz}px ${ARAB}`;
+    aLines.forEach((l, i) => c.fillText(l, cx, bt + alh * 0.78 + i * alh));
+    c.direction = "ltr";
+    let ty = bt + tH + 10 + 18;
+    c.fillStyle = "rgba(255,255,255,.88)"; font(c, 20, 400);
+    idLines.forEach((l) => { c.fillText(l, cx, ty); ty += 28; });
+    c.fillStyle = GOLD; font(c, 19, 700); c.fillText(AYAT_REF, cx, ty + 6);
 
     c.fillStyle = "rgba(255,255,255,.78)"; font(c, 21, 400);
     c.fillText("Waktu Indonesia Barat (WIB) · dihitung dari koordinat masjid", cx, H - 62);
+
+    // Bingkai emas ganda (paling atas), sama dengan kartu bulanan
+    c.strokeStyle = "rgba(227,199,125,.9)"; c.lineWidth = 3; rrect(c, 24, 24, W - 48, H - 48, 30); c.stroke();
+    c.strokeStyle = "rgba(227,199,125,.38)"; c.lineWidth = 1.5; rrect(c, 36, 36, W - 72, H - 72, 22); c.stroke();
+    [[33, 33], [W - 33, 33], [33, H - 33], [W - 33, H - 33]].forEach(([x, y2]) => { c.save(); c.translate(x, y2); c.rotate(Math.PI / 4); c.fillStyle = GOLD; c.fillRect(-5, -5, 10, 10); c.restore(); });
+  }
+  // Bungkus teks Arab (RTL) per kata sesuai lebar.
+  function wrapAr(c, text, maxW) {
+    const words = text.split(/\s+/).filter(Boolean), lines = []; let line = "";
+    for (const w of words) { const t = line ? line + " " + w : w; if (c.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+    if (line) lines.push(line); return lines;
   }
 
   function loadImg(src) {
@@ -214,10 +250,11 @@
       const logo = (await loadImg("logo-masjid.png")) || (await loadImg(p.logo_url));
       // Foto yang sama dengan kolom sapaan Dashboard: foto unggahan pengurus, atau bawaan banner-masjid.jpg
       const photo = (await loadImg(p.banner_url)) || (await loadImg("banner-masjid.jpg"));
+      await loadArabFont();
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
       draw(canvas, { profile: p, times, dateLabel: label, hijri: hijriOf(parts), logo, photo, fmt: deps.fmt });
       caption = `Jadwal Sholat ${p.name || "Masjid"}\n${label}\n` +
-        MAIN.map(([n, k]) => `${n} ${deps.fmt(times[k])}`).join("\n") + "\nWIB";
+        MAIN.map(([n, k]) => `${n} ${deps.fmt(times[k])}`).join("\n") + "\nWIB\n\n" + AYAT_AR + "\n" + AYAT_ID + " (" + AYAT_REF + ")";
     }
     const close = () => { ov.hidden = true; };
     ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
