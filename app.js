@@ -1432,20 +1432,61 @@
       .pv-msg{color:#fff;text-align:center;padding:24px;font-size:14px}`;
     document.head.appendChild(st);
   }
-  // Bagikan PDF lewat menu berbagi perangkat (WhatsApp, dll.). Jika tidak didukung, file diunduh.
-  async function sharePdf(doc, filename) {
+  // Teks yang menyertai kwitansi saat dibagikan.
+  const RECEIPT_SHARE_TEXT = "Alhamdulillahirabbil'alamin, terima kasih kepada seluruh Bapak/Ibu/Saudara/i yang telah menyisihkan rezekinya untuk Masjid Jami Al Ikhlas. Semoga Allah membalas dengan pahala berlipat ganda dan keberkahan yang luas.";
+
+  // Ubah PDF menjadi gambar PNG (satu gambar per halaman) lewat pdf.js.
+  async function pdfToImageFiles(doc, filename) {
+    if (!(await ensurePdfJs())) throw new Error("pdfjs");
+    const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(doc.output("arraybuffer")) }).promise;
+    const base = filename.replace(/\.pdf$/i, "");
+    const files = [];
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const first = page.getViewport({ scale: 1 });
+      const vp = page.getViewport({ scale: 1600 / first.width });
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (!blob) throw new Error("canvas");
+      files.push(new File([blob], pdf.numPages > 1 ? `${base}_${i}.png` : `${base}.png`, { type: "image/png" }));
+    }
+    return files;
+  }
+  function downloadFile(file) {
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url; link.download = file.name;
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+  // Bagikan kwitansi sebagai GAMBAR lewat menu berbagi perangkat (WhatsApp, dll.) beserta teks ucapan terima kasih.
+  // Jika berbagi file tidak didukung, gambar diunduh dan teks disalin ke papan klip.
+  async function shareReceiptImage(doc, filename) {
     const title = filename.replace(/\.pdf$/i, "").replace(/_/g, " ");
+    let files = [];
     try {
-      const file = new File([doc.output("blob")], filename, { type: "application/pdf" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title, text: title });
+      files = await pdfToImageFiles(doc, filename);
+      if (navigator.canShare && navigator.canShare({ files })) {
+        await navigator.share({ files, title, text: RECEIPT_SHARE_TEXT });
         return;
       }
     } catch (err) {
       if (err && err.name === "AbortError") return; // dibatalkan pengguna
     }
-    doc.save(filename);
-    showToast("Perangkat ini belum mendukung berbagi file langsung. PDF diunduh, silakan kirim lewat WhatsApp.");
+    if (!files.length) {
+      showToast("Gambar kwitansi gagal dibuat. Silakan coba lagi.");
+      return;
+    }
+    files.forEach(downloadFile);
+    let copied = false;
+    try { await navigator.clipboard.writeText(RECEIPT_SHARE_TEXT); copied = true; } catch (err) { /* abaikan */ }
+    showToast(copied
+      ? "Perangkat ini belum mendukung berbagi file langsung. Gambar diunduh dan teks ucapan sudah disalin, silakan kirim lewat WhatsApp."
+      : "Perangkat ini belum mendukung berbagi file langsung. Gambar kwitansi diunduh, silakan kirim lewat WhatsApp.");
   }
   async function showPdfPreview(doc, filename, opts = {}) {
     ensurePreviewStyle();
@@ -1481,7 +1522,7 @@
       title,
       mk("Unduh PDF", "btn-primary", () => doc.save(filename)),
       mk("Cetak", "btn-primary", () => deliverPdf(doc, filename, startPdfJob("print"))),
-      ...(opts.share ? [mk("Share", "btn-primary", () => sharePdf(doc, filename))] : []),
+      ...(opts.share ? [mk("Share", "btn-primary", () => shareReceiptImage(doc, filename))] : []),
       mk("Tutup", "btn-outline", close)
     );
     wrap.append(bar, body);
