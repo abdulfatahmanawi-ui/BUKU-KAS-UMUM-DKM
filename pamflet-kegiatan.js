@@ -43,15 +43,15 @@
   }
   function loadImg(src) { return new Promise((res) => { if (!src) return res(null); const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
 
-  function drawPhoto(c, img) {
+  function drawPhoto(c, img, drop) {
     if (!img) return;
     const x = 28, y = TOP0 + HEAD_H, w = W - 56, h = H - 28 - y;
     const off = document.createElement("canvas"); off.width = w; off.height = h;
     const o = off.getContext("2d");
     const s = Math.min(1, w / img.naturalWidth), iw = img.naturalWidth * s, ih = img.naturalHeight * s;
-    o.drawImage(img, (w - iw) / 2, h - ih, iw, ih);
+    o.drawImage(img, (w - iw) / 2, h - ih + (drop || 0), iw, ih);
     o.globalCompositeOperation = "destination-in";
-    const t0 = Math.max(0, h - ih), m = o.createLinearGradient(0, t0, 0, h);
+    const t0 = Math.max(0, h - ih + (drop || 0)), m = o.createLinearGradient(0, t0, 0, h);
     m.addColorStop(0, "rgba(0,0,0,0)"); m.addColorStop(0.28, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,1)");
     o.fillStyle = m; o.fillRect(0, t0, w, h - t0);
     o.globalCompositeOperation = "destination-out"; o.fillRect(0, 0, w, t0); o.globalCompositeOperation = "source-over";
@@ -71,7 +71,8 @@
     c.fillStyle = bg; c.fillRect(0, 0, W, H);
     c.strokeStyle = "rgba(227,199,125,.10)"; c.lineWidth = 2;
     [[W - 40, 120, 230], [W - 40, 120, 290], [60, H - 90, 200]].forEach(([x, y, r]) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); });
-    drawPhoto(c, d.photo);
+    const hasSpeaker = !!(k.pembicara && String(k.pembicara).trim());
+    drawPhoto(c, d.photo, 0);
 
     // Header (sama dengan kartu Jadwal Sholat)
     const top0 = TOP0, hy = top0 + HEAD_H / 2;
@@ -106,37 +107,48 @@
     if (addr) { c.fillStyle = "rgba(255,255,255,.88)"; font(c, fit(c, addr, tw, 23, 400), 400); c.fillText(addr, tx, hy + 68); }
     c.textAlign = "center";
 
+    // Ukur blok isi (INFO KEGIATAN + judul + kartu) lalu tengahkan secara vertikal
+    // di antara header dan bagian bawah (jarak atas = jarak bawah). Bila ada keterangan, tetap dari atas.
+    const tW = W - 200; let tsz = 78, lines = [];
+    for (; tsz >= 44; tsz -= 4) { font(c, tsz, 800); lines = wrap(c, k.judul || "", tW, 3); if (lines.length <= 2 || (tsz <= 52 && lines.length <= 3)) break; }
+    font(c, tsz, 800); lines = wrap(c, k.judul || "", tW, 3);
+    const tlh = Math.round(tsz * 1.14);
+    const nRows = hasSpeaker ? 4 : 3;
+    // Tinggi kartu menyesuaikan jumlah kartu: sedikit kartu = lebih tinggi, banyak kartu = lebih pendek
+    const ch = nRows <= 3 ? 118 : 96, gap = nRows <= 3 ? 16 : 12;
+    const hasDesc = !!String(k.keterangan || "").trim(), hasKontak = !!String(k.kontak || "").trim();
+    const base0 = top0 + HEAD_H + 62;
+    const relEnd = 22 + tsz * 0.85 + (lines.length - 1) * tlh + 28 + 30 + nRows * (ch + gap) - gap;
+    const blockH = 26 + relEnd, areaTop = top0 + HEAD_H, areaBottom = (hasKontak ? H - 62 - 46 : H - 62) - 30;
+    const shift = hasDesc ? 0 : Math.max(0, Math.round((areaBottom - areaTop - blockH) / 2 - (base0 - 26 - areaTop)));
+
     // Judul pamflet
-    let y = top0 + HEAD_H + 62; c.fillStyle = GOLD; font(c, 26, 700);
+    let y = base0 + shift; c.fillStyle = GOLD; font(c, 26, 700);
     if ("letterSpacing" in c) c.letterSpacing = "5px";
     c.fillText("INFO KEGIATAN", cx, y);
     if ("letterSpacing" in c) c.letterSpacing = "0px";
 
     // Nama kegiatan (maks. 3 baris, ukuran menyesuaikan)
-    const tW = W - 200; let tsz = 78, lines = [];
-    for (; tsz >= 44; tsz -= 4) { font(c, tsz, 800); lines = wrap(c, k.judul || "", tW, 3); if (lines.length <= 2 || (tsz <= 52 && lines.length <= 3)) break; }
-    font(c, tsz, 800); lines = wrap(c, k.judul || "", tW, 3);
-    const tlh = Math.round(tsz * 1.14);
-    y += 22 + tsz * 0.85; c.fillStyle = "#fff";
+    y += 22 + tsz * 0.85; c.fillStyle = "#fff"; font(c, tsz, 800);
     lines.forEach((l, i) => c.fillText(l, cx, y + i * tlh));
     y += (lines.length - 1) * tlh + 28;
     c.fillStyle = GOLD; c.fillRect(cx - 60, y, 120, 3); y += 30;
 
     // Kotak info
     const rows = [["TANGGAL", d.dateLabel, d.hijri], ["WAKTU", d.waktu, ""], ["TEMPAT", k.tempat || "Masjid Jami' Al-Ikhlas", ""]];
-    if (k.pembicara && String(k.pembicara).trim()) rows.push(["PEMBICARA", String(k.pembicara).trim(), ""]);
-    const ch = 94, gap = 12, bx = 90, bw = W - 180;
+    if (hasSpeaker) rows.push(["PEMBICARA", String(k.pembicara).trim(), ""]);
+    const bx = 90, bw = W - 180;
     rows.forEach(([label, val, extra], i) => {
       const top = y + i * (ch + gap);
       c.fillStyle = "rgba(6,34,26,.58)"; rrect(c, bx, top, bw, ch, 20); c.fill();
       c.strokeStyle = "rgba(227,199,125,.42)"; c.lineWidth = 2; c.stroke();
-      c.fillStyle = GOLD; rrect(c, bx, top + 18, 6, ch - 36, 3); c.fill();
+      c.fillStyle = GOLD; rrect(c, bx, top + ch * 0.19, 6, ch * 0.62, 3); c.fill();
       c.textAlign = "left"; c.fillStyle = GOLD; font(c, 19, 700);
       if ("letterSpacing" in c) c.letterSpacing = "4px";
-      c.fillText(label, bx + 36, top + 32);
+      c.fillText(label, bx + 36, top + Math.round(ch * 0.34));
       if ("letterSpacing" in c) c.letterSpacing = "0px";
-      if (extra) { c.textAlign = "right"; c.fillStyle = "rgba(255,255,255,.78)"; font(c, 21, 400); c.fillText(extra, bx + bw - 30, top + 32); c.textAlign = "left"; }
-      c.fillStyle = "#fff"; const vs = fit(c, val, bw - 70, 38, 700, 22); font(c, vs, 700); c.fillText(val, bx + 36, top + 74);
+      if (extra) { c.textAlign = "right"; c.fillStyle = "rgba(255,255,255,.78)"; font(c, 21, 400); c.fillText(extra, bx + bw - 30, top + Math.round(ch * 0.34)); c.textAlign = "left"; }
+      c.fillStyle = "#fff"; const vs = fit(c, val, bw - 70, nRows <= 3 ? 42 : 38, 700, 22); font(c, vs, 700); c.fillText(val, bx + 36, top + Math.round(ch * 0.79));
     });
     c.textAlign = "center";
     y += rows.length * (ch + gap) + 6;
