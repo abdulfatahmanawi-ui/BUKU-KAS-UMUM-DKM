@@ -1003,10 +1003,10 @@
     const page = transactionPage;
     pager.innerHTML = `<span class="pager-info">Halaman ${page} dari ${total}</span>
       <nav class="pager-nav" aria-label="Halaman riwayat transaksi">
-        <button type="button" class="pager-btn" data-page="${page - 1}" ${page === 1 ? "disabled" : ""} aria-label="Halaman sebelumnya">‹<span class="pager-text"> Sebelumnya</span></button>
+        <button type="button" class="pager-btn" data-trx-page="${page - 1}" ${page === 1 ? "disabled" : ""} aria-label="Halaman sebelumnya">‹<span class="pager-text"> Sebelumnya</span></button>
         ${pageWindow(page, total).map((p) => p === "…" ? '<span class="pager-gap">…</span>' :
-          `<button type="button" class="pager-btn ${p === page ? "active" : ""}" data-page="${p}" ${p === page ? 'aria-current="page"' : ""}>${p}</button>`).join("")}
-        <button type="button" class="pager-btn" data-page="${page + 1}" ${page === total ? "disabled" : ""} aria-label="Halaman berikutnya"><span class="pager-text">Berikutnya </span>›</button>
+          `<button type="button" class="pager-btn ${p === page ? "active" : ""}" data-trx-page="${p}" ${p === page ? 'aria-current="page"' : ""}>${p}</button>`).join("")}
+        <button type="button" class="pager-btn" data-trx-page="${page + 1}" ${page === total ? "disabled" : ""} aria-label="Halaman berikutnya"><span class="pager-text">Berikutnya </span>›</button>
       </nav>`;
   }
 
@@ -2664,9 +2664,9 @@
       });
     });
     $("transactionPager").addEventListener("click", (event) => {
-      const button = event.target.closest("[data-page]");
+      const button = event.target.closest("[data-trx-page]");
       if (!button || button.disabled) return;
-      transactionPage = Number(button.dataset.page) || 1;
+      transactionPage = Number(button.dataset.trxPage) || 1;
       renderTable();
       $("transactionPageTitle").scrollIntoView({ behavior: "smooth", block: "start" });
     });
