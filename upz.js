@@ -477,6 +477,8 @@
       });
 
       drawSignature(doc, { startY: doc.lastAutoTable?.finalY || 80, left: doc.lastAutoTable?.settings?.margin?.left ?? M, width: (doc.lastAutoTable && doc.lastAutoTable.columns ? Object.values(doc.lastAutoTable.columns).reduce((a, col) => a + (col.width || 0), 0) : 0) || (W - 2 * M), blank, s, tgl: el("TglLaporan").value });
+      { const pgs = doc.getNumberOfPages(), pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight();
+        for (let p = 1; p <= pgs; p++) { doc.setPage(p); doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(0, 0, 0); doc.text("alikhlaspokek.my.id", pw / 2, ph - 4, { align: "center" }); } }
       const fileName = `${cfg.fileName}-${blank ? "Kosong-" : ""}${s.tahun_hijriah}H.pdf`;
       if (c.deliverPdf) c.deliverPdf(doc, fileName, job); else doc.save(fileName);
     }
@@ -738,6 +740,8 @@
       });
 
       drawSignature(doc, { startY: doc.lastAutoTable?.finalY || 80, left: doc.lastAutoTable?.settings?.margin?.left ?? M, width: (doc.lastAutoTable && doc.lastAutoTable.columns ? Object.values(doc.lastAutoTable.columns).reduce((a, col) => a + (col.width || 0), 0) : 0) || (W - 2 * M), blank, s, tgl: $("lapTglLaporan").value });
+      { const pgs = doc.getNumberOfPages(), pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight();
+        for (let p = 1; p <= pgs; p++) { doc.setPage(p); doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(0, 0, 0); doc.text("alikhlaspokek.my.id", pw / 2, ph - 4, { align: "center" }); } }
       const fileName = `Form-C-UPZ-${blank ? "Kosong-" : ""}${s.tahun_hijriah}H.pdf`;
       if (c.deliverPdf) c.deliverPdf(doc, fileName, job); else doc.save(fileName);
     }

@@ -62,6 +62,21 @@
     c.fillStyle = v; c.fillRect(x, y, w, h); c.restore();
   }
 
+  // Baris catatan bawah + link website aplikasi (satu baris, link berwarna emas)
+  function footSite(c, text, cx, y, size, color) {
+    const site = "alikhlaspokek.my.id", sep = "   ·   ";
+    let sz = size, w1 = 0, w2 = 0;
+    for (; sz > 12; sz--) {
+      c.font = `400 ${sz}px ${FONT}`; w1 = c.measureText(text + sep).width;
+      c.font = `700 ${sz}px ${FONT}`; w2 = c.measureText(site).width;
+      if (w1 + w2 <= W - 150) break;
+    }
+    const x0 = cx - (w1 + w2) / 2, old = c.textAlign;
+    c.textAlign = "left";
+    c.fillStyle = color; c.font = `400 ${sz}px ${FONT}`; c.fillText(text + sep, x0, y);
+    c.fillStyle = GOLD; c.font = `700 ${sz}px ${FONT}`; c.fillText(site, x0 + w1, y);
+    c.textAlign = old;
+  }
   function draw(canvas, d) {
     canvas.width = W; canvas.height = H;
     const c = canvas.getContext("2d"), p = d.profile || {}, k = d.kegiatan || {}, cx = W / 2;
@@ -169,8 +184,7 @@
       c.fillStyle = GOLD; font(c, fit(c, "Informasi: " + kontak, W - 200, 28, 700, 20), 700);
       c.fillText("Informasi: " + kontak, cx, contactY);
     }
-    c.fillStyle = "rgba(255,255,255,.78)"; font(c, 21, 400);
-    c.fillText("Mari hadir dan ramaikan Masjid Jami' Al-Ikhlas", cx, footY);
+    footSite(c, "Mari hadir dan ramaikan Masjid Jami' Al-Ikhlas", cx, footY, 21, "rgba(255,255,255,.78)");
 
     // Bingkai emas ganda (paling atas)
     c.strokeStyle = "rgba(227,199,125,.9)"; c.lineWidth = 3; rrect(c, 24, 24, W - 48, H - 48, 30); c.stroke();

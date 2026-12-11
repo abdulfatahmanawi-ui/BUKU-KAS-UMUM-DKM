@@ -47,6 +47,21 @@
   function khatam(c, x, y, h) { for (const rot of [0, Math.PI / 4]) { c.save(); c.translate(x, y); c.rotate(rot); c.strokeRect(-h, -h, h * 2, h * 2); c.restore(); } }
   function diamond(c, x, y, s, col) { c.save(); c.translate(x, y); c.rotate(Math.PI / 4); c.fillStyle = col || GOLD; c.fillRect(-s, -s, s * 2, s * 2); c.restore(); }
 
+  // Baris catatan bawah + link website aplikasi (satu baris, link berwarna emas)
+  function footSite(c, text, cx, y, size, color) {
+    const site = "alikhlaspokek.my.id", sep = "   ·   ";
+    let sz = size, w1 = 0, w2 = 0;
+    for (; sz > 12; sz--) {
+      c.font = `400 ${sz}px ${FONT}`; w1 = c.measureText(text + sep).width;
+      c.font = `700 ${sz}px ${FONT}`; w2 = c.measureText(site).width;
+      if (w1 + w2 <= W - 150) break;
+    }
+    const x0 = cx - (w1 + w2) / 2, old = c.textAlign;
+    c.textAlign = "left";
+    c.fillStyle = color; c.font = `400 ${sz}px ${FONT}`; c.fillText(text + sep, x0, y);
+    c.fillStyle = GOLD; c.font = `700 ${sz}px ${FONT}`; c.fillText(site, x0 + w1, y);
+    c.textAlign = old;
+  }
   function draw(canvas, d) {
     canvas.width = W; canvas.height = H;
     const c = canvas.getContext("2d"), p = d.profile || {}, cx = W / 2;
@@ -140,7 +155,7 @@
 
     // Catatan
     c.textAlign = "center"; c.fillStyle = "rgba(255,255,255,.9)"; font(c, 20, 400);
-    c.fillText("Jadwal dapat berubah sewaktu-waktu · Waktu Indonesia Barat (WIB)", cx, H - 58);
+    footSite(c, "Jadwal dapat berubah sewaktu-waktu · Waktu Indonesia Barat (WIB)", cx, H - 56, 20, "rgba(255,255,255,.9)");
 
     // Bingkai emas
     c.strokeStyle = "rgba(227,199,125,.9)"; c.lineWidth = 3; rrect(c, 24, 24, W - 48, H - 48, 30); c.stroke();

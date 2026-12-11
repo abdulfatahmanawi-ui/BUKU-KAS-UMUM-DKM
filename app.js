@@ -1741,6 +1741,7 @@
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8);
       doc.text("* Kwitansi ini merupakan bukti pencatatan resmi sistem kas DKM Al-Ikhlas", 12, 153.6);
+      doc.text("alikhlaspokek.my.id", 248, 153.6, { align: "right" });
 
       const safeName = String(mosqueProfile.name || "Masjid").replace(/[^a-z0-9-]/gi, "_");
       deliverPdf(doc, `Kwitansi_${incoming ? "Pemasukan" : "Pengeluaran"}_${safeName}_${receiptDate}.pdf`, job);
@@ -2192,6 +2193,7 @@
       doc.setTextColor(0, 0, 0);
       doc.text("DKM Masjid Jami Al-Ikhlas · Laporan " + fundName, margin, pageHeight - 5);
       doc.text(`Halaman ${page} dari ${pageCount}`, pageWidth - margin, pageHeight - 5, { align: "right" });
+      doc.text("alikhlaspokek.my.id", pageWidth / 2, pageHeight - 5, { align: "center" });
     }
 
     const safePeriod = period.replace(/[^a-z0-9-]/gi, "_");

@@ -618,6 +618,8 @@
         doc.text(String(r.nama), mid, y + HD + 42, { align: "center" });
         fit(`${KELOMPOK[r.kelompok] || r.kelompok} · ${num(r.jumlah_paket)} paket`, 8.5, W - 8, "bold");
         doc.text(`${KELOMPOK[r.kelompok] || r.kelompok} · ${num(r.jumlah_paket)} paket`, mid, y + HD + 46, { align: "center" });
+        doc.setFont("helvetica", "normal"); doc.setFontSize(4.5);
+        doc.text("alikhlaspokek.my.id", x + W - 2.5, y + H - 1.6, { align: "right" });
       });
       const fileName = `Kupon-Qurban-${fileLabel || th + "H"}.pdf`;
       if (c.deliverPdf) c.deliverPdf(doc, fileName, job); else doc.save(fileName);
@@ -765,6 +767,8 @@
         doc.setFont("times", "bold"); doc.setFontSize(15);
         doc.text("Horkat Kami,", mid, 253.5, { align: "center" });
         doc.text("Panitia Pemotongan Hewan Qurban", mid, 262.5, { align: "center" });
+        doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(...GREEN);
+        doc.text("alikhlaspokek.my.id", mid, 282, { align: "center" });
       };
 
       list.forEach((r, i) => { if (i > 0) doc.addPage(); drawPage(r); });
@@ -1186,6 +1190,7 @@
         doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(0, 0, 0);
         doc.text("DKM Masjid Jami Al-Ikhlas · Laporan Qurban " + LAPORAN[key] + " " + th + " H", margin, ph - 5);
         doc.text(`Halaman ${p} dari ${pages}`, pw - margin, ph - 5, { align: "right" });
+        doc.text("alikhlaspokek.my.id", pw / 2, ph - 5, { align: "center" });
       }
       const fileName = `Laporan-Qurban-${LAPORAN[key]}-${th}H.pdf`;
       if (c.deliverPdf) c.deliverPdf(doc, fileName, job); else doc.save(fileName);
