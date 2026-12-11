@@ -584,7 +584,9 @@
       const HEAD2 = "DEWAN KEMAKMURAN MASJID (DKM)";
       const HEAD3 = "MASJID JAMI' AL-IKHLAS";
       const HEAD4 = "Dsn. Pokek RW. 004 Ds. Kawunganten Kec. Cikaum Kab. Subang";
-      const W = 96, H = 68, GX = 4, GY = 4, MX = single ? 1 : 7, MY = single ? 1 : 6, PER_PAGE = single ? 1 : 8, HD = 19;
+      const emailProfil = String(c.profile?.email || "").trim();
+      const HEAD5 = [emailProfil ? `Email: ${emailProfil}` : "", "alikhlaspokek.my.id"].filter(Boolean).join("  |  ");
+      const W = 96, H = 68, GX = 4, GY = 4, MX = single ? 1 : 7, MY = single ? 1 : 6, PER_PAGE = single ? 1 : 8, HD = 20;
       const fit = (txt, size, maxW, style) => {
         doc.setFont("helvetica", style); doc.setFontSize(size);
         while (size > 4 && doc.getTextWidth(txt) > maxW) { size -= 0.25; doc.setFontSize(size); }
@@ -600,12 +602,14 @@
         doc.rect(x, y, W, H);
         doc.line(x, y + HD, x + W, y + HD);
         // Kepala: logo kiri, teks tengah
-        if (logo) doc.addImage(logo, "PNG", x + 3.5, y + 3.2, 12.6, 12.6, undefined, "FAST");
-        const hx = x + 18 + (W - 21) / 2, hw = W - 22;
-        fit(HEAD1, 7.5, hw, "bold"); doc.text(HEAD1, hx, y + 5.2, { align: "center" });
-        fit(HEAD2, 7.5, hw, "bold"); doc.text(HEAD2, hx, y + 8.6, { align: "center" });
-        fit(HEAD3, 14, hw, "bold"); doc.text(HEAD3, hx, y + 14, { align: "center" });
-        fit(HEAD4, 5, hw, "normal"); doc.text(HEAD4, hx, y + 17.2, { align: "center" });
+        if (logo) doc.addImage(logo, "PNG", x + 3.5, y + 2.75, 14.5, 14.5, undefined, "FAST");
+        const hx = x + 20 + (W - 24) / 2, hw = W - 26;
+        fit(HEAD1, 7.2, hw, "bold"); doc.text(HEAD1, hx, y + 4.3, { align: "center" });
+        fit(HEAD2, 7.2, hw, "bold"); doc.text(HEAD2, hx, y + 7.4, { align: "center" });
+        fit(HEAD3, 13, hw, "bold"); doc.text(HEAD3, hx, y + 12.4, { align: "center" });
+        fit(HEAD4, 5, hw, "normal"); doc.text(HEAD4, hx, y + 15.5, { align: "center" });
+        // Email (dari Profil masjid) dan tautan aplikasi di kepala kupon
+        fit(HEAD5, 5, hw, "normal"); doc.text(HEAD5, hx, y + 18, { align: "center" });
         // Isi kupon
         fit("KUPON PENERIMAAN DAGING QURBAN", 8.5, W - 8, "bold");
         doc.text("KUPON PENERIMAAN DAGING QURBAN", mid, y + HD + 5.2, { align: "center" });
@@ -618,8 +622,6 @@
         doc.text(String(r.nama), mid, y + HD + 42, { align: "center" });
         fit(`${KELOMPOK[r.kelompok] || r.kelompok} · ${num(r.jumlah_paket)} paket`, 8.5, W - 8, "bold");
         doc.text(`${KELOMPOK[r.kelompok] || r.kelompok} · ${num(r.jumlah_paket)} paket`, mid, y + HD + 46, { align: "center" });
-        doc.setFont("helvetica", "normal"); doc.setFontSize(4.5);
-        doc.text("alikhlaspokek.my.id", x + W - 2.5, y + H - 1.6, { align: "right" });
       });
       const fileName = `Kupon-Qurban-${fileLabel || th + "H"}.pdf`;
       if (c.deliverPdf) c.deliverPdf(doc, fileName, job); else doc.save(fileName);
