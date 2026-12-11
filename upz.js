@@ -3,6 +3,9 @@
 
   const $ = (id) => document.getElementById(id);
   const ctx = () => window.KAS_CTX || {};
+  // Email profil masjid untuk footer form cetak (dikosongkan bila belum diisi), dan teks footer yang mengecil otomatis bila terlalu panjang.
+  const footerEmail = () => { const e = String(ctx().profile?.email || "").trim(); return e ? ` · Email: ${e}` : ""; };
+  const footerFit = (doc, txt, pw) => { let s = 7; doc.setFontSize(s); while (s > 5 && doc.getTextWidth(txt) > pw - 16) { s -= 0.25; doc.setFontSize(s); } };
   let settings = null;      // Data kop UPZ (dibagi untuk Perhimpunan & Pendistribusian)
   let settingsLoading = false;
   let settingsFailed = false;
@@ -478,7 +481,7 @@
 
       drawSignature(doc, { startY: doc.lastAutoTable?.finalY || 80, left: doc.lastAutoTable?.settings?.margin?.left ?? M, width: (doc.lastAutoTable && doc.lastAutoTable.columns ? Object.values(doc.lastAutoTable.columns).reduce((a, col) => a + (col.width || 0), 0) : 0) || (W - 2 * M), blank, s, tgl: el("TglLaporan").value });
       { const pgs = doc.getNumberOfPages(), pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight();
-        for (let p = 1; p <= pgs; p++) { doc.setPage(p); doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(0, 0, 0); doc.text(`UPZ DKM AL-IKHLAS · Form ${cfg.form} · ${cfg.docTitle.charAt(0) + cfg.docTitle.slice(1).toLowerCase()} · alikhlaspokek.my.id`, pw / 2, ph - 4, { align: "center" }); } }
+        for (let p = 1; p <= pgs; p++) { doc.setPage(p); doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(0, 0, 0); const ft = `UPZ DKM AL-IKHLAS · Form ${cfg.form} · ${cfg.docTitle.charAt(0) + cfg.docTitle.slice(1).toLowerCase()}${footerEmail()} · alikhlaspokek.my.id`; footerFit(doc, ft, pw); doc.text(ft, pw / 2, ph - 4, { align: "center" }); } }
       const fileName = `${cfg.fileName}-${blank ? "Kosong-" : ""}${s.tahun_hijriah}H.pdf`;
       if (c.deliverPdf) c.deliverPdf(doc, fileName, job); else doc.save(fileName);
     }
@@ -741,7 +744,7 @@
 
       drawSignature(doc, { startY: doc.lastAutoTable?.finalY || 80, left: doc.lastAutoTable?.settings?.margin?.left ?? M, width: (doc.lastAutoTable && doc.lastAutoTable.columns ? Object.values(doc.lastAutoTable.columns).reduce((a, col) => a + (col.width || 0), 0) : 0) || (W - 2 * M), blank, s, tgl: $("lapTglLaporan").value });
       { const pgs = doc.getNumberOfPages(), pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight();
-        for (let p = 1; p <= pgs; p++) { doc.setPage(p); doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(0, 0, 0); doc.text("UPZ DKM AL-IKHLAS · Form C · Laporan Pengumpulan dan Pendistribusian · alikhlaspokek.my.id", pw / 2, ph - 4, { align: "center" }); } }
+        for (let p = 1; p <= pgs; p++) { doc.setPage(p); doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(0, 0, 0); const ft = `UPZ DKM AL-IKHLAS · Form C · Laporan Pengumpulan dan Pendistribusian${footerEmail()} · alikhlaspokek.my.id`; footerFit(doc, ft, pw); doc.text(ft, pw / 2, ph - 4, { align: "center" }); } }
       const fileName = `Form-C-UPZ-${blank ? "Kosong-" : ""}${s.tahun_hijriah}H.pdf`;
       if (c.deliverPdf) c.deliverPdf(doc, fileName, job); else doc.save(fileName);
     }
