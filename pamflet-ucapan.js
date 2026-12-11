@@ -54,13 +54,22 @@
     }
     c.restore();
   }
-  function footItem(c, kind, text, cx, y, maxW) {
-    if (!text) return;
-    const gap = 10, is = 24; let sz = 21;
-    for (; sz > 11; sz--) { font(c, sz, 700); if (is + gap + c.measureText(text).width <= maxW) break; }
-    font(c, sz, 700); const tw = c.measureText(text).width, total = is + gap + tw, x0 = cx - total / 2;
-    icon(c, kind, x0 + is / 2, y - sz * 0.32, is, GREEN);
-    c.textAlign = "left"; c.fillStyle = INK; c.fillText(text, x0 + is + gap, y);
+  // Tiga kontak bawah: ukuran huruf SAMA, lebar menyesuaikan isi, jarak antaritem rata
+  function footRow(c, items, y) {
+    items = items.filter((i) => i.text);
+    if (!items.length) return;
+    const is = 24, gap = 10, left = 44, right = BW - 44, avail = right - left, minGap = 30;
+    let sz = 21;
+    const widths = (z) => items.map((i) => { font(c, z, 700); return is + gap + c.measureText(i.text).width; });
+    for (; sz > 11; sz--) { const w = widths(sz); if (w.reduce((a, b) => a + b, 0) + minGap * (items.length - 1) <= avail) break; }
+    const w = widths(sz), total = w.reduce((a, b) => a + b, 0);
+    const sp = items.length > 1 ? Math.min(90, (avail - total) / (items.length - 1)) : 0;
+    let x = items.length > 1 ? (BW - (total + sp * (items.length - 1))) / 2 : (BW - total) / 2;
+    items.forEach((it, i) => {
+      icon(c, it.kind, x + is / 2, y - sz * 0.32, is, GREEN);
+      c.textAlign = "left"; font(c, sz, 700); c.fillStyle = INK; c.fillText(it.text, x + is + gap, y);
+      x += w[i] + sp;
+    });
     c.textAlign = "center";
   }
   function ornament(c, cx, y) {
@@ -109,9 +118,11 @@
 
     // Kontak bawah: email | HP | website
     const fy = 1328;
-    footItem(c, "mail", String(p.email || "").trim(), 178, fy, 300);
-    footItem(c, "phone", String(p.phone || "").trim(), 506, fy, 270);
-    footItem(c, "globe", d.website || "alikhlaspokek.my.id", 826, fy, 290);
+    footRow(c, [
+      { kind: "mail", text: String(p.email || "").trim() },
+      { kind: "phone", text: String(p.phone || "").trim() },
+      { kind: "globe", text: d.website || "alikhlaspokek.my.id" }
+    ], fy);
   }
   window.PamfletUcapan = { draw, PRESETS, W, H };
 })();
