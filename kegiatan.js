@@ -89,7 +89,7 @@
     $("kgSubmit").disabled = false;
     if (error) return setMsg("Gagal menyimpan kegiatan.");
     ctx().showToast?.("Kegiatan tersimpan.");
-    resetForm(); load(true);
+    resetForm(); setMsg("Kegiatan tersimpan.", true); load(true);
   }
 
   async function del(id) {

@@ -87,7 +87,7 @@
     const { error } = id ? await q.update(payload).eq("id", id) : await q.insert(payload);
     if (error) return setMsg(/duplicate|unique/i.test(error.message || "") ? "Jadwal untuk tanggal itu sudah ada. Gunakan tombol Ubah." : "Gagal menyimpan jadwal.");
     ctx().showToast?.("Jadwal Jumat tersimpan.");
-    resetForm(); load(true);
+    resetForm(); setMsg("Jadwal Jumat tersimpan.", true); load(true);
   }
 
   async function del(id) {

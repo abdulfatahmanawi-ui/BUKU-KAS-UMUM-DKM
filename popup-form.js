@@ -14,6 +14,8 @@
     { form: "categoryForm", msg: "categoryMessage", dtitle: "Tambah Kategori Transaksi", add: "＋ Tambah Kategori", eyebrow: "PENGATURAN KATEGORI", clear: ["newCategoryName"] },
     { form: "profileForm", msg: "profileMessage", dtitle: "Ubah Profil Masjid", add: "Ubah Profil Masjid", eyebrow: "IDENTITAS DAN KOP LAPORAN", settings: true, wide: true },
     { form: "officersForm", msg: "officersMessage", dtitle: "Ubah Susunan Pengurus", add: "Ubah Susunan Pengurus", eyebrow: "PENGELOLAAN PENGURUS", settings: true, wide: true, appToast: true },
+    { form: "jjForm", cancel: "jjCancel", msg: "jjMsg", dtitle: "Tambah Jadwal Jumat", dtitleEdit: "Ubah Jadwal Jumat", add: "＋ Tambah Jadwal Jumat", eyebrow: "KHUSUS PENGURUS", appToast: true },
+    { form: "kgForm", cancel: "kgCancel", msg: "kgMsg", dtitle: "Tambah Kegiatan", dtitleEdit: "Ubah Kegiatan", add: "＋ Tambah Kegiatan", eyebrow: "KHUSUS PENGURUS", appToast: true },
     { form: "upzSettingsForm", msg: "upzSettingsMsg", dtitle: "Ubah Data Kop UPZ", add: "Ubah Data Kop UPZ", eyebrow: "IDENTITAS FORM A DAN FORM B", settings: true }
   ];
 
@@ -54,7 +56,7 @@
     eb.textContent = oldEb ? oldEb.textContent : (cfg.eyebrow || "INPUT DATA");
     hl.appendChild(eb);
 
-    var bar;
+    var bar, dynHead = null;
     if (titleEl) {
       wrap = titleEl.parentElement;
       bar = wrap.parentElement;
@@ -65,6 +67,7 @@
       dlg.setAttribute("aria-labelledby", titleEl.id);
     } else {
       var h = document.createElement("h3");
+      dynHead = h;
       h.id = cfg.form + "PfTitle";
       h.textContent = cfg.dtitle;
       hl.appendChild(h);
@@ -139,6 +142,9 @@
     function show() {
       if (dlg.open) return;
       if (cfg.settings) snapshot();
+      if (typeof dynHead !== "undefined" && dynHead && cfg.dtitleEdit && cancel) {
+        dynHead.textContent = cancel.classList.contains("hidden") ? cfg.dtitle : cfg.dtitleEdit;
+      }
       clearMsg();
       dlg.showModal();
       if (!window.matchMedia("(max-width:560px)").matches) {

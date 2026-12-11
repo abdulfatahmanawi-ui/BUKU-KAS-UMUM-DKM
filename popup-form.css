@@ -46,6 +46,14 @@ body:has(dialog.pf-dialog[open]) { overflow: hidden; }
 .pf-dialog label { min-width: 0; }
 .pf-dialog input:not([type=checkbox]):not([type=file]), .pf-dialog select, .pf-dialog textarea { max-width: 100%; }
 
+
+/* form Jadwal: Kegiatan dan Jadwal Jumat */
+.pf-dialog .kg-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pf-dialog .kg-form .kg-wide, .pf-dialog .kg-form .kg-full { grid-column: 1 / -1; }
+.pf-dialog .kg-form textarea { width: 100%; min-height: 96px; padding: 10px 11px; border: 1px solid #dfe7df; border-radius: 10px; font: inherit; font-size: 14px; resize: vertical; box-sizing: border-box; }
+.pf-dialog .kg-form textarea:focus { outline: none; border-color: #8bb69b; box-shadow: 0 0 0 3px rgba(29,117,84,.1); }
+.pf-dialog .jj-form { display: grid; grid-template-columns: 1fr; gap: 14px; }
+
 /* tombol simpan menempel di bawah pop up */
 .pf-dialog .form-actions {
   grid-column: 1 / -1; position: sticky; bottom: 0; z-index: 2;
@@ -72,7 +80,7 @@ body:has(dialog.pf-dialog[open]) { overflow: hidden; }
   @keyframes pfSheet { from { transform: translateY(100%); } to { transform: none; } }
   .pf-head, .pf-body { padding-left: 16px; padding-right: 16px; }
   .pf-dialog form.transaction-form, .pf-dialog .upz-form, .pf-dialog .upz-settings-grid,
-  .pf-dialog .profile-fields, .pf-dialog .profile-photo-column { grid-template-columns: 1fr !important; }
+  .pf-dialog .profile-fields, .pf-dialog .profile-photo-column, .pf-dialog .kg-form { grid-template-columns: 1fr !important; }
   .pf-dialog .form-actions { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
   .pf-dialog .form-actions .btn { flex: 1; }
   .pf-dialog input:not([type=checkbox]):not([type=file]), .pf-dialog select, .pf-dialog textarea { font-size: 16px; }
