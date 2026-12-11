@@ -1466,12 +1466,15 @@
   // Bagikan kwitansi sebagai GAMBAR lewat menu berbagi perangkat (WhatsApp, dll.) beserta teks ucapan terima kasih.
   // Jika berbagi file tidak didukung, gambar diunduh dan teks disalin ke papan klip.
   async function shareReceiptImage(doc, filename) {
-    const title = filename.replace(/\.pdf$/i, "").replace(/_/g, " ");
+    // Salin teks dulu (saat tombol baru ditekan) sebagai cadangan: sebagian aplikasi tujuan mengabaikan teks yang menyertai gambar.
+    let copied = false;
+    try { await navigator.clipboard.writeText(RECEIPT_SHARE_TEXT); copied = true; } catch (err) { /* abaikan */ }
     let files = [];
     try {
       files = await pdfToImageFiles(doc, filename);
       if (navigator.canShare && navigator.canShare({ files })) {
-        await navigator.share({ files, title, text: RECEIPT_SHARE_TEXT });
+        await navigator.share({ files, text: RECEIPT_SHARE_TEXT });
+        if (copied) showToast("Teks ucapan terima kasih sudah disalin. Jika belum muncul di keterangan, tempel (paste) secara manual.");
         return;
       }
     } catch (err) {
@@ -1482,8 +1485,6 @@
       return;
     }
     files.forEach(downloadFile);
-    let copied = false;
-    try { await navigator.clipboard.writeText(RECEIPT_SHARE_TEXT); copied = true; } catch (err) { /* abaikan */ }
     showToast(copied
       ? "Perangkat ini belum mendukung berbagi file langsung. Gambar diunduh dan teks ucapan sudah disalin, silakan kirim lewat WhatsApp."
       : "Perangkat ini belum mendukung berbagi file langsung. Gambar kwitansi diunduh, silakan kirim lewat WhatsApp.");
