@@ -1649,30 +1649,35 @@
         logoData = await loadImageAsPngDataUrl("kwitansi-logo.png", 600);
       }
       if (logoData) {
-        doc.addImage(logoData, "PNG", 12, 10.5, 19, 19, undefined, "FAST");
+        doc.addImage(logoData, "PNG", 12, 10.25, 22, 22, undefined, "FAST");
       }
 
       // Kop identitas masjid: rata kiri, rapat, dan tidak melewati area judul.
-      const headerTextX = 37;
-      const headerMaxWidth = 137;
+      const headerTextX = 39;
+      const headerMaxWidth = 136;
       doc.setTextColor(0, 0, 0);
-      drawFitText("DEWAN KEMAKMURAN MASJID (DKM)", headerTextX, 15.2, headerMaxWidth, 11.5, 9.5, "bold");
-      drawFitText(mosqueName, headerTextX, 22.2, headerMaxWidth, 12.5, 9.2, "bold");
-      drawFitText(profileAddressLine(mosqueProfile, " "), headerTextX, 28.1, headerMaxWidth, 8.2, 6.8, "italic");
+      drawFitText("DEWAN KEMAKMURAN MASJID (DKM)", headerTextX, 14.9, headerMaxWidth, 10, 8.5, "bold");
+      drawFitText(mosqueName, headerTextX, 20.9, headerMaxWidth, 15, 10.5, "bold");
+      drawFitText(profileAddressLine(mosqueProfile, " "), headerTextX, 25.8, headerMaxWidth, 8.2, 6.8, "italic");
+      // Email (dari Profil masjid) dan tautan aplikasi berada di kop, tepat di bawah alamat.
+      doc.setTextColor(0, 91, 64);
+      const headerContact = [mosqueProfile.email ? `Email: ${String(mosqueProfile.email).trim()}` : "", "alikhlaspokek.my.id"].filter(Boolean).join("  |  ");
+      drawFitText(headerContact, headerTextX, 30.1, headerMaxWidth, 8, 6.5, "normal");
+      doc.setTextColor(0, 0, 0);
 
       // Judul kwitansi membedakan transaksi masuk dan keluar.
       const titleX = 181;
       const titleW = 68;
       doc.setFillColor(0, 91, 34);
-      doc.roundedRect(titleX, 9.5, titleW, 12, 1.2, 1.2, "F");
+      doc.roundedRect(titleX, 12, titleW, 12, 1.2, 1.2, "F");
       doc.setTextColor(255, 255, 255);
       drawFitText(
         incoming ? "KWITANSI PEMASUKAN" : "BUKTI PENGELUARAN",
-        titleX + titleW / 2, 15.5, titleW - 5, 10.5, 8.2, "bold", "center", "middle"
+        titleX + titleW / 2, 18, titleW - 5, 10.5, 8.2, "bold", "center", "middle"
       );
       doc.setTextColor(65, 75, 82);
       // Nomor kwitansi diposisikan tepat di bawah kotak judul dan rata tengah.
-      drawFitText(`No. ${receiptNumber}`, titleX + titleW / 2, 25.5, titleW, 7.8, 6.8, "bold", "center", "middle");
+      drawFitText(`No. ${receiptNumber}`, titleX + titleW / 2, 29.3, titleW, 7.8, 6.8, "bold", "center", "middle");
 
       // Garis kop.
       doc.setDrawColor(0, 91, 64);
@@ -1785,7 +1790,6 @@
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8);
       doc.text("* Kwitansi ini merupakan bukti pencatatan resmi sistem kas DKM Al-Ikhlas", 12, 153.6);
-      doc.text("alikhlaspokek.my.id", 248, 153.6, { align: "right" });
 
       const safeName = String(mosqueProfile.name || "Masjid").replace(/[^a-z0-9-]/gi, "_");
       deliverPdf(doc, `Kwitansi_${incoming ? "Pemasukan" : "Pengeluaran"}_${safeName}_${receiptDate}.pdf`, job);
