@@ -1,0 +1,117 @@
+/* Pamflet Ucapan — poster A4 (PNG 1240x1746) dengan latar contoh desain masjid.
+   Dipakai: PamfletUcapan.draw(canvas, {profile, ucapan, latar, extra}) ; profile = {address, village, district, regency, phone, email}
+   ucapan = {pembuka, judul, isi, jabatan, nama}. Tanpa library tambahan. */
+(function () {
+  "use strict";
+  const BW = 1013, BH = 1426, W = 1240, H = Math.round(BH * 1240 / BW), S = W / BW; // kerja di ruang 1013x1426
+  const FONT = "Poppins, Inter, 'DM Sans', Arial, sans-serif";
+  const INK = "#0d1f17", GREEN = "#0b5a3a", GOLD = "#b8892b";
+
+  const PRESETS = {
+    fitri: { label: "Idul Fitri", pembuka: "Keluarga Besar DKM Masjid Jami' Al-Ikhlas Mengucapkan", judul: "Selamat Hari Raya Idul Fitri 1448 H", isi: "Taqabbalallahu minna wa minkum, shiyamana wa shiyamakum. Mohon maaf lahir dan batin. Semoga Allah menerima amal ibadah kita dan mempertemukan kita kembali dengan Ramadan yang akan datang." },
+    adha: { label: "Idul Adha", pembuka: "Keluarga Besar DKM Masjid Jami' Al-Ikhlas Mengucapkan", judul: "Selamat Hari Raya Idul Adha 1447 H", isi: "Semoga semangat berkurban dan keikhlasan Nabi Ibrahim AS menjadi teladan bagi kita semua. Taqabbalallahu minna wa minkum." },
+    tahunbaru: { label: "Tahun Baru Islam", pembuka: "Keluarga Besar DKM Masjid Jami' Al-Ikhlas Mengucapkan", judul: "Selamat Tahun Baru Islam 1 Muharram 1448 H", isi: "Semoga di tahun yang baru ini kita semakin dekat kepada Allah SWT, bertambah iman, dan istiqamah dalam kebaikan." },
+    ramadan: { label: "Ramadan", pembuka: "Keluarga Besar DKM Masjid Jami' Al-Ikhlas Mengucapkan", judul: "Marhaban Ya Ramadan 1448 H", isi: "Selamat menunaikan ibadah puasa. Mohon maaf lahir dan batin. Semoga Ramadan kali ini membawa keberkahan bagi kita semua." },
+    maulid: { label: "Maulid Nabi", pembuka: "Keluarga Besar DKM Masjid Jami' Al-Ikhlas Mengucapkan", judul: "Selamat Memperingati Maulid Nabi Muhammad SAW", isi: "Semoga kita semua mendapat syafaat Rasulullah SAW dan mampu meneladani akhlak beliau dalam kehidupan sehari-hari." },
+    isra: { label: "Isra' Mi'raj", pembuka: "Keluarga Besar DKM Masjid Jami' Al-Ikhlas Mengucapkan", judul: "Selamat Memperingati Isra' Mi'raj Nabi Muhammad SAW", isi: "Semoga peringatan ini menambah ketaatan kita dalam menjaga sholat lima waktu." },
+    custom: { label: "Ucapan lain", pembuka: "", judul: "", isi: "", jabatan: "", nama: "" }
+  };
+
+  const font = (c, sz, w) => { c.font = `${w || 400} ${sz}px ${FONT}`; };
+  function wrap(c, text, maxW) {
+    const out = [];
+    for (const para of String(text || "").split(/\n+/)) {
+      let line = "";
+      for (const w of para.split(/\s+/).filter(Boolean)) {
+        const t = line ? line + " " + w : w;
+        if (c.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t;
+      }
+      if (line) out.push(line);
+    }
+    return out;
+  }
+  function fitLine(c, text, maxW, sz, w, min) { while (sz > (min || 14)) { font(c, sz, w); if (c.measureText(text).width <= maxW) break; sz -= 1; } return sz; }
+  function glowText(c, t, x, y, fill) {
+    c.save(); c.lineJoin = "round"; c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = 7; c.strokeText(t, x, y); c.restore();
+    c.fillStyle = fill; c.fillText(t, x, y);
+  }
+
+  // Ikon garis sederhana (amplop, telepon, globe)
+  function icon(c, kind, x, y, s, color) {
+    c.save(); c.strokeStyle = color; c.lineWidth = 2.4; c.lineJoin = "round"; c.lineCap = "round"; c.translate(x, y);
+    if (kind === "mail") {
+      c.strokeRect(-s / 2, -s * 0.34, s, s * 0.68);
+      c.beginPath(); c.moveTo(-s / 2, -s * 0.34); c.lineTo(0, s * 0.06); c.lineTo(s / 2, -s * 0.34); c.stroke();
+    } else if (kind === "phone") {
+      c.beginPath(); c.moveTo(-s * .38, -s * .5);
+      c.quadraticCurveTo(-s * .62, -s * .2, -s * .1, s * .28); c.quadraticCurveTo(s * .3, s * .62, s * .5, s * .4);
+      c.lineTo(s * .38, s * .12); c.lineTo(s * .16, s * .2); c.quadraticCurveTo(-s * .1, s * .02, -s * .22, -s * .22);
+      c.lineTo(-s * .1, -s * .4); c.closePath(); c.stroke();
+    } else {
+      const r = s / 2; c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke();
+      c.beginPath(); c.ellipse(0, 0, r * .42, r, 0, 0, 7); c.stroke();
+      c.beginPath(); c.moveTo(-r, 0); c.lineTo(r, 0); c.stroke();
+    }
+    c.restore();
+  }
+  function footItem(c, kind, text, cx, y, maxW) {
+    if (!text) return;
+    const gap = 10, is = 24; let sz = 21;
+    for (; sz > 11; sz--) { font(c, sz, 700); if (is + gap + c.measureText(text).width <= maxW) break; }
+    font(c, sz, 700); const tw = c.measureText(text).width, total = is + gap + tw, x0 = cx - total / 2;
+    icon(c, kind, x0 + is / 2, y - sz * 0.32, is, GREEN);
+    c.textAlign = "left"; c.fillStyle = INK; c.fillText(text, x0 + is + gap, y);
+    c.textAlign = "center";
+  }
+  function ornament(c, cx, y) {
+    c.strokeStyle = GOLD; c.lineWidth = 2; c.beginPath();
+    c.moveTo(cx - 150, y); c.lineTo(cx - 18, y); c.moveTo(cx + 18, y); c.lineTo(cx + 150, y); c.stroke();
+    c.fillStyle = GOLD; c.save(); c.translate(cx, y); c.rotate(Math.PI / 4); c.fillRect(-6, -6, 12, 12); c.restore();
+  }
+
+  function draw(canvas, d) {
+    canvas.width = W; canvas.height = H;
+    const c = canvas.getContext("2d"), p = d.profile || {}, u = d.ucapan || {};
+    c.setTransform(S, 0, 0, S, 0, 0); c.textAlign = "center"; c.textBaseline = "alphabetic";
+    if (d.latar) c.drawImage(d.latar, 0, 0, BW, BH); else { c.fillStyle = "#cfe8f5"; c.fillRect(0, 0, BW, BH); }
+    const cx = BW / 2;
+
+    // Kop
+    c.fillStyle = INK;
+    font(c, fitLine(c, "DEWAN KEMAKMURAN MASJID", 700, 26, 700), 700); c.fillText("DEWAN KEMAKMURAN MASJID", cx, 206);
+    font(c, fitLine(c, "MASJID JAMI' AL-IKHLAS", 780, 50, 800), 800); c.fillText("MASJID JAMI' AL-IKHLAS", cx, 262);
+    const addr = [p.address, p.village, p.district, p.regency].map((v) => String(v || "").trim()).filter(Boolean).join(", ") || "Dusun Pokek RW 04";
+    font(c, fitLine(c, addr, 760, 22, 600), 600); c.fillText(addr, cx, 297);
+
+    // Isi ucapan: ukur lalu tengahkan di area langit (y 335–700)
+    const top = 335, bottom = 705, maxW = 700;
+    const pembuka = String(u.pembuka || "").trim(), judul = String(u.judul || "").trim(), isi = String(u.isi || "").trim();
+    const ttd = [String(u.jabatan || "").trim(), String(u.nama || "").trim()].filter(Boolean);
+    let k = 1, L;
+    for (; k >= 0.5; k -= 0.04) {
+      const sT = Math.round(66 * k), sB = Math.round(26 * k), sP = Math.round(22 * k), sS = Math.round(22 * k);
+      font(c, sT, 800); const tl = wrap(c, judul.toUpperCase(), maxW);
+      font(c, sB, 500); const bl = wrap(c, isi, maxW - 40);
+      font(c, sP, 600); const pl = wrap(c, pembuka, maxW);
+      const tlh = Math.round(sT * 1.12), blh = Math.round(sB * 1.45), plh = Math.round(sP * 1.35), slh = Math.round(sS * 1.4);
+      const h = 26 + (pl.length ? pl.length * plh + 10 : 0) + tl.length * tlh + (bl.length ? 18 + bl.length * blh : 0) + (ttd.length ? 22 + ttd.length * slh + 14 : 0);
+      L = { sT, sB, sP, sS, tl, bl, pl, tlh, blh, plh, slh, h };
+      if (h <= bottom - top) break;
+    }
+    let y = top + Math.max(0, (bottom - top - L.h) / 2);
+    ornament(c, cx, y + 6); y += 30;
+    if (L.pl.length) { font(c, L.sP, 600); L.pl.forEach((l) => { y += L.plh; glowText(c, l, cx, y - L.plh * 0.25, INK); }); y += 8; }
+    font(c, L.sT, 800); L.tl.forEach((l) => { y += L.tlh; glowText(c, l, cx, y - L.tlh * 0.2, GREEN); });
+    if (L.bl.length) { y += 14; font(c, L.sB, 500); L.bl.forEach((l) => { y += L.blh; glowText(c, l, cx, y - L.blh * 0.28, INK); }); }
+    if (ttd.length) {
+      y += 16; ttd.forEach((l, i) => { y += L.slh; font(c, L.sS, i === ttd.length - 1 ? 800 : 600); glowText(c, l, cx, y - 6, i === ttd.length - 1 ? GREEN : INK); });
+    }
+
+    // Kontak bawah: email | HP | website
+    const fy = 1328;
+    footItem(c, "mail", String(p.email || "").trim(), 178, fy, 300);
+    footItem(c, "phone", String(p.phone || "").trim(), 506, fy, 270);
+    footItem(c, "globe", d.website || "alikhlaspokek.my.id", 826, fy, 290);
+  }
+  window.PamfletUcapan = { draw, PRESETS, W, H };
+})();

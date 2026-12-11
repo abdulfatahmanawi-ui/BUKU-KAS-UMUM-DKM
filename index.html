@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="popup-form.css?v=popup-20261211a">
   <link rel="stylesheet" href="jadwal-jumat.css?v=tampil-20261211b">
   <link rel="stylesheet" href="kegiatan.css?v=tampil-20261211b">
+  <link rel="stylesheet" href="ucapan.css?v=ucapan-20261212a">
   <style id="perbaikan-desktop">
 /* ==== desktop-laptop.css ==== */
 /* ===== Perbaikan tampilan LAPTOP & DESKTOP (layar >= 901px) =====
@@ -284,6 +285,7 @@
         <a href="#jadwal-sholat"><span>Jadwal Sholat</span></a>
         <a href="#jadwal-jumat"><span>Jadwal Sholat Jumat</span></a>
         <a href="#jadwal-kegiatan"><span>Kegiatan</span></a>
+        <a href="#jadwal-ucapan"><span>Ucapan</span></a>
       </div>
       <a href="#kas-dkm" data-kas-menu="1"><i data-lucide="wallet" aria-hidden="true"></i><span>Kas</span></a>
       <div id="kasSubLinks" class="phbi-sub-links hidden" aria-label="Menu Kas">
@@ -402,6 +404,7 @@
       <a href="#jadwal-sholat">Jadwal Sholat</a>
       <a href="#jadwal-jumat">Sholat Jumat</a>
       <a href="#jadwal-kegiatan">Kegiatan</a>
+      <a href="#jadwal-ucapan">Ucapan</a>
     </nav>
     <section class="intro-row">
       <div>
@@ -450,6 +453,7 @@
       <a href="#jadwal-sholat">Jadwal Sholat</a>
       <a href="#jadwal-jumat">Sholat Jumat</a>
       <a href="#jadwal-kegiatan">Kegiatan</a>
+      <a href="#jadwal-ucapan">Ucapan</a>
     </nav>
     <section class="intro-row">
       <div>
@@ -487,6 +491,7 @@
       <a href="#jadwal-sholat">Jadwal Sholat</a>
       <a href="#jadwal-jumat">Sholat Jumat</a>
       <a href="#jadwal-kegiatan">Kegiatan</a>
+      <a href="#jadwal-ucapan">Ucapan</a>
     </nav>
     <section class="intro-row">
       <div>
@@ -521,6 +526,44 @@
         <label><input id="kgShowPast" type="checkbox"> Tampilkan kegiatan yang sudah lewat</label>
       </div>
       <div id="kgList" class="kg-list" aria-live="polite"></div>
+    </section>
+    </div>
+    <div id="jadwal-ucapan" data-page hidden>
+    <nav class="phbi-tabs jadwal-tabs" aria-label="Menu Jadwal">
+      <a href="#jadwal-sholat">Jadwal Sholat</a>
+      <a href="#jadwal-jumat">Sholat Jumat</a>
+      <a href="#jadwal-kegiatan">Kegiatan</a>
+      <a href="#jadwal-ucapan">Ucapan</a>
+    </nav>
+    <section class="intro-row">
+      <div>
+        <p class="eyebrow green">PAMFLET</p>
+        <h2>Ucapan</h2>
+        <p class="muted">Buat pamflet ucapan hari besar Islam, lalu unduh, cetak, atau bagikan.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="uc-layout">
+        <div>
+          <div id="ucChips" class="uc-chips" aria-label="Jenis ucapan"></div>
+          <div class="uc-form">
+            <label class="uc-full">Kalimat pembuka<input id="ucPembuka" type="text" maxlength="120" placeholder="Contoh: Keluarga Besar DKM Mengucapkan"></label>
+            <label class="uc-full">Judul ucapan<input id="ucJudul" type="text" maxlength="120" placeholder="Contoh: Selamat Hari Raya Idul Fitri 1448 H"></label>
+            <label class="uc-full">Isi ucapan<textarea id="ucIsi" maxlength="400" placeholder="Kalimat ucapan, doa, atau ajakan singkat"></textarea></label>
+            <label>Jabatan penanda tangan (opsional)<input id="ucJabatan" type="text" maxlength="60" value="Ketua DKM"></label>
+            <label>Nama (opsional)<input id="ucNama" type="text" maxlength="80" placeholder="Nama ketua / pengurus"></label>
+          </div>
+        </div>
+        <div class="uc-preview">
+          <canvas id="ucCanvas" class="uc-canvas" aria-label="Pratinjau pamflet ucapan"></canvas>
+          <div class="uc-actions">
+            <button id="ucDownload" class="btn btn-outline" type="button">Unduh PNG</button>
+            <button id="ucPrint" class="btn btn-outline" type="button">Cetak</button>
+            <button id="ucShare" class="btn btn-primary" type="button">Bagikan</button>
+          </div>
+          <p class="uc-note">Email, No HP, dan alamat diambil dari menu Profil masjid.</p>
+        </div>
+      </div>
     </section>
     </div>
     <div id="profil" data-page hidden>
@@ -1189,6 +1232,8 @@
   <script src="jadwal-jumat.js?v=jumat-20261211a"></script>
   <script src="pamflet-kegiatan.js?v=tampil-20261211b"></script>
   <script src="kegiatan.js?v=tampil-20261211b"></script>
+  <script src="pamflet-ucapan.js?v=ucapan-20261212a"></script>
+  <script src="ucapan.js?v=ucapan-20261212a"></script>
   <script>
     /* Alamat header: 2 baris (dusun + RW + desa / kecamatan + kabupaten) */
     (function () {

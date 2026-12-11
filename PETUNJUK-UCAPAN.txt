@@ -1,0 +1,29 @@
+PAKET MENU JADWAL > KEGIATAN > UCAPAN (pamflet ucapan hari besar)
+
+Tanpa SQL baru. Tidak perlu menyentuh Supabase.
+
+Unggah ke GitHub, di folder yang sama dengan index.html:
+
+BARU (4 file):
+1. ucapan.js            (halaman Ucapan: pilihan jenis ucapan, unduh PNG, cetak, bagikan)
+2. ucapan.css           (tampilan halaman Ucapan)
+3. pamflet-ucapan.js    (menggambar pamflet A4)
+4. ucapan-latar.jpg     (gambar latar: langit, daun kelapa, masjid)
+
+TIMPA (2 file):
+5. index.html   (submenu + tab "Ucapan", halaman baru, 3 baris css/script baru)
+6. app.js       (beberapa baris kecil: halaman "jadwal-ucapan" dikenali menu)
+
+Setelah unggah: refresh keras (Ctrl+F5). Di HP: hapus cache browser atau buka lewat tab baru.
+
+CARA PAKAI
+- Menu Jadwal > Ucapan (di HP: tab "Ucapan" di atas halaman Jadwal).
+- Pilih jenis ucapan (Idul Fitri, Idul Adha, Tahun Baru Islam, Ramadan, Maulid Nabi, Isra' Mi'raj, Ucapan lain),
+  lalu ubah kalimat pembuka, judul, isi, jabatan, dan nama bila perlu. Pratinjau berubah langsung.
+- Tekan Unduh PNG, Cetak (ukuran A4), atau Bagikan.
+- Halaman ini bisa dipakai siapa pun; tidak perlu login.
+- Email, No HP, dan alamat pada pamflet diambil dari menu Profil masjid (kolom Email, No HP, alamat).
+  Website: alikhlaspokek.my.id.
+- Tahun Hijriah pada teks bawaan (mis. 1448 H) silakan disesuaikan saat mengisi.
+
+Cara membatalkan: kembalikan index.html dan app.js yang lama, hapus 4 file baru.
