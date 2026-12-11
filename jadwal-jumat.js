@@ -29,7 +29,8 @@
     const nextIso = nextFridayFrom(today);
     const nextRow = rows.find((r) => r.tanggal === nextIso);
 
-    $("jjNext").innerHTML = `<small>JUMAT BERIKUTNYA</small><h3>${esc(fmt(nextIso))}</h3>` + (nextRow
+    const isToday = nextIso === today;
+    $("jjNext").innerHTML = `<small>${isToday ? "JUMAT INI (HARI INI)" : "JUMAT BERIKUTNYA"}</small><h3>${esc(fmt(nextIso))}</h3>` + (nextRow
       ? `<div class="jj-next-roles"><div><span>Imam &amp; Khatib</span><b>${dash(gabung(nextRow.khatib, nextRow.imam))}</b></div><div><span>Muadzin &amp; Bilal</span><b>${dash(nextRow.muadzin)}</b></div></div>`
       : `<p class="jj-next-empty">${failed ? "Jadwal belum dapat dimuat." : loaded ? "Petugas belum dijadwalkan." : "Memuat jadwal…"}</p>`);
 
@@ -40,7 +41,7 @@
     if (!list.length) { box.innerHTML = `<p class="jj-empty">${loaded ? "Belum ada jadwal Jumat." : "Memuat jadwal…"}</p>`; return; }
     box.innerHTML = `<div class="jj-head"><span>Tanggal</span><span>Imam &amp; Khatib</span><span>Muadzin &amp; Bilal</span><span>${admin ? "Aksi" : ""}</span></div>` +
       list.map((r) => `<div class="jj-row${r.tanggal === nextIso ? " is-next" : ""}${r.tanggal < today ? " is-past" : ""}">
-        <span class="jj-date">${esc(fmt(r.tanggal))}${r.tanggal === nextIso ? '<span class="jj-tag">Berikutnya</span>' : ""}</span>
+        <span class="jj-date">${esc(fmt(r.tanggal))}${r.tanggal === nextIso ? `<span class="jj-tag">${isToday ? "Hari ini" : "Berikutnya"}</span>` : ""}</span>
         <span data-l="Imam &amp; Khatib">${dash(gabung(r.khatib, r.imam))}</span><span data-l="Muadzin &amp; Bilal">${dash(r.muadzin)}</span>
         <span class="jj-actions">${admin ? `<button class="btn btn-outline" type="button" data-jj-edit="${esc(r.id)}">Ubah</button><button class="btn btn-outline" type="button" data-jj-del="${esc(r.id)}">Hapus</button>` : ""}</span>
       </div>`).join("");
