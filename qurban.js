@@ -368,7 +368,7 @@
       const kel = (r) => KELOMPOK[r.kelompok] || esc(r.kelompok);
       const head = (extra) => `<thead><tr><th>No</th><th>Nama</th><th>Kelompok</th><th class="qr-num">Paket</th>${extra}</tr></thead>`;
       const pn = Pager.view("qnGuest", rows, "", renderGuestPenerima, 5);
-      const ps = Pager.view("qsGuest", rows, "", renderGuestPenerima);
+      const ps = Pager.view("qsGuest", rows, "", renderGuestPenerima, 5);
       const bodyN = pn.rows.map((r, i) => `<tr><td>${pn.offset + i + 1}</td><td>${esc(r.nama)}</td><td data-label="Kelompok">${kel(r)}</td><td class="qr-num" data-label="Paket">${nf.format(num(r.paket))}</td></tr>`).join("");
       const bodyS = ps.rows.map((r, i) => `<tr><td>${ps.offset + i + 1}</td><td>${esc(r.nama)}</td><td data-label="Kelompok">${kel(r)}</td><td class="qr-num" data-label="Paket">${nf.format(num(r.paket))}</td><td data-label="Status">${r.diambil ? '<span class="qr-ok">Sudah diambil</span>' : '<span class="muted">Belum diambil</span>'}</td></tr>`).join("");
       $("qnGuestList").innerHTML = `<div class="upz-pub-scroll"><table class="upz-pub-table qr-table">${head("")}<tbody>${bodyN}</tbody></table></div>${pn.html}`;
@@ -941,7 +941,7 @@
       $("qsList").innerHTML = `<p class="empty-state">${issued.length ? "Tidak ada data." : "Belum ada kupon yang diterbitkan."}</p>`;
       return;
     }
-    const pg = Pager.view("qsList", list, [f, activeYear()].join("|"), renderScan);
+    const pg = Pager.view("qsList", list, [f, activeYear()].join("|"), renderScan, 5);
     const body = pg.rows.map((r, i) => `<tr><td>${pg.offset + i + 1}</td><td>${esc(r.nama)}</td><td data-label="Kelompok">${KELOMPOK[r.kelompok] || esc(r.kelompok)}</td>
       <td class="qr-num" data-label="Paket">${nf.format(num(r.jumlah_paket))}</td><td data-label="Kupon"><span class="qr-no">${esc(r.kupon_no)}</span></td><td data-label="Status">${statusAmbil(r)}</td>
       <td>${r.diambil_at ? `<button class="btn btn-muted" type="button" data-sbatal="${r.id}">Batalkan</button>` : ""}</td></tr>`).join("");
