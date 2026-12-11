@@ -177,6 +177,7 @@
     $("loginOpenBtn").classList.toggle("hidden", Boolean(currentUser));
     $("logoutBtn").classList.toggle("hidden", !currentUser);
     if ($("actionHeader")) $("actionHeader").classList.toggle("hidden", !isAdmin);
+    if ($("reportActions")) $("reportActions").classList.toggle("hidden", !isAdmin);   // pratinjau laporan hanya untuk pengurus
     $("profilePanel").classList.toggle("hidden", !isAdmin);
     $("officersAdminPanel").classList.toggle("hidden", !isAdmin);
     $("profileSubnav").classList.toggle("hidden", !isAdmin);
@@ -1520,6 +1521,7 @@
     try { await printReceiptCore(id, job); } finally { endPdfJob(job); }
   }
   async function exportPdf(mode) {
+    if (!isAdmin) return;
     const job = startPdfJob(mode);
     try { await exportPdfCore(job); } finally { endPdfJob(job); }
   }
