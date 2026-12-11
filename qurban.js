@@ -1251,8 +1251,8 @@
       if (error) throw error;
       staffList = data || [];
       box.innerHTML = staffList.length
-        ? `<div class="table-wrap"><table class="qr-table"><thead><tr><th>Email</th><th>Ditambahkan</th><th></th></tr></thead><tbody>${staffList.map((r) =>
-            `<tr><td>${esc(shortName(r.email))}</td><td>${esc(String(r.created_at || "").slice(0, 10))}</td><td><div class="qr-act"><button class="btn btn-muted" type="button" data-fdel="${esc(r.user_id)}">Hapus Akses</button></div></td></tr>`).join("")}</tbody></table></div>`
+        ? `<div class="table-wrap qr-staff-wrap"><table class="qr-table qr-staff-table"><thead><tr><th>Username / Email</th><th>Ditambahkan</th><th>Aksi</th></tr></thead><tbody>${staffList.map((r) =>
+            `<tr><td data-label="Username / Email">${esc(shortName(r.email))}</td><td data-label="Ditambahkan">${esc(String(r.created_at || "").slice(0, 10))}</td><td data-label="Aksi"><div class="qr-act"><button class="btn btn-muted" type="button" data-fdel="${esc(r.user_id)}">Hapus Akses</button></div></td></tr>`).join("")}</tbody></table></div>`
         : `<p class="empty-state">Belum ada petugas qurban.</p>`;
     } catch (err) {
       console.error("Daftar petugas:", err);

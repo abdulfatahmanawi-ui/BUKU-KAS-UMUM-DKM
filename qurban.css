@@ -83,3 +83,81 @@
 /* Cetak laporan qurban */
 .qr-tools label.ql-chk { display: flex; align-items: center; gap: 8px; font-weight: 500; }
 .qr-tools label.ql-chk input { width: 18px; height: 18px; margin: 0; }
+
+
+/* Perbaikan kartu daftar Akun Petugas Qurban pada layar HP */
+@media (max-width: 600px) {
+  #qfList .qr-staff-wrap {
+    width: 100%;
+    overflow: visible;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  #qfList .qr-staff-table,
+  #qfList .qr-staff-table tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  #qfList .qr-staff-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+  #qfList .qr-staff-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    width: 100%;
+    margin: 0 0 12px;
+    padding: 14px;
+    border: 1px solid #e2ebe4;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(11, 53, 41, .05);
+  }
+  #qfList .qr-staff-table tbody td {
+    display: grid;
+    grid-template-columns: minmax(105px, 34%) minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 10px 0;
+    border: 0;
+    border-bottom: 1px solid #edf1ed;
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+  #qfList .qr-staff-table tbody td::before {
+    content: attr(data-label) !important;
+    display: block;
+    color: #78877e;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: left;
+  }
+  #qfList .qr-staff-table tbody td:last-child {
+    display: block;
+    padding: 12px 0 0;
+    border: 0;
+  }
+  #qfList .qr-staff-table tbody td:last-child::before {
+    content: none !important;
+  }
+  #qfList .qr-staff-table .qr-act {
+    justify-content: flex-start;
+  }
+  #qfList .qr-staff-table .qr-act .btn {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 9px 16px;
+    font-size: 13px;
+  }
+}
