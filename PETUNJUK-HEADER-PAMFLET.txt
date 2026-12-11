@@ -1,0 +1,21 @@
+PAKET HEADER PAMFLET JADWAL: EMAIL + LINK WEBSITE DI HEADER
+Upload ke GitHub, di folder yang sama dengan index.html (timpa file lama):
+
+TIMPA (5 file):
+1. share-jadwal.js            (pamflet Jadwal Sholat Harian)
+2. share-jadwal-bulanan.js    (pamflet Jadwal Sholat Sebulan)
+3. jadwal-jumat-harian.js     (pamflet Jadwal Sholat Jumat)
+4. jadwal-jumat-bulanan.js    (pamflet Jadwal Jumat Sebulan)
+5. pamflet-kegiatan.js        (pamflet Kegiatan)
+
+File lain (index.html, app.js, style.css, gambar, SQL) TIDAK diubah. Tanpa SQL baru.
+Setelah unggah: refresh keras (Ctrl+F5). Di HP: hapus cache browser atau buka lewat tab baru.
+
+Yang berubah:
+- Header pamflet: baris baru di bawah alamat berisi [ikon amplop] email masjid, lalu [ikon globe] alikhlaspokek.my.id.
+- Link website dipindah dari footer ke header; footer tinggal catatan biasa.
+- Email diambil dari menu Profil masjid (kolom Email). Jika kosong, hanya link yang tampil.
+- Tata letak header dirapikan: jarak antarbaris sama, ada garis pemisah tipis, nama masjid maks. 52 px.
+- Pamflet Kegiatan memakai perubahan yang sama.
+
+Cara membatalkan: kembalikan 5 file lama.

@@ -47,20 +47,46 @@
   function khatam(c, x, y, h) { for (const rot of [0, Math.PI / 4]) { c.save(); c.translate(x, y); c.rotate(rot); c.strokeRect(-h, -h, h * 2, h * 2); c.restore(); } }
   function diamond(c, x, y, s, col) { c.save(); c.translate(x, y); c.rotate(Math.PI / 4); c.fillStyle = col || GOLD; c.fillRect(-s, -s, s * 2, s * 2); c.restore(); }
 
-  // Baris catatan bawah + link website aplikasi (satu baris, link berwarna emas)
+  // Baris catatan bawah (link website sudah dipindah ke header)
   function footSite(c, text, cx, y, size, color) {
-    const site = "alikhlaspokek.my.id", sep = "   ·   ";
-    let sz = size, w1 = 0, w2 = 0;
-    for (; sz > 12; sz--) {
-      c.font = `400 ${sz}px ${FONT}`; w1 = c.measureText(text + sep).width;
-      c.font = `700 ${sz}px ${FONT}`; w2 = c.measureText(site).width;
-      if (w1 + w2 <= W - 150) break;
-    }
-    const x0 = cx - (w1 + w2) / 2, old = c.textAlign;
-    c.textAlign = "left";
-    c.fillStyle = color; c.font = `400 ${sz}px ${FONT}`; c.fillText(text + sep, x0, y);
-    c.fillStyle = GOLD; c.font = `700 ${sz}px ${FONT}`; c.fillText(site, x0 + w1, y);
+    let sz = size;
+    for (; sz > 12; sz--) { c.font = `400 ${sz}px ${FONT}`; if (c.measureText(text).width <= W - 150) break; }
+    const old = c.textAlign;
+    c.textAlign = "center"; c.fillStyle = color; c.font = `400 ${sz}px ${FONT}`; c.fillText(text, cx, y);
     c.textAlign = old;
+  }
+  // Baris kontak di header: [ikon amplop] email masjid (dari Profil)  ·  [ikon globe] link website (emas)
+  function headContact(c, email, x, y, maxW) {
+    const site = "alikhlaspokek.my.id", mail = String(email || "").trim(), sep = "   ·   ";
+    let sz = 23, iw = 0, gap = 9, wm = 0, ws = 0, wp = 0;
+    for (; sz > 13; sz--) {
+      iw = Math.round(sz * 0.85);
+      c.font = `400 ${sz}px ${FONT}`; wm = mail ? c.measureText(mail).width : 0; wp = mail ? c.measureText(sep).width : 0;
+      c.font = `700 ${sz}px ${FONT}`; ws = c.measureText(site).width;
+      if ((mail ? iw + gap + wm + wp : 0) + iw + gap + ws <= maxW) break;
+    }
+    // garis pemisah tipis di atas baris kontak
+    c.strokeStyle = "rgba(227,199,125,.38)"; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(x, y - sz - 9); c.lineTo(x + maxW, y - sz - 9); c.stroke();
+    const mid = y - sz * 0.32;
+    c.textAlign = "left"; c.lineWidth = 2; c.lineJoin = "round"; c.lineCap = "round";
+    let cx0 = x;
+    if (mail) {
+      // amplop
+      c.strokeStyle = GOLD; const ex = cx0, eh = iw * 0.72;
+      c.strokeRect(ex, mid - eh / 2, iw, eh);
+      c.beginPath(); c.moveTo(ex, mid - eh / 2); c.lineTo(ex + iw / 2, mid + eh * 0.12); c.lineTo(ex + iw, mid - eh / 2); c.stroke();
+      cx0 += iw + gap;
+      c.fillStyle = "#fff"; c.font = `400 ${sz}px ${FONT}`; c.fillText(mail, cx0, y); cx0 += wm;
+      c.fillStyle = "rgba(255,255,255,.55)"; c.fillText(sep, cx0, y); cx0 += wp;
+    }
+    // globe
+    c.strokeStyle = GOLD; const gr = iw / 2, gx = cx0 + gr;
+    c.beginPath(); c.arc(gx, mid, gr, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.ellipse(gx, mid, gr * 0.42, gr, 0, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.moveTo(gx - gr, mid); c.lineTo(gx + gr, mid); c.stroke();
+    cx0 += iw + gap;
+    c.fillStyle = GOLD; c.font = `700 ${sz}px ${FONT}`; c.fillText(site, cx0, y);
   }
   function draw(canvas, d) {
     canvas.width = W; canvas.height = H;
@@ -96,10 +122,11 @@
     const l1 = "DEWAN KEMAKMURAN MASJID (DKM)", l2 = "Masjid Jami' Al-Ikhlas";
     const addr = [p.address, p.village, p.district, p.regency].map((v) => String(v || "").trim()).filter(Boolean).join(", ");
     if ("letterSpacing" in c) c.letterSpacing = "3px";
-    c.fillStyle = GOLD; font(c, fit(c, l1, tw, 24, 700), 700); c.fillText(l1, tx, hy - 38);
+    c.fillStyle = GOLD; font(c, fit(c, l1, tw, 24, 700), 700); c.fillText(l1, tx, hy - 58);
     if ("letterSpacing" in c) c.letterSpacing = "0px";
-    c.fillStyle = "#fff"; font(c, fit(c, l2, tw, 56, 800), 800); c.fillText(l2, tx, hy + 20);
-    if (addr) { c.fillStyle = "rgba(255,255,255,.88)"; font(c, fit(c, addr, tw, 23, 400), 400); c.fillText(addr, tx, hy + 68); }
+    c.fillStyle = "#fff"; font(c, fit(c, l2, tw, 52, 800), 800); c.fillText(l2, tx, hy - 8);
+    if (addr) { c.fillStyle = "rgba(255,255,255,.88)"; font(c, fit(c, addr, tw, 23, 400), 400); c.fillText(addr, tx, hy + 22); }
+    headContact(c, p.email, tx, hy + 70, tw);
     c.textAlign = "center";
 
     // Judul
