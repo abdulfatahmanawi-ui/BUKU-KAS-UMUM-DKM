@@ -1,4 +1,4 @@
-/* Pembagi halaman (10 baris per halaman) untuk daftar Qurban dan UPZ.
+/* Pembagi halaman (bawaan 10 baris per halaman; bisa diubah per daftar lewat argumen ke-5 `size`) untuk daftar Qurban dan UPZ.
  * Pemakaian: var pg = Pager.view(kunci, daftar, tandaFilter, fungsiRender);
  *   pg.rows = baris halaman ini, pg.offset = jumlah baris sebelumnya (untuk nomor urut),
  *   pg.html = tombol halaman (kosong jika hanya 1 halaman); taruh di dalam wadah daftar.
@@ -18,7 +18,7 @@
     return out;
   }
 
-  function nav(key, page, total, count, offset) {
+  function nav(key, page, total, count, offset, size) {
     if (total <= 1) return "";
     var btn = function (p, label, cls, dis, extra) {
       return '<button type="button" class="pager-btn ' + (cls || "") + '" data-pg-key="' + key + '" data-pg-page="' + p + '"' + (dis ? " disabled" : "") + (extra || "") + ">" + label + "</button>";
@@ -26,20 +26,21 @@
     var mid = windowOf(page, total).map(function (p) {
       return p === "…" ? '<span class="pager-gap">…</span>' : btn(p, p, p === page ? "active" : "", false, p === page ? ' aria-current="page"' : "");
     }).join("");
-    return '<div class="pager"><span class="pager-info">Menampilkan ' + nf.format(offset + 1) + "–" + nf.format(Math.min(offset + SIZE, count)) + " dari " + nf.format(count) + " data · Halaman " + page + " dari " + total + "</span>" +
+    return '<div class="pager"><span class="pager-info">Menampilkan ' + nf.format(offset + 1) + "–" + nf.format(Math.min(offset + size, count)) + " dari " + nf.format(count) + " data · Halaman " + page + " dari " + total + "</span>" +
       '<nav class="pager-nav" aria-label="Halaman daftar">' +
       btn(page - 1, '‹<span class="pager-text"> Sebelumnya</span>', "", page === 1, ' aria-label="Halaman sebelumnya"') + mid +
       btn(page + 1, '<span class="pager-text">Berikutnya </span>›', "", page === total, ' aria-label="Halaman berikutnya"') + "</nav></div>";
   }
 
-  function view(key, items, sig, rerender) {
+  function view(key, items, sig, rerender, size) {
+    size = size || SIZE;
     var s = state[key] || (state[key] = { page: 1, sig: "" });
     if (s.sig !== sig) { s.sig = sig; s.page = 1; }
     if (rerender) renderers[key] = rerender;
-    var total = Math.max(1, Math.ceil(items.length / SIZE));
+    var total = Math.max(1, Math.ceil(items.length / size));
     if (s.page > total) s.page = total;
-    var offset = (s.page - 1) * SIZE;
-    return { rows: items.slice(offset, offset + SIZE), offset: offset, html: nav(key, s.page, total, items.length, offset) };
+    var offset = (s.page - 1) * size;
+    return { rows: items.slice(offset, offset + size), offset: offset, html: nav(key, s.page, total, items.length, offset, size) };
   }
 
   document.addEventListener("click", function (e) {

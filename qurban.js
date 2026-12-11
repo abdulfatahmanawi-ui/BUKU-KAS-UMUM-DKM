@@ -367,7 +367,7 @@
       const rows = guestRows;
       const kel = (r) => KELOMPOK[r.kelompok] || esc(r.kelompok);
       const head = (extra) => `<thead><tr><th>No</th><th>Nama</th><th>Kelompok</th><th class="qr-num">Paket</th>${extra}</tr></thead>`;
-      const pn = Pager.view("qnGuest", rows, "", renderGuestPenerima);
+      const pn = Pager.view("qnGuest", rows, "", renderGuestPenerima, 5);
       const ps = Pager.view("qsGuest", rows, "", renderGuestPenerima);
       const bodyN = pn.rows.map((r, i) => `<tr><td>${pn.offset + i + 1}</td><td>${esc(r.nama)}</td><td data-label="Kelompok">${kel(r)}</td><td class="qr-num" data-label="Paket">${nf.format(num(r.paket))}</td></tr>`).join("");
       const bodyS = ps.rows.map((r, i) => `<tr><td>${ps.offset + i + 1}</td><td>${esc(r.nama)}</td><td data-label="Kelompok">${kel(r)}</td><td class="qr-num" data-label="Paket">${nf.format(num(r.paket))}</td><td data-label="Status">${r.diambil ? '<span class="qr-ok">Sudah diambil</span>' : '<span class="muted">Belum diambil</span>'}</td></tr>`).join("");
@@ -394,7 +394,7 @@
       $("qnList").innerHTML = `<p class="empty-state">${penerima.length ? "Tidak ada data yang cocok." : "Belum ada penerima untuk tahun ini."}</p>`;
       return;
     }
-    const pg = Pager.view("qnList", list, [$("qnSearch").value, $("qnFilter").value, activeYear()].join("|"), renderPenerima);
+    const pg = Pager.view("qnList", list, [$("qnSearch").value, $("qnFilter").value, activeYear()].join("|"), renderPenerima, 5);
     const body = pg.rows.map((r, i) => {
       const kupon = r.kupon_no ? `<span class="qr-no">${esc(r.kupon_no)}</span>` : `<span class="muted">Belum terbit</span>`;
       const act = r.kupon_no
