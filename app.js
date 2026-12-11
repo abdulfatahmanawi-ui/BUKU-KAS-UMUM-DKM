@@ -979,7 +979,7 @@
     }
   }
 
-  const TRANSACTION_PAGE_SIZE = 10;
+  const TRANSACTION_PAGE_SIZE = 5;
   let transactionPage = 1;
   let transactionFilterKey = "";
 
