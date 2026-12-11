@@ -1,0 +1,26 @@
+PAKET PERBAIKAN MENU JADWAL: HEADER PAMFLET + TAMPILAN SUB MENU
+Upload ke GitHub, di folder yang sama dengan index.html (timpa file lama):
+
+TIMPA (9 file):
+1. index.html                (hanya kode versi ?v= pada 8 file di bawah yang diganti)
+2. share-jadwal.js           (pamflet Jadwal Sholat Harian)
+3. share-jadwal-bulanan.js   (pamflet Jadwal Sholat Sebulan)
+4. jadwal-jumat-harian.js    (pamflet Jadwal Sholat Jumat)
+5. jadwal-jumat-bulanan.js   (pamflet Jadwal Jumat Sebulan)
+6. pamflet-kegiatan.js       (pamflet Kegiatan)
+7. kegiatan.js               (2 baris: kelas untuk ikon keterangan kegiatan)
+8. jadwal-jumat.css          (tampilan sub menu Sholat Jumat)
+9. kegiatan.css              (tampilan sub menu Kegiatan)
+
+File lain (app.js, style.css, gambar, SQL) TIDAK diubah. Tanpa SQL baru.
+Karena kode versi di index.html sudah diganti, HP otomatis memuat file baru.
+Jika masih tampak lama: refresh keras (Ctrl+F5) atau buka lewat tab baru.
+
+Yang berubah:
+- Header 5 pamflet: email masjid (dari Profil) lalu link alikhlaspokek.my.id, dengan ikon kecil.
+  Link dipindah dari footer ke header. Jika email di Profil kosong, hanya link yang tampil.
+- Sub menu Sholat Jumat dan Kegiatan: panel pengurus jadi satu baris ringkas,
+  kartu petugas/kegiatan dirapikan, ikon tanggal/jam/tempat/pembicara,
+  kegiatan yang sudah lewat tidak memudarkan tombol, tombol Hapus berwarna merah lembut.
+
+Cara membatalkan: kembalikan 9 file lama.

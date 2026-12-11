@@ -47,3 +47,40 @@
 /* Tab Jadwal Sholat | Sholat Jumat: hanya di HP/tablet (di laptop sudah ada submenu samping) */
 .jadwal-tabs { display: none; }
 @media (max-width: 900px) { .jadwal-tabs { display: flex; } }
+
+/* ===== Perapian tampilan sub menu Sholat Jumat (HP & tablet) ===== */
+#jadwal-jumat .jj-next { gap: 2px; padding: 18px 20px; box-shadow: 0 12px 28px rgba(16,59,43,.16); }
+#jadwal-jumat .jj-next h3 { font: 800 22px Inter, "DM Sans", Arial, sans-serif; letter-spacing: -.5px; }
+#jadwal-jumat .jj-next-roles { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(227,199,125,.28); }
+#jadwal-jumat .jj-next-roles span { font-size: 10.5px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; color: #e5d3a2; }
+#jadwal-jumat .jj-next-roles b { margin-top: 3px; font-size: 16px; font-weight: 800; }
+#jadwal-jumat .jj-share-row .btn { min-height: 44px; }
+#jadwal-jumat .jj-actions .btn[data-jj-del] { color: #b4382f; border-color: #efd0cc; }
+
+/* Panel pengurus: satu baris ringkas (judul di kiri, tombol di kanan), bukan kotak tinggi di tengah */
+#jadwal-jumat .admin-panel, #jadwal-kegiatan .admin-panel { padding: 14px 16px; }
+#jadwal-jumat .admin-panel .section-heading, #jadwal-kegiatan .admin-panel .section-heading { margin: 0; }
+#jadwal-jumat .admin-panel .section-heading.pf-bar, #jadwal-kegiatan .admin-panel .section-heading.pf-bar { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 12px; text-align: left; }
+#jadwal-jumat .admin-panel .section-heading h2, #jadwal-kegiatan .admin-panel .section-heading h2 { font-size: 16px; line-height: 1.25; margin: 2px 0 0; }
+#jadwal-jumat .admin-panel .eyebrow, #jadwal-kegiatan .admin-panel .eyebrow { margin: 0; font-size: 9.5px; }
+#jadwal-jumat .admin-panel .pf-open, #jadwal-kegiatan .admin-panel .pf-open { flex: none; min-height: 40px; padding: 8px 14px; font-size: 13px; white-space: nowrap; }
+
+@media (max-width: 900px) {
+  #jadwal-jumat .jj-next-roles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+  #jadwal-jumat .jj-share-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #jadwal-jumat .jj-share-row .btn { width: 100%; padding-inline: 8px; }
+  #jadwal-jumat .jj-tools { align-items: flex-start; }
+  #jadwal-jumat .jj-tools > label { width: 100%; padding: 9px 12px; border-radius: 10px; background: #f3f7f3; }
+  /* kartu petugas: tanggal di atas, dua petugas berdampingan dengan label kecil di atas nama */
+  #jadwal-jumat .jj-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; padding: 14px; box-shadow: 0 4px 14px rgba(16,59,43,.04); }
+  #jadwal-jumat .jj-row.is-next { background: #f3f9f5; border-color: #cfe5d8; }
+  #jadwal-jumat .jj-row .jj-date { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 15px; padding-bottom: 10px; border-bottom: 1px solid #edf1ed; }
+  #jadwal-jumat .jj-row .jj-tag { margin-left: 0; }
+  #jadwal-jumat .jj-row [data-l] { font-size: 15px; font-weight: 700; color: var(--green-950); min-width: 0; }
+  #jadwal-jumat .jj-row [data-l]::before { content: attr(data-l); display: block; margin-bottom: 2px; font-size: 10px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #829087; }
+  #jadwal-jumat .jj-row .jj-actions { grid-column: 1 / -1; margin-top: 2px; padding-top: 10px; border-top: 1px dashed #e1e9e3; justify-content: flex-end; }
+  #jadwal-jumat .jj-row .jj-actions:empty { display: none; }
+  #jadwal-jumat .jj-row.is-past { opacity: 1; }
+  #jadwal-jumat .jj-row.is-past .jj-date, #jadwal-jumat .jj-row.is-past [data-l] { opacity: .6; }
+}
+@media (max-width: 380px) { #jadwal-jumat .jj-next-roles { grid-template-columns: 1fr; } }

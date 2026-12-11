@@ -41,7 +41,7 @@
       <div class="kg-date"><b>${dayNum(r.tanggal)}</b><span>${esc(monShort(r.tanggal))}</span></div>
       <div class="kg-body">
         <h3>${esc(r.judul)}${nextRow && r.id === nextRow.id ? '<span class="kg-tag">Terdekat</span>' : ""}</h3>
-        <div class="kg-meta"><span>${esc(fmt(r.tanggal))}</span><span>${esc(waktu(r))}</span>${r.tempat ? `<span>${esc(r.tempat)}</span>` : ""}${r.pembicara ? `<span>Pembicara: ${esc(r.pembicara)}</span>` : ""}</div>
+        <div class="kg-meta"><span class="m-date">${esc(fmt(r.tanggal))}</span><span class="m-time">${esc(waktu(r))}</span>${r.tempat ? `<span class="m-place">${esc(r.tempat)}</span>` : ""}${r.pembicara ? `<span class="m-who">${esc(r.pembicara)}</span>` : ""}</div>
         ${r.keterangan ? `<p class="kg-desc">${esc(r.keterangan)}</p>` : ""}
       </div>
       <div class="kg-actions"><button class="btn btn-primary" type="button" data-kg-share="${esc(r.id)}">Bagikan Pamflet</button>${admin ? `<button class="btn btn-outline" type="button" data-kg-edit="${esc(r.id)}">Ubah</button><button class="btn btn-outline" type="button" data-kg-del="${esc(r.id)}">Hapus</button>` : ""}</div>

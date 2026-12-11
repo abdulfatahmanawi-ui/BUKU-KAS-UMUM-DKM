@@ -36,3 +36,33 @@
   #jadwal-kegiatan .kg-actions { grid-column: 1 / -1; justify-content: flex-start; }
 }
 @media (max-width: 520px) { #jadwal-kegiatan .kg-form { grid-template-columns: 1fr; } }
+
+/* ===== Perapian tampilan sub menu Kegiatan (HP & tablet) ===== */
+#jadwal-kegiatan .kg-next { gap: 2px; padding: 16px 20px; box-shadow: 0 12px 28px rgba(16,59,43,.16); }
+#jadwal-kegiatan .kg-next h3 { font: 800 21px/1.25 Inter, "DM Sans", Arial, sans-serif; letter-spacing: -.4px; }
+#jadwal-kegiatan .kg-next p { margin-top: 6px; }
+#jadwal-kegiatan .kg-item { box-shadow: 0 4px 14px rgba(16,59,43,.04); align-items: start; }
+#jadwal-kegiatan .kg-date { box-shadow: 0 6px 14px rgba(3,56,43,.18); }
+#jadwal-kegiatan .kg-body h3 { font-size: 16px; line-height: 1.3; letter-spacing: -.2px; }
+#jadwal-kegiatan .kg-meta { gap: 5px 14px; margin-top: 2px; font-size: 13px; color: #44594f; }
+#jadwal-kegiatan .kg-meta > span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+#jadwal-kegiatan .kg-meta > span::before { content: ""; flex: none; width: 14px; height: 14px; background: #1d7554; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+#jadwal-kegiatan .kg-meta .m-date  { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 11h18'/%3E%3C/svg%3E"); }
+#jadwal-kegiatan .kg-meta .m-time  { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+#jadwal-kegiatan .kg-meta .m-place { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E"); }
+#jadwal-kegiatan .kg-meta .m-who   { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7'/%3E%3C/svg%3E"); }
+#jadwal-kegiatan .kg-desc { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #e1e9e3; line-height: 1.5; }
+#jadwal-kegiatan .kg-actions .btn[data-kg-del] { color: #b4382f; border-color: #efd0cc; }
+#jadwal-kegiatan .kg-item.is-past { opacity: 1; }
+#jadwal-kegiatan .kg-item.is-past .kg-date, #jadwal-kegiatan .kg-item.is-past .kg-body { opacity: .62; }
+
+@media (max-width: 900px) {
+  #jadwal-kegiatan .kg-tools { align-items: flex-start; }
+  #jadwal-kegiatan .kg-tools > label { width: 100%; padding: 9px 12px; border-radius: 10px; background: #f3f7f3; }
+  #jadwal-kegiatan .kg-item { gap: 12px 14px; padding: 14px; }
+  #jadwal-kegiatan .kg-meta { flex-direction: column; gap: 5px; }
+  #jadwal-kegiatan .kg-meta .m-date, #jadwal-kegiatan .kg-meta .m-time { display: inline-flex; }
+  #jadwal-kegiatan .kg-actions { padding-top: 12px; border-top: 1px dashed #e1e9e3; justify-content: stretch; }
+  #jadwal-kegiatan .kg-actions .btn { flex: 0 0 auto; min-height: 40px; padding: 8px 16px; font-size: 13px; }
+  #jadwal-kegiatan .kg-actions .btn-primary { flex: 1 1 auto; }
+}
