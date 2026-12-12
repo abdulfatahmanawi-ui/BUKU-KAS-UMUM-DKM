@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="style.css?v=rincian-20261210a">
   <link rel="stylesheet" href="tampilan-baru.css?v=ui-20261201h">
-  <link rel="stylesheet" href="sapaan-dashboard.css?v=sapaan-20261205a">
+  <link rel="stylesheet" href="sapaan-dashboard.css?v=sapaan-20261212d">
   <link rel="stylesheet" href="tv-mode.css?v=tv-20261205a">
   <link rel="stylesheet" href="jadwal-satu-layar.css?v=satulayar-20261206a">
   <link rel="stylesheet" href="profil-baru.css?v=profil-20261209a">
@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="popup-form.css?v=popup-20261211a">
   <link rel="stylesheet" href="jadwal-jumat.css?v=tampil-20261211b">
   <link rel="stylesheet" href="kegiatan.css?v=tampil-20261211b">
-  <link rel="stylesheet" href="ucapan.css?v=ucapan-20261212c">
+  <link rel="stylesheet" href="ucapan.css?v=ucapan-20261212a">
   <style id="perbaikan-desktop">
 /* ==== desktop-laptop.css ==== */
 /* ===== Perbaikan tampilan LAPTOP & DESKTOP (layar >= 901px) =====
@@ -340,6 +340,7 @@
         <p class="greeting-sub" id="greetingSub">Selamat datang di Dashboard Keuangan Masjid. Transparansi, amanah, dan akuntabilitas keuangan masjid.</p>
       </div>
       <div class="mode-badges"><div id="adminBadge" class="admin-badge hidden">Mode Pengurus Aktif</div><div id="jamaahBadge" class="jamaah-badge">Mode Jamaah</div></div>
+      <div id="greetingPrayer" class="greeting-prayer" role="group" aria-label="Jadwal sholat hari ini"></div>
     </section>
 
 
@@ -552,14 +553,6 @@
             <label class="uc-full">Isi ucapan<textarea id="ucIsi" maxlength="400" placeholder="Kalimat ucapan, doa, atau ajakan singkat"></textarea></label>
             <label>Jabatan penanda tangan (opsional)<input id="ucJabatan" type="text" maxlength="60" value="Ketua DKM"></label>
             <label>Nama (opsional)<input id="ucNama" type="text" maxlength="80" placeholder="Nama ketua / pengurus"></label>
-            <div class="uc-full uc-size" aria-label="Ukuran huruf">
-              <div class="uc-size-head"><strong>Ukuran huruf</strong><button id="ucSkReset" class="uc-size-reset" type="button">Atur ulang</button></div>
-              <div class="uc-size-row"><span>Kalimat pembuka</span><div class="uc-step"><button type="button" class="uc-step-btn" data-sk="Pembuka" data-d="-10" aria-label="Kecilkan Kalimat pembuka">&minus;</button><output id="ucSkValPembuka">Otomatis</output><button type="button" class="uc-step-btn" data-sk="Pembuka" data-d="10" aria-label="Besarkan Kalimat pembuka">+</button></div><input id="ucSkPembuka" type="hidden" value="100"></div>
-              <div class="uc-size-row"><span>Judul</span><div class="uc-step"><button type="button" class="uc-step-btn" data-sk="Judul" data-d="-10" aria-label="Kecilkan Judul">&minus;</button><output id="ucSkValJudul">Otomatis</output><button type="button" class="uc-step-btn" data-sk="Judul" data-d="10" aria-label="Besarkan Judul">+</button></div><input id="ucSkJudul" type="hidden" value="100"></div>
-              <div class="uc-size-row"><span>Isi ucapan</span><div class="uc-step"><button type="button" class="uc-step-btn" data-sk="Isi" data-d="-10" aria-label="Kecilkan Isi ucapan">&minus;</button><output id="ucSkValIsi">Otomatis</output><button type="button" class="uc-step-btn" data-sk="Isi" data-d="10" aria-label="Besarkan Isi ucapan">+</button></div><input id="ucSkIsi" type="hidden" value="100"></div>
-              <div class="uc-size-row"><span>Jabatan &amp; nama</span><div class="uc-step"><button type="button" class="uc-step-btn" data-sk="Ttd" data-d="-10" aria-label="Kecilkan Jabatan &amp; nama">&minus;</button><output id="ucSkValTtd">Otomatis</output><button type="button" class="uc-step-btn" data-sk="Ttd" data-d="10" aria-label="Besarkan Jabatan &amp; nama">+</button></div><input id="ucSkTtd" type="hidden" value="100"></div>
-              <p id="ucWarn" class="uc-warn" hidden>Teks terlalu besar dan keluar dari area langit pamflet. Kecilkan sedikit ukurannya.</p>
-            </div>
           </div>
         </div>
         <div class="uc-preview">
@@ -1240,8 +1233,8 @@
   <script src="jadwal-jumat.js?v=jumat-20261211a"></script>
   <script src="pamflet-kegiatan.js?v=tampil-20261211b"></script>
   <script src="kegiatan.js?v=tampil-20261211b"></script>
-  <script src="pamflet-ucapan.js?v=ucapan-20261212c"></script>
-  <script src="ucapan.js?v=ucapan-20261212c"></script>
+  <script src="pamflet-ucapan.js?v=ucapan-20261212a"></script>
+  <script src="ucapan.js?v=ucapan-20261212a"></script>
   <script>
     /* Alamat header: 2 baris (dusun + RW + desa / kecamatan + kabupaten) */
     (function () {

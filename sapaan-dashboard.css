@@ -74,3 +74,40 @@
   .greeting-text { max-width: calc(100% - min(54%, 460px) - 8px); }
   .greeting-banner h2 { font-size: clamp(22px, 2.4vw, 30px); }
 }
+
+/* Kartu waktu sholat di dalam kotak sapaan (Subuh, Dzuhur, Ashar, Maghrib, Isya). Ketuk = buka menu Jadwal Sholat. */
+.greeting-prayer { display: flex; gap: 8px; min-width: 0; }
+.greeting-prayer:empty { display: none; }
+.greeting-prayer .gp-card {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 8px 6px 9px; border-radius: 12px; text-decoration: none; color: #fff;
+  background: rgba(8,32,23,.58); border: 1px solid rgba(255,255,255,.26);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.greeting-prayer .gp-name { font-size: 11px; font-weight: 600; letter-spacing: .3px; color: rgba(255,255,255,.88); }
+.greeting-prayer .gp-time { font-size: 17px; font-weight: 800; line-height: 1.15; letter-spacing: -.3px; font-variant-numeric: tabular-nums; }
+.greeting-prayer .gp-card.is-next { background: #e6cf93; border-color: #e6cf93; color: #0b3a2a; }
+.greeting-prayer .gp-card.is-next .gp-name { color: #0b3a2a; }
+
+@media (max-width: 760px) {
+  /* HP: baris kartu menempel di bawah foto */
+  .greeting-banner .greeting-prayer { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 2; gap: 5px; }
+  .greeting-prayer .gp-card { padding: 5px 2px 6px; border-radius: 10px; }
+  .greeting-prayer .gp-name { font-size: 9.5px; }
+  .greeting-prayer .gp-time { font-size: 13.5px; }
+}
+@media (min-width: 761px) {
+  .greeting-banner .greeting-prayer { width: calc(100% - min(54%, 460px) - 8px); max-width: 560px; }
+  .greeting-prayer .gp-card { padding: 10px 8px 11px; }
+  .greeting-prayer .gp-time { font-size: 20px; }
+}
+
+/* Lencana Mode Jamaah / Mode Pengurus: pojok kanan atas kotak sapaan, ukuran kecil */
+.intro-row.greeting-banner .mode-badges { position: absolute; top: 12px; right: 12px; bottom: auto; left: auto; z-index: 3; }
+.greeting-banner .admin-badge,
+.greeting-banner .jamaah-badge { padding: 4px 10px; font-size: 11px; line-height: 1.2; font-weight: 600; }
+@media (max-width: 760px) {
+  .intro-row.greeting-banner .mode-badges { top: 5px; right: 8px; }
+  .greeting-banner .admin-badge,
+  .greeting-banner .jamaah-badge { padding: 2px 7px; font-size: 8.5px; }
+}

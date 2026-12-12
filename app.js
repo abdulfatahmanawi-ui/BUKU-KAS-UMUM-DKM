@@ -2533,6 +2533,15 @@
           ["Isya", "isya"]
         ];
 
+        // Kartu waktu sholat di kotak sapaan Dashboard (lima waktu utama; ketuk untuk membuka Jadwal Sholat)
+        const gp = $("greetingPrayer");
+        if (gp) gp.innerHTML = prayerItems.filter(([, key]) => ["subuh", "dzuhur", "ashar", "maghrib", "isya"].includes(key)).map(([label, key]) => `
+          <a class="gp-card" href="#jadwal-sholat" data-gp="${key}" aria-label="${label} ${formatPrayerMinutes(cachedPrayerTimes[key])}">
+            <span class="gp-name">${label}</span>
+            <strong class="gp-time">${formatPrayerMinutes(cachedPrayerTimes[key])}</strong>
+          </a>
+        `).join("");
+
         $("prayerTodayDate").textContent = formatPrayerDate(dateParts);
         grid.innerHTML = prayerItems.map(([label, key]) => `
           <div class="prayer-time-card" data-prayer-card="${key}">
@@ -2552,6 +2561,10 @@
       $("prayerNextDate").textContent = nextPrayer.dayLabel;
       $("prayerCountdown").textContent =
         `Menuju waktu salat · ${formatPrayerCountdown(nextPrayer.secondsRemaining)}`;
+
+      document.querySelectorAll("#greetingPrayer [data-gp]").forEach((card) => {
+        card.classList.toggle("is-next", nextPrayer.dayLabel === "Hari ini" && card.dataset.gp === nextPrayer.key);
+      });
 
       grid.querySelectorAll("[data-prayer-card]").forEach((card) => {
         card.classList.toggle(
