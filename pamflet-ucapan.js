@@ -30,6 +30,16 @@
     }
     return out;
   }
+  // Judul 2 baris: bagi seimbang (hindari satu kata sendirian di baris kedua)
+  function balance2(c, lines) {
+    if (lines.length !== 2 || /\n/.test(lines.join("\n")) === false) return lines;
+    const words = lines.join(" ").split(/\s+/); let best = lines, bw = Infinity;
+    for (let i = 1; i < words.length; i++) {
+      const a = words.slice(0, i).join(" "), b = words.slice(i).join(" "), w = Math.max(c.measureText(a).width, c.measureText(b).width);
+      if (w < bw) { bw = w; best = [a, b]; }
+    }
+    return best;
+  }
   function fitLine(c, text, maxW, sz, w, min) { while (sz > (min || 14)) { font(c, sz, w); if (c.measureText(text).width <= maxW) break; sz -= 1; } return sz; }
   function glowText(c, t, x, y, fill) {
     c.save(); c.lineJoin = "round"; c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = 7; c.strokeText(t, x, y); c.restore();
@@ -93,20 +103,29 @@
     font(c, fitLine(c, addr, 760, 22, 600), 600); c.fillText(addr, cx, 297);
 
     // Isi ucapan: ukur lalu tengahkan di area langit (y 335–700)
-    const top = 380, bottom = 750, maxW = 780;
+    const top = 380, bottom = 760, maxW = 900;
     const pembuka = String(u.pembuka || "").trim(), judul = String(u.judul || "").trim(), isi = String(u.isi || "").trim();
     const ttd = [String(u.jabatan || "").trim(), String(u.nama || "").trim()].filter(Boolean);
-    let k = 1, L;
-    for (; k >= 0.5; k -= 0.04) {
-      const sT = Math.round(80 * k), sB = Math.round(26 * k), sP = Math.round(30 * k), sS = Math.round(22 * k);
-      font(c, sT, 800); const tl = wrap(c, judul.toUpperCase(), maxW);
-      font(c, sB, 500); const bl = wrap(c, isi, maxW - 40);
-      font(c, sP, 600); const pl = wrap(c, pembuka, maxW);
-      const tlh = Math.round(sT * 1.12), blh = Math.round(sB * 1.45), plh = Math.round(sP * 1.35), slh = Math.round(sS * 1.4);
-      const h = 26 + (pl.length ? pl.length * plh + 10 : 0) + tl.length * tlh + (bl.length ? 18 + bl.length * blh : 0) + (ttd.length ? 22 + ttd.length * slh + 14 : 0);
-      L = { sT, sB, sP, sS, tl, bl, pl, tlh, blh, plh, slh, h };
-      if (h <= bottom - top) break;
-    }
+    // Judul diprioritaskan: ukuran terbesar yang muat maks. 2 baris (bila terpaksa 3), lalu isi menyesuaikan sisa ruang
+    let sT = 100, tl = [];
+    for (; sT >= 52; sT -= 2) { font(c, sT, 800); tl = wrap(c, judul.toUpperCase(), maxW); if (tl.length <= 2) break; }
+    if (tl.length > 2) { for (sT = 72; sT >= 44; sT -= 2) { font(c, sT, 800); tl = wrap(c, judul.toUpperCase(), maxW); if (tl.length <= 3) break; } }
+    // Cari kombinasi: judul sebesar mungkin, isi tidak lebih kecil dari 80% (turunkan judul bila perlu)
+    let L = null;
+    const lay = (st, kmin) => {
+      font(c, st, 800); let tl2 = wrap(c, judul.toUpperCase(), maxW); if (!/\n/.test(judul)) tl2 = balance2(c, tl2); const tlh = Math.round(st * 1.12);
+      for (let k = 1; k >= kmin - 0.001; k -= 0.04) {
+        const sB = Math.round(26 * k), sP = Math.round(30 * Math.max(k, 0.8)), sS = Math.round(22 * k);
+        font(c, sB, 500); const bl = wrap(c, isi, maxW - 40);
+        font(c, sP, 600); const pl = wrap(c, pembuka, maxW);
+        const blh = Math.round(sB * 1.45), plh = Math.round(sP * 1.35), slh = Math.round(sS * 1.4);
+        const h = 26 + (pl.length ? pl.length * plh + 10 : 0) + tl2.length * tlh + (bl.length ? 18 + bl.length * blh : 0) + (ttd.length ? 22 + ttd.length * slh + 14 : 0);
+        if (h <= bottom - top) return { sT: st, sB, sP, sS, tl: tl2, bl, pl, tlh, blh, plh, slh, h };
+      }
+      return null;
+    };
+    for (let st = sT; st >= 44 && !L; st -= 4) L = lay(st, 0.8);
+    if (!L) L = lay(44, 0.4) || lay(44, 0.3);
     let y = top + Math.max(0, (bottom - top - L.h) / 2);
     ornament(c, cx, y + 6); y += 30;
     if (L.pl.length) { font(c, L.sP, 600); L.pl.forEach((l) => { y += L.plh; glowText(c, l, cx, y - L.plh * 0.25, INK); }); y += 8; }
