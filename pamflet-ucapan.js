@@ -103,7 +103,7 @@
     font(c, fitLine(c, addr, 760, 22, 600), 600); c.fillText(addr, cx, 297);
 
     // Isi ucapan: ukur lalu tengahkan di area langit (y 335–700)
-    const top = 380, bottom = 760, maxW = 900;
+    const top = 372, bottom = 805, maxW = 900;
     const pembuka = String(u.pembuka || "").trim(), judul = String(u.judul || "").trim(), isi = String(u.isi || "").trim();
     const ttd = [String(u.jabatan || "").trim(), String(u.nama || "").trim()].filter(Boolean);
     // Judul diprioritaskan: ukuran terbesar yang muat maks. 2 baris (bila terpaksa 3), lalu isi menyesuaikan sisa ruang
@@ -115,11 +115,11 @@
     const lay = (st, kmin) => {
       font(c, st, 800); let tl2 = wrap(c, judul.toUpperCase(), maxW); if (!/\n/.test(judul)) tl2 = balance2(c, tl2); const tlh = Math.round(st * 1.12);
       for (let k = 1; k >= kmin - 0.001; k -= 0.04) {
-        const sB = Math.round(26 * k), sP = Math.round(30 * Math.max(k, 0.8)), sS = Math.round(22 * k);
+        const sB = Math.round(26 * k), sP = Math.round(30 * Math.max(k, 0.8)), sS = Math.round(30 * k);
         font(c, sB, 500); const bl = wrap(c, isi, maxW - 40);
         font(c, sP, 600); const pl = wrap(c, pembuka, maxW);
         const blh = Math.round(sB * 1.45), plh = Math.round(sP * 1.35), slh = Math.round(sS * 1.4);
-        const h = 26 + (pl.length ? pl.length * plh + 10 : 0) + tl2.length * tlh + (bl.length ? 18 + bl.length * blh : 0) + (ttd.length ? 22 + ttd.length * slh + 14 : 0);
+        const h = 26 + (pl.length ? pl.length * plh + 10 : 0) + tl2.length * tlh + (bl.length ? 18 + bl.length * blh : 0) + (ttd.length ? 22 + ttd.length * slh + 18 : 0);
         if (h <= bottom - top) return { sT: st, sB, sP, sS, tl: tl2, bl, pl, tlh, blh, plh, slh, h };
       }
       return null;
@@ -132,7 +132,7 @@
     font(c, L.sT, 800); L.tl.forEach((l) => { y += L.tlh; glowText(c, l, cx, y - L.tlh * 0.2, GREEN); });
     if (L.bl.length) { y += 14; font(c, L.sB, 500); L.bl.forEach((l) => { y += L.blh; glowText(c, l, cx, y - L.blh * 0.28, INK); }); }
     if (ttd.length) {
-      y += 16; ttd.forEach((l, i) => { y += L.slh; font(c, L.sS, i === ttd.length - 1 ? 800 : 600); glowText(c, l, cx, y - 6, i === ttd.length - 1 ? GREEN : INK); });
+      y += 16; ttd.forEach((l, i) => { y += L.slh; font(c, i === ttd.length - 1 ? L.sS + 6 : L.sS, i === ttd.length - 1 ? 800 : 600); glowText(c, l, cx, y - 6, i === ttd.length - 1 ? GREEN : INK); });
     }
 
     // Kontak bawah: email | HP | website
