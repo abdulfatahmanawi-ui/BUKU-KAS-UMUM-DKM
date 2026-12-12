@@ -93,7 +93,7 @@
     font(c, fitLine(c, addr, 760, 22, 600), 600); c.fillText(addr, cx, 297);
 
     // Isi ucapan: ukur lalu tengahkan di area langit (y 335–700)
-    const top = 335, bottom = 705, maxW = 700;
+    const top = 380, bottom = 750, maxW = 700;
     const pembuka = String(u.pembuka || "").trim(), judul = String(u.judul || "").trim(), isi = String(u.isi || "").trim();
     const ttd = [String(u.jabatan || "").trim(), String(u.nama || "").trim()].filter(Boolean);
     let k = 1, L;
