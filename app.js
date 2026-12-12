@@ -61,6 +61,7 @@
   };
   let isAdmin = false;
   let isQurbanStaff = false; // petugas qurban: hanya boleh mengelola menu Qurban
+  let authChecked = false;   // true setelah status login selesai diperiksa (dipakai membatasi menu Ucapan)
   let currentUser = null;
   let toastTimer = null;
   let mosqueProfile = {
@@ -182,6 +183,9 @@
     $("officersAdminPanel").classList.toggle("hidden", !isAdmin);
     $("profileSubnav").classList.toggle("hidden", !isAdmin);
     document.querySelectorAll("[data-profile-section]").forEach((panel) => panel.classList.add("hidden"));
+    // Menu Ucapan hanya untuk admin: sembunyikan semua tautannya bagi pengunjung & petugas qurban.
+    document.querySelectorAll('a[href="#jadwal-ucapan"]').forEach((a) => a.classList.toggle("hidden", !isAdmin));
+    if (window.location.hash === "#jadwal-ucapan") renderPage();
     document.dispatchEvent(new CustomEvent("kas:auth"));
   }
 
@@ -264,6 +268,7 @@
   }
 
   async function verifyAdmin(user) {
+    authChecked = true;
     if (!user) {
       currentUser = null;
       isAdmin = false;
@@ -2594,6 +2599,11 @@
       requested = "kas-phbi-maulid";
       window.history.replaceState(null, "", "#kas-phbi-maulid");
     }
+    // Ucapan hanya untuk admin. Setelah status login diketahui, selain admin dialihkan ke Jadwal Sholat.
+    if (requested === "jadwal-ucapan" && !isAdmin && authChecked) {
+      requested = "jadwal-sholat";
+      window.history.replaceState(null, "", "#jadwal-sholat");
+    }
     if (phbiRoutes[requested]) activePhbiEvent = phbiRoutes[requested];
     const fundRoutes = { "kas-dkm": "DKM", "kas-pembangunan": "PEMBANGUNAN", "kas-phbi-maulid": "PHBI", "kas-phbi-isro": "PHBI" };
     const activeFund = fundRoutes[requested];
@@ -2617,7 +2627,7 @@
     $("jadwalSubLinks").classList.toggle("hidden", !(requested === "jadwal-sholat" || requested === "jadwal-jumat" || requested === "jadwal-kegiatan" || requested === "jadwal-ucapan"));
 
     document.querySelectorAll("[data-page]").forEach((page) => {
-      page.hidden = page.id !== selected;
+      page.hidden = page.id !== selected || (page.id === "jadwal-ucapan" && !isAdmin);
     });
     if (selected === "profil" && isAdmin) {
       const activeTab = document.querySelector("[data-profile-tab].is-active") || document.querySelector('[data-profile-tab="profil-masjid"]');
@@ -2788,6 +2798,7 @@
     }
 
     if (!configured) {
+      authChecked = true;
       setConnection("Konfigurasi diperlukan", "error");
       $("fundStatus").textContent = "Konfigurasi Supabase diperlukan.";
       $("transactionTableBody").innerHTML =
@@ -2796,6 +2807,7 @@
     }
 
     if (!window.supabase || !window.supabase.createClient) {
+      authChecked = true;
       setConnection("Library gagal dimuat", "error");
       $("fundStatus").textContent = "Data kas gagal dimuat.";
       showToast("Tidak dapat memuat Supabase. Periksa koneksi internet.");
