@@ -1,0 +1,22 @@
+/* Kartu daftar UPZ (menu UPZ > Perhimpunan & Pendistribusian). Dimuat setelah style.css dan qurban.css. */
+/* Kartu daftar UPZ (Perhimpunan & Pendistribusian): lebih ringkas */
+#upzList .upz-item, #distList .upz-item { padding: 8px 12px; column-gap: 10px; border-radius: 12px; box-shadow: 0 2px 8px rgba(11,53,41,.05); }
+#upzList .upz-item::before, #distList .upz-item::before { width: 28px; height: 28px; border-radius: 9px; font-size: 12px; }
+#upzList .upz-item-top, #distList .upz-item-top { font-size: 13.5px; line-height: 1.3; align-items: center; }
+#upzList .upz-item-top strong:last-child, #distList .upz-item-top strong:last-child { padding: 1px 8px; font-size: 12px; }
+#upzList .upz-item-addr, #distList .upz-item-addr { margin: 1px 0 5px; font-size: 11.5px; line-height: 1.35; }
+#upzList .upz-chips, #distList .upz-chips { gap: 4px; }
+#upzList .upz-chip, #distList .upz-chip { padding: 2px 8px; font-size: 10.5px; line-height: 1.35; }
+#upzList .upz-item-actions, #distList .upz-item-actions { margin-top: 6px; padding-top: 6px; gap: 6px; }
+#upzList .upz-item-actions .btn, #distList .upz-item-actions .btn { min-width: 64px; min-height: 28px; padding: 3px 12px; font-size: 12px; }
+
+/* Nomor halaman UPZ: selalu selebar daftar (tidak terjepit di satu kolom kartu saat layar lebar) */
+#upzList .pager, #distList .pager { grid-column: 1 / -1; }
+
+/* Kartu UPZ: tombol Edit & Hapus sejajar dengan chip (Fitrah, BIS, dst.) di baris yang sama */
+#upzList .upz-item, #distList .upz-item { grid-template-columns: 28px minmax(0, 1fr) auto; }
+#upzList .upz-item > .upz-item-top, #distList .upz-item > .upz-item-top,
+#upzList .upz-item > .upz-item-addr, #distList .upz-item > .upz-item-addr { grid-column: 2 / -1; }
+#upzList .upz-item > .upz-chips, #distList .upz-item > .upz-chips { grid-column: 2; grid-row: 3; align-self: center; }
+#upzList .upz-item > .upz-item-actions, #distList .upz-item > .upz-item-actions { grid-column: 3; grid-row: 3; align-self: end; margin: 0; padding: 0; border-top: 0; flex-wrap: nowrap; }
+#upzList .upz-item-actions .btn, #distList .upz-item-actions .btn { min-width: 0; padding: 3px 10px; }
