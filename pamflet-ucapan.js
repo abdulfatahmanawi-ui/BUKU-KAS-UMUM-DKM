@@ -103,7 +103,7 @@
     font(c, fitLine(c, addr, 760, 22, 600), 600); c.fillText(addr, cx, 297);
 
     // Isi ucapan: ukur lalu tengahkan di area langit (y 335–700)
-    const top = 372, bottom = 805, maxW = 900;
+    const top = 372, bottom = 790, maxW = 900;
     const pembuka = String(u.pembuka || "").trim(), judul = String(u.judul || "").trim(), isi = String(u.isi || "").trim();
     const ttd = [String(u.jabatan || "").trim(), String(u.nama || "").trim()].filter(Boolean);
     // Judul diprioritaskan: ukuran terbesar yang muat maks. 2 baris (bila terpaksa 3), lalu isi menyesuaikan sisa ruang
