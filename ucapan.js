@@ -15,6 +15,8 @@
     }
     return document.fonts && document.fonts.load ? Promise.all([500, 600, 700, 800].map((w) => document.fonts.load(`${w} 20px Poppins`))).catch(() => {}) : Promise.resolve();
   }
+  const SK = [["Pembuka", "pembuka"], ["Judul", "judul"], ["Isi", "isi"], ["Ttd", "ttd"]];
+  const skala = () => { const o = {}; SK.forEach(([id, k]) => { const el = $("ucSk" + id); o[k] = el ? (+el.value || 100) / 100 : 1; }); return o; };
   const val = (n) => ($("uc" + n) ? $("uc" + n).value : "");
   const data = () => ({ pembuka: val("Pembuka"), judul: val("Judul"), isi: val("Isi"), jabatan: val("Jabatan"), nama: val("Nama") });
 
@@ -22,7 +24,9 @@
     const cv = $("ucCanvas"); if (!cv || !window.PamfletUcapan) return;
     if (!latar) latar = await loadImg("ucapan-latar.jpg");
     await loadFont();
-    window.PamfletUcapan.draw(cv, { profile: ctx().profile || {}, ucapan: data(), latar });
+    const r = window.PamfletUcapan.draw(cv, { profile: ctx().profile || {}, ucapan: data(), latar, skala: skala() });
+    SK.forEach(([id]) => { const el = $("ucSk" + id), o = $("ucSkVal" + id); if (el && o) o.textContent = +el.value === 100 ? "Otomatis" : el.value + "%"; });
+    const w = $("ucWarn"); if (w) w.hidden = !(r && r.overflow);
   }
   const later = () => { clearTimeout(timer); timer = setTimeout(render, 150); };
 
@@ -70,6 +74,11 @@
     $("ucChips").innerHTML = Object.keys(P).map((k) => `<button type="button" class="uc-chip" data-k="${k}">${P[k].label}</button>`).join("");
     $("ucChips").addEventListener("click", (e) => { const b = e.target.closest(".uc-chip"); if (b) fill(b.dataset.k); });
     F.forEach((n) => $("uc" + n).addEventListener("input", later));
+    document.querySelectorAll("#jadwal-ucapan .uc-step-btn").forEach((b) => b.addEventListener("click", () => {
+      const el = $("ucSk" + b.dataset.sk); if (!el) return;
+      el.value = Math.min(200, Math.max(50, (+el.value || 100) + (+b.dataset.d))); render();
+    }));
+    $("ucSkReset") && $("ucSkReset").addEventListener("click", () => { SK.forEach(([id]) => { if ($("ucSk" + id)) $("ucSk" + id).value = 100; }); render(); });
     $("ucDownload").addEventListener("click", download);
     $("ucShare").addEventListener("click", share);
     $("ucPrint").addEventListener("click", print);

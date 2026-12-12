@@ -1,6 +1,6 @@
 /* Pamflet Ucapan — poster A4 (PNG 1240x1746) dengan latar contoh desain masjid.
    Dipakai: PamfletUcapan.draw(canvas, {profile, ucapan, latar, extra}) ; profile = {address, village, district, regency, phone, email}
-   ucapan = {pembuka, judul, isi, jabatan, nama}. Tanpa library tambahan. */
+   ucapan = {pembuka, judul, isi, jabatan, nama} ; skala (opsional) = {pembuka, judul, isi, ttd} (1 = otomatis). Tanpa library tambahan. */
 (function () {
   "use strict";
   const BW = 1013, BH = 1426, W = 1240, H = Math.round(BH * 1240 / BW), S = W / BW; // kerja di ruang 1013x1426
@@ -112,20 +112,31 @@
     if (tl.length > 2) { for (sT = 72; sT >= 44; sT -= 2) { font(c, sT, 800); tl = wrap(c, judul.toUpperCase(), maxW); if (tl.length <= 3) break; } }
     // Cari kombinasi: judul sebesar mungkin, isi tidak lebih kecil dari 80% (turunkan judul bila perlu)
     let L = null;
-    const lay = (st, kmin) => {
+    // Susun baris + tinggi total untuk satu set ukuran huruf
+    const build = (st, sB, sP, sS) => {
       font(c, st, 800); let tl2 = wrap(c, judul.toUpperCase(), maxW); if (!/\n/.test(judul)) tl2 = balance2(c, tl2); const tlh = Math.round(st * 1.12);
+      font(c, sB, 500); const bl = wrap(c, isi, maxW - 40);
+      font(c, sP, 600); const pl = wrap(c, pembuka, maxW);
+      const blh = Math.round(sB * 1.45), plh = Math.round(sP * 1.35), slh = Math.round(sS * 1.4);
+      const h = 26 + (pl.length ? pl.length * plh + 10 : 0) + tl2.length * tlh + (bl.length ? 18 + bl.length * blh : 0) + (ttd.length ? 22 + ttd.length * slh + 18 : 0);
+      return { sT: st, sB, sP, sS, tl: tl2, bl, pl, tlh, blh, plh, slh, h };
+    };
+    const lay = (st, kmin) => {
       for (let k = 1; k >= kmin - 0.001; k -= 0.04) {
-        const sB = Math.round(26 * k), sP = Math.round(30 * Math.max(k, 0.8)), sS = Math.round(30 * k);
-        font(c, sB, 500); const bl = wrap(c, isi, maxW - 40);
-        font(c, sP, 600); const pl = wrap(c, pembuka, maxW);
-        const blh = Math.round(sB * 1.45), plh = Math.round(sP * 1.35), slh = Math.round(sS * 1.4);
-        const h = 26 + (pl.length ? pl.length * plh + 10 : 0) + tl2.length * tlh + (bl.length ? 18 + bl.length * blh : 0) + (ttd.length ? 22 + ttd.length * slh + 18 : 0);
-        if (h <= bottom - top) return { sT: st, sB, sP, sS, tl: tl2, bl, pl, tlh, blh, plh, slh, h };
+        const r = build(st, Math.round(26 * k), Math.round(30 * Math.max(k, 0.8)), Math.round(30 * k));
+        if (r.h <= bottom - top) return r;
       }
       return null;
     };
     for (let st = sT; st >= 44 && !L; st -= 4) L = lay(st, 0.8);
     if (!L) L = lay(44, 0.4) || lay(44, 0.3);
+    // Pengaturan ukuran huruf manual (skala relatif terhadap ukuran otomatis; 1 = otomatis)
+    const K = d.skala || {}, kP = +K.pembuka || 1, kJ = +K.judul || 1, kI = +K.isi || 1, kT = +K.ttd || 1;
+    if (kP !== 1 || kJ !== 1 || kI !== 1 || kT !== 1) {
+      const m = (v, k) => Math.max(10, Math.round(v * k));
+      L = build(m(L.sT, kJ), m(L.sB, kI), m(L.sP, kP), m(L.sS, kT));
+    }
+    const overflow = L.h > bottom - top;
     let y = top + Math.max(0, (bottom - top - L.h) / 2);
     ornament(c, cx, y + 6); y += 30;
     if (L.pl.length) { font(c, L.sP, 600); L.pl.forEach((l) => { y += L.plh; glowText(c, l, cx, y - L.plh * 0.25, INK); }); y += 8; }
@@ -142,6 +153,7 @@
       { kind: "phone", text: String(p.phone || "").trim() },
       { kind: "globe", text: d.website || "alikhlaspokek.my.id" }
     ], fy);
+    return { overflow, sizes: { pembuka: L.sP, judul: L.sT, isi: L.sB, ttd: L.sS } };
   }
   window.PamfletUcapan = { draw, PRESETS, W, H };
 })();
