@@ -11,6 +11,7 @@
 #jadwal-ucapan .uc-canvas { width: 100%; height: auto; display: block; border-radius: 12px; background: #cfe8f5; box-shadow: 0 10px 28px rgba(16,73,54,.2); }
 #jadwal-ucapan .uc-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
 #jadwal-ucapan .uc-note { margin: 10px 0 0; color: #829087; font-size: 11.5px; }
+#jadwal-ucapan .uc-form textarea.uc-judul { min-height: 0; height: 62px; resize: none; line-height: 1.4; }
 @media (max-width: 860px) {
   #jadwal-ucapan .uc-layout { grid-template-columns: 1fr; }
   #jadwal-ucapan .uc-preview { position: static; order: -1; }
