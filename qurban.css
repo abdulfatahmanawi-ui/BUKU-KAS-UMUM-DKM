@@ -198,3 +198,19 @@
   #qsList .qr-cards tbody td:last-child .btn { min-height: 28px; padding: 3px 12px; font-size: 12px; }
   #qsList .qr-cards tbody tr:has(td:last-child button) td:nth-child(2) { padding-right: 108px; min-height: 22px; }
 }
+
+/* Kartu Peserta (HP): ringkas, 2 kolom. Jenis Hewan | Masuk, Periode | Sisa, lalu tombol */
+@media (max-width: 600px) {
+  #qpList .qr-cards tbody tr { grid-template-columns: 1.75fr 1fr; column-gap: 12px; row-gap: 0; margin: 0 0 8px; padding: 8px 12px; border-radius: 12px; box-shadow: 0 2px 8px rgba(11,53,41,.05); }
+  #qpList .qr-cards tbody td { gap: 8px; padding: 3px 0; border: 0; font-size: 12px; line-height: 1.3; min-width: 0; justify-self: stretch; }
+  #qpList .qr-cards tbody td::before { font-size: 10.5px; }
+  #qpList .qr-cards tbody td:nth-child(2) { grid-column: 1 / -1; grid-row: 1; padding: 0 0 5px; margin-bottom: 3px; font-size: 14px; }
+  #qpList .qr-cards tbody td:nth-child(3) { grid-column: 1; grid-row: 2; }
+  #qpList .qr-cards tbody td:nth-child(5) { grid-column: 2; grid-row: 2; }
+  #qpList .qr-cards tbody td:nth-child(4) { grid-column: 1; grid-row: 3; }
+  #qpList .qr-cards tbody td:nth-child(6) { grid-column: 2; grid-row: 3; }
+  #qpList .qr-cards tbody td:last-child { grid-column: 1 / -1; grid-row: 4; padding: 6px 0 0; }
+  #qpList .qr-cards select.qr-periode-sel { min-width: 0; width: auto; flex: 1 1 auto; height: 28px; min-height: 0; padding: 0 18px 0 6px; font-size: 11.5px; line-height: 1.2; }
+  #qpList .qr-cards tbody td:nth-child(4) { align-items: center; }
+  #qpList .qr-act .btn { min-height: 32px; padding: 5px 6px; }
+}
