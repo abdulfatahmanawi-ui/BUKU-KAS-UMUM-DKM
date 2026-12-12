@@ -190,3 +190,11 @@
   #qsGuestList .upz-pub-table tbody td:nth-child(2) { word-break: normal; overflow-wrap: break-word; }
   #qsGuestList .upz-pub-table tbody td:last-child { text-align: right; white-space: nowrap; }
 }
+
+/* Scan Kupon (admin, HP): tombol Batalkan sejajar dengan nama di pojok kanan atas kartu */
+@media (max-width: 600px) {
+  #qsList .qr-cards tbody tr { position: relative; }
+  #qsList .qr-cards tbody td:last-child { position: absolute; top: 7px; right: 12px; grid-column: auto; padding: 0; }
+  #qsList .qr-cards tbody td:last-child .btn { min-height: 28px; padding: 3px 12px; font-size: 12px; }
+  #qsList .qr-cards tbody tr:has(td:last-child button) td:nth-child(2) { padding-right: 108px; min-height: 22px; }
+}
